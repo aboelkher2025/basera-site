@@ -2,15 +2,15 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basera — Corporate training and learning platform, Saudi Arabia</title>
 <meta name="description" content="Corporate training programmes, OD consulting and a learning platform for companies in Saudi Arabia.">
 <meta name="theme-color" content="#0B2A2E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=20261010e">
-<link rel="stylesheet" href="css/site.css?v=20261010e">
+<link rel="stylesheet" href="css/tokens.css?v=20261016a">
+<link rel="stylesheet" href="css/site.css?v=20261016a">
 </head>
 <body>
 
@@ -35,6 +35,7 @@
       <a href="#partners" data-i18n="nav_partners">Trainers</a>
       <a href="#contact" data-i18n="nav_contact">Contact</a>
       <a href="learn.html" data-i18n="nav_portal">Sign in</a>
+      <a class="btn btn-primary nav-cta" href="#contact" data-i18n="cta_proposal">Request a proposal</a>
     </nav>
     <div class="nav-actions">
       <div class="lang" role="group" aria-label="Language">
@@ -166,6 +167,7 @@
       <div class="filters" id="filters"></div>
       <div class="results-count" id="resultsCount" aria-live="polite"></div>
       <div class="courses" id="courseGrid"></div>
+      <button class="btn btn-dark show-more" id="showMore" type="button" hidden>Show all courses</button>
       <p class="cs-note" data-i18n="cs_note">Enrolment happens on the learner portal — create an account in a minute and your progress and certificates are kept there.</p>
     </div>
   </div>
@@ -387,13 +389,13 @@
 <div hidden id="i18n-defaults">
   <span data-i18n="fl_all">All</span><span data-i18n="fl_hr">HR and OD</span><span data-i18n="fl_lead">Leadership</span><span data-i18n="fl_sales">Sales and customers</span><span data-i18n="fl_data">Data</span><span data-i18n="fl_auto">Automation and AI</span><span data-i18n="fl_fin">Finance</span>
   <span data-i18n="lv_b">Beginner</span><span data-i18n="lv_i">Intermediate</span><span data-i18n="lv_a">Advanced</span><span data-i18n="fm_live">Live online</span><span data-i18n="fm_self">Self-paced</span><span data-i18n="fm_site">On site</span><span data-i18n="cert">Certificate</span><span data-i18n="hrs">hrs</span><span data-i18n="sar">SAR</span><span data-i18n="enrol">Enrol</span>
-  <span data-i18n="rc_one">1 course</span><span data-i18n="rc_many">courses</span><span data-i18n="rc_none">No matching courses. Try another word.</span>
+  <span data-i18n="cs_more">Show all courses</span><span data-i18n="rc_one">1 course</span><span data-i18n="rc_many">courses</span><span data-i18n="rc_none">No matching courses. Try another word.</span>
   <span data-i18n="cm_cert">Certificate on completion</span><span data-i18n="skip">Skip to content</span><span data-i18n="m_sample">Sample report</span>
   <span data-i18n="v_ok">Certificate is valid</span><span data-i18n="v_no">No certificate found with that code. Check it and try again.</span><span data-i18n="v_empty">Enter a certificate code first.</span><span data-i18n="v_err">Could not check right now. Try again in a moment.</span>
 </div>
 
-<script src="js/config.js?v=20261010e"></script>
-<script src="js/motion.js?v=20261010e"></script>
-<script src="js/site.js?v=20261010e"></script>
+<script src="js/config.js?v=20261016a"></script>
+<script src="js/motion.js?v=20261016a"></script>
+<script src="js/site.js?v=20261016a"></script>
 </body>
 </html>

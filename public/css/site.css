@@ -378,3 +378,85 @@
   .photo .ph{aspect-ratio:4/3;display:grid;place-items:center;color:var(--ink-3);font-size:.85rem;background:repeating-linear-gradient(135deg,var(--mint) 0 12px,var(--mint-2) 12px 13px)}
   .photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
   .photo figcaption{padding:10px 14px;font-size:.82rem;color:var(--ink-2);border-top:1px solid var(--line);background:var(--paper)}
+
+  /* ---------- Phones and small tablets ---------- */
+  /* a grid child may never widen its track past the viewport */
+  .hero .wrap>*,.verify>*,.contact>*,.steps>*,.partners>*,.platform-grid>*,.row>*,.field>*{min-width:0}
+  .verify-box input,.search-bar input,.field input,.field select,.field textarea{width:100%;min-width:0}
+  .nav-cta{display:none}
+  .show-more{display:none}
+  body.menu-open{overflow:hidden}
+  html.anim-done .rise,html.anim-done .words span{opacity:1;transform:none;animation:none}
+  @keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+
+  @media (max-width:980px){
+    /* the menu is a full-screen drawer; the bar's logo and controls stay on top of it */
+    .nav .wrap>.logo,.nav .wrap>.nav-actions{position:relative;z-index:2}
+    .nav-links,.nav.scrolled .nav-links{position:fixed;inset:0;top:0;padding:96px 24px 32px;gap:0;background:var(--petrol-2);overflow:auto;border-bottom:0;flex-direction:column}
+    .nav-links a{font-size:1.2rem;padding:16px 0;border-bottom:1px solid var(--line-light);opacity:.92}
+    .nav-links a::after{display:none}
+    .nav-links a.on{color:var(--saffron)}
+    .nav-links .nav-cta{display:inline-flex;justify-content:center;margin-top:24px;padding:15px 22px;border-bottom:0;font-size:1rem;opacity:1;color:var(--petrol-3)}
+  }
+  @media (max-width:720px){
+    .hero{padding:96px 0 48px;min-height:0}
+    .hero .wrap{gap:0}
+    .hero-card{display:none}
+    .hero h1{font-size:clamp(2.3rem,10.5vw,3rem);max-width:none;margin-bottom:18px}
+    .hero .lead{font-size:1.05rem;margin-bottom:26px}
+    .hero-actions{flex-direction:column;gap:10px}
+    .hero-actions .btn{width:100%;justify-content:center;padding:15px 22px;font-size:1rem}
+    .hero-note{margin-top:22px;font-size:.85rem}
+    .eyebrow{font-size:.72rem;margin-bottom:14px}
+    section{padding:64px 0}
+    .section-head{margin-bottom:30px}
+    .section-head p{font-size:1rem}
+    h2{font-size:clamp(1.75rem,7.6vw,2.3rem)}
+    .stats .wrap{border-inline:0}
+    .stat{padding:22px 18px}
+    .stat b{font-size:2rem}
+    .stat span{font-size:.84rem;margin-top:6px}
+    .strip{padding:12px 0}
+    .offer{padding:26px 22px}
+    .offer-icon{width:38px;height:38px;margin-bottom:16px}
+    .domains{gap:10px}
+    .domain{min-height:0;padding:18px 20px}
+    .domain small{margin-top:4px}
+    .filters{flex-wrap:nowrap;overflow-x:auto;margin:0 -24px 22px;padding:0 24px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .filters::-webkit-scrollbar{display:none}
+    .chip{flex:none;padding:10px 14px;font-size:.9rem}
+    .course{padding:20px}
+    .courses.clamped>.course:nth-child(n+7){display:none}
+    .show-more{display:flex;width:100%;justify-content:center;margin-top:16px;padding:15px 22px}
+    .show-more[hidden]{display:none}
+    .step{grid-template-columns:40px 1fr;gap:14px;padding:22px 0}
+    .step::before{width:38px;height:38px;font-size:.8rem}
+    .feature{grid-template-columns:30px 1fr;gap:14px;padding:18px 0}
+    .feature:hover{padding-inline-start:0}
+    .feature svg{width:24px;height:24px}
+    .mock{padding:18px}
+    .bar{grid-template-columns:84px 1fr 40px;gap:10px;font-size:.82rem}
+    .mock-foot{gap:16px;flex-wrap:wrap}
+    .verify-box{padding:22px}
+    .verify-box .row2{flex-direction:column}
+    .verify-box .btn{justify-content:center;padding:14px 22px}
+    .partner-card{padding:26px 22px}
+    .faq summary{padding:18px 0;font-size:1rem}
+    .contact-meta{gap:12px;font-size:1rem}
+    form.glass{padding:22px 18px;gap:14px}
+    .field input,.field select,.field textarea{font-size:16px}   /* iOS does not zoom at 16px */
+    .contact form .btn{justify-content:center;width:100%;padding:15px 22px}
+    footer{padding:48px 0 calc(28px + env(safe-area-inset-bottom))}
+    .foot{gap:28px;margin-bottom:32px}
+    .foot-bottom{flex-direction:column;gap:10px}
+    .totop{width:40px;height:40px;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+    /* the course dialog becomes a bottom sheet */
+    .modal-back{padding:0;align-items:flex-end}
+    .modal{max-height:92vh;border-radius:var(--radius-lg) var(--radius-lg) 0 0;animation:sheet .35s var(--ease-out)}
+    .modal header{padding:20px 20px 0}
+    .modal header h3{font-size:1.25rem}
+    .modal .body{padding:14px 20px calc(24px + env(safe-area-inset-bottom))}
+    .modal .actions{flex-direction:column}
+    .modal .actions .btn{width:100%;justify-content:center}
+    .photo{margin-bottom:20px}
+  }

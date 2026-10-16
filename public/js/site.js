@@ -64,7 +64,7 @@
       ft_h1:"الشركة", ft_h2:"المنصة", ft_l1:"المزايا", ft_l2:"دخول المتعلم", ft_l3:"تحقق من شهادة", ft_faq:"أسئلة",
       nav_courses:"الدورات", skip:"انتقل إلى المحتوى", m_sample:"تقرير نموذجي", cm_enrol:"سجّل عبر بوابة المتعلم", cm_ask:"اسأل عن هذه الدورة", cm_cert:"شهادة عند الإتمام", v_err:"تعذر التحقق الآن. حاول مرة أخرى بعد قليل.", l_err:"لم يُرسل الطلب. تحقق من الاتصال وحاول مجدداً، أو راسلنا مباشرة.",
       cs_h2:"ابحث عن دورة لنفسك", cs_p:"مجموعات مفتوحة ودورات ذاتية للأفراد. ابحث بالمهارة أو الوظيفة أو الشهادة.",
-      cs_ph:"ابحث مثلاً: Power BI، تقييم الوظائف، المدير الجديد", cs_clear:"مسح",
+      cs_ph:"ابحث مثلاً: Power BI، تقييم الوظائف، المدير الجديد", cs_clear:"مسح", cs_more:"عرض كل الدورات",
       cs_note:"يتم التسجيل عبر بوابة المتعلم — أنشئ حساباً في دقيقة وستُحفظ فيه دوراتك وشهاداتك.",
       fl_all:"الكل", fl_hr:"الموارد البشرية والتطوير التنظيمي", fl_lead:"القيادة", fl_sales:"المبيعات والعملاء", fl_data:"البيانات", fl_auto:"الأتمتة والذكاء الاصطناعي", fl_fin:"المالية",
       lv_b:"مبتدئ", lv_i:"متوسط", lv_a:"متقدم", fm_live:"مباشر عن بُعد", fm_self:"ذاتي", fm_site:"حضوري", cert:"شهادة", hrs:"ساعة", sar:"ر.س", enrol:"سجّل",
@@ -142,6 +142,7 @@
         <a class="btn btn-dark" href="learn.html#/catalogue">${t('enrol')}</a>
       </div></article>`;
   }
+  let showAll = false;   // phones see six cards and a button; wider screens see the grid
   function renderCourses(){
     if (!grid) return;
     fBox.innerHTML = FILTERS.map(([id,k]) => `<button type="button" class="chip${activeFilter===id?' active':''}" data-f="${id}" aria-pressed="${activeFilter===id}">${t(k)}</button>`).join('');
@@ -150,7 +151,10 @@
     const list = COURSES.filter(c => (activeFilter==='all'||c.d===activeFilter) && (!term || (c.en.join(' ')+' '+c.ar.join(' ')+' '+c.k).toLowerCase().includes(term)));
     document.getElementById('resultsCount').textContent = list.length===1 ? t('rc_one') : `${list.length} ${t('rc_many')}`;
     grid.innerHTML = list.length ? list.map(courseCard).join('') : `<div class="empty">${t('rc_none')}</div>`;
+    const more = document.getElementById('showMore');
+    if (more) { const clamp = !showAll && list.length > 6; grid.classList.toggle('clamped', clamp); more.hidden = !clamp; more.textContent = `${t('cs_more')} (${list.length})`; }
   }
+  document.getElementById('showMore').addEventListener('click', () => { showAll = true; renderCourses(); });
   // ---------- Course detail ----------
   const cm = document.getElementById('courseModal');
   let cmOpener = null;
@@ -214,8 +218,11 @@
 
   // ---------- Nav: mobile menu, scroll state, active section, progress ----------
   const nav = document.getElementById('nav'), menuBtn = document.getElementById('menuBtn'), navLinks = document.getElementById('navLinks'), progress = document.getElementById('progress'), totop = document.getElementById('totop');
-  menuBtn.addEventListener('click', () => { const open = navLinks.classList.toggle('open'); menuBtn.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); });
-  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { navLinks.classList.remove('open'); menuBtn.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); }));
+  function setMenu(open){ navLinks.classList.toggle('open', open); menuBtn.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); document.body.classList.toggle('menu-open', open); }
+  menuBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && navLinks.classList.contains('open')) setMenu(false); });
+  matchMedia('(min-width:981px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
   function onScroll(){
     const y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
     nav.classList.toggle('scrolled', y > 24);
@@ -269,3 +276,5 @@
 
   // ---------- Boot ----------
   if (CUR === 'ar') setLang('ar'); else document.querySelectorAll('.words').forEach(splitWords);
+  // If the entrance animations never run (throttled tab, slow phone), show everything anyway.
+  setTimeout(() => document.documentElement.classList.add('anim-done'), 2600);

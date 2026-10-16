@@ -240,3 +240,25 @@
   .path-steps li.active{color:var(--petrol);font-weight:500}
   .path-steps a{text-decoration:underline;text-underline-offset:3px}
   @media(max-width:900px){ .dash-split{grid-template-columns:1fr} .session-row{grid-template-columns:1fr} }
+
+  /* ---------- Phones ---------- */
+  @media(max-width:680px){
+    .wrap{padding:0 18px}
+    main{padding:22px 0 56px}
+    .page-head{margin-bottom:18px}
+    .card{padding:18px}
+    .stat .n{font-size:1.8rem}
+    .tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .tabs::-webkit-scrollbar{display:none}
+    .tabs button{white-space:nowrap}
+    .lesson-nav{flex-direction:column}
+    .lesson-nav .btn{width:100%}
+    .cert{padding:20px}
+    .session-card{padding:16px}
+    .bar nav.open{padding:6px 18px 18px;gap:0}
+    .bar nav.open a{padding:14px 0;font-size:1.05rem;border-bottom:1px solid var(--line-light)}
+    .bar nav.open a.on{border-bottom-color:var(--saffron)}
+    .btn{min-height:44px}
+    .field input,.field select{font-size:16px}
+    .foot-row{flex-direction:column;gap:8px}
+  }
