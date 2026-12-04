@@ -4,7 +4,7 @@
   html{scroll-behavior:smooth}
   body{
     font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;
-    color:var(--ink);background:var(--white);
+    color:var(--ink);background:var(--ground);
     line-height:1.55;font-weight:400;
     -webkit-font-smoothing:antialiased;
   }

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A2E">
+<title data-i18n="title_verify">Verify a certificate | Basera</title>
+<meta name="description" content="Check a Basera certificate with the code printed on it. No account needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=20261205a">
+<link rel="stylesheet" href="css/site.css?v=20261205a">
+</head>
+<body data-page="verify">
+<div id="chrome-top"></div>
+
+<main id="main">
+<div class="wrap narrow">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html" data-i18n="bc_home">Home</a><span aria-current="page" data-i18n="u_verify">Verify a certificate</span></nav>
+  <header class="banner"><h1 data-i18n="vf_h1">Verify a certificate</h1><p class="banner-lead" data-i18n="vf_lead">Every Basera certificate carries a code. Employers and recruiters can check it here in seconds, without an account.</p></header>
+  <div class="panel verify">
+    <label for="certCode" data-i18n="vf_label">Certificate code</label>
+    <div class="verify-row">
+      <input id="certCode" placeholder="BSR-2026-XXXXX" autocomplete="off" dir="ltr">
+      <button class="btn btn-dark" id="certBtn" type="button" data-i18n="vf_btn">Check</button>
+    </div>
+    <div class="verify-result" id="certResult" aria-live="polite"></div>
+    <p class="note" data-i18n="vf_note">This checks certificates issued by Basera. Professional certificates such as PMP or SHRM are verified with their awarding body.</p>
+  </div>
+</div>
+</main>
+
+<div id="chrome-foot"></div>
+<script src="js/config.js?v=20261205a"></script>
+<script src="js/catalogue.js?v=20261205a"></script>
+<script src="js/i18n.js?v=20261205a"></script>
+<script src="js/site.js?v=20261205a"></script>
+</body>
+</html>

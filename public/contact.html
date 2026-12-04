@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A2E">
+<title data-i18n="title_contact">Contact | Basera</title>
+<meta name="description" content="Book a seat, request an in-house proposal or ask for a call back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=20261205a">
+<link rel="stylesheet" href="css/site.css?v=20261205a">
+</head>
+<body data-page="contact">
+<div id="chrome-top"></div>
+
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html" data-i18n="bc_home">Home</a><span aria-current="page" data-i18n="n_contact">Contact</span></nav>
+  <header class="banner"><h1 data-i18n="ct_h1">Contact us</h1><p class="banner-lead" data-i18n="ct_lead">Book a seat, request an in-house proposal or ask for a call back. We reply within two working days.</p></header>
+  <div class="contact-grid">
+    <form class="panel form" id="leadForm" novalidate>
+      <div class="frow">
+        <label><span data-i18n="l_type">What do you need?</span>
+          <select id="cType" name="type">
+            <option value="seat" data-i18n="opt_seat">Book an open seat</option>
+            <option value="inhouse" data-i18n="opt_inhouse">An in-house proposal</option>
+            <option value="cohort" data-i18n="opt_cohort">Seats in a shared cohort</option>
+            <option value="diagnosis" data-i18n="opt_diag">A skills-gap diagnosis</option>
+            <option value="callback" data-i18n="opt_callback">A call back</option>
+            <option value="platform" data-i18n="opt_platform">The learning platform</option>
+            <option value="trainer" data-i18n="opt_trainer">Becoming a trainer</option>
+            <option value="enquiry" data-i18n="opt_enquiry" selected>A general enquiry</option>
+          </select></label>
+        <label><span data-i18n="l_course">Course</span><select id="cCourse" name="course"></select></label>
+      </div>
+      <div class="frow">
+        <label><span data-i18n="l_name">Your name</span><input name="name" required autocomplete="name"></label>
+        <label><span data-i18n="l_company">Company <i>(if any)</i></span><input name="company" autocomplete="organization"></label>
+      </div>
+      <div class="frow">
+        <label><span data-i18n="l_email">Email</span><input name="email" type="email" required autocomplete="email"></label>
+        <label><span data-i18n="l_phone">Phone <i>(for a call back)</i></span><input name="phone" type="tel" autocomplete="tel" dir="ltr"></label>
+      </div>
+      <label><span data-i18n="l_msg">Anything we should know</span><textarea name="msg" rows="5"></textarea></label>
+      <button class="btn btn-primary" type="submit" data-i18n="ct_send">Send enquiry</button>
+      <div class="form-ok" id="formOk" role="status" tabindex="-1" data-i18n="l_ok">Enquiry sent. We will reply within two working days.</div>
+      <div class="form-err" id="formErr" role="alert" data-i18n="l_err">The enquiry did not go through. Check your connection and try again, or email us directly.</div>
+    </form>
+    <aside>
+      <section class="panel">
+        <h2 data-i18n="ct_d_h">Reach us directly</h2>
+        <ul class="plain">
+          <li><a id="contactEmail" href="#"></a></li>
+          <li><a id="contactPhone" href="#" dir="ltr"></a></li>
+          <li data-i18n="ft_city">Riyadh, Saudi Arabia</li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2 data-i18n="ct_how_h">How to book</h2>
+        <dl class="defs">
+          <div><dt data-i18n="ct_how1_t">Companies</dt><dd data-i18n="ct_how1_d">Start with a diagnosis: a paid skills-gap analysis that produces the programme plan. The fee is credited against the first programme.</dd></div>
+          <div><dt data-i18n="ct_how2_t">Small companies</dt><dd data-i18n="ct_how2_d">Buy seats in a shared cohort and receive an annual training calendar.</dd></div>
+          <div><dt data-i18n="ct_how3_t">Individuals</dt><dd data-i18n="ct_how3_d">Choose a course in the catalogue and book a seat from its page.</dd></div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+</div>
+</main>
+
+<div id="chrome-foot"></div>
+<script src="js/config.js?v=20261205a"></script>
+<script src="js/catalogue.js?v=20261205a"></script>
+<script src="js/i18n.js?v=20261205a"></script>
+<script src="js/site.js?v=20261205a"></script>
+</body>
+</html>

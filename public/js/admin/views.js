@@ -610,7 +610,7 @@
         A.searchBar("Search code, holder, course…", true) + '<div class="panel">' + A.table("certs", cols, rows(), "No certificates issued yet.") + "</div>";
       A.wireCommon(paint); A.wireSort("certs", paint); A.wireCsv("basera-certificates.csv", cols, rows);
       A.el("add").addEventListener("click", issue);
-      A.actions({ del: delCert, verify:function(c){ var u = location.href.replace(/admin\.html.*$/, "index.html#verify=" + encodeURIComponent(c.code)); navigator.clipboard && navigator.clipboard.writeText(u); A.toast("Verification link copied: " + u); } }, function(k){ return byCode[k]; });
+      A.actions({ del: delCert, verify:function(c){ var u = location.href.replace(/admin\.html.*$/, "verify.html?code=" + encodeURIComponent(c.code)); navigator.clipboard && navigator.clipboard.writeText(u); A.toast("Verification link copied: " + u); } }, function(k){ return byCode[k]; });
       changes({ valid: async function(c, sel){
         var next = sel.value === "1";
         if (!next && !await A.confirm({ title:"Revoke " + c.code + "?", text:"Public verification will report it as not valid.", label:"Revoke", danger:true })) { sel.value = "1"; return; }

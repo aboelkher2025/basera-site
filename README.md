@@ -10,19 +10,23 @@ Live: https://aboelkher2025.github.io/basera-site/
 
 ```
 public/                 everything that is deployed (GitHub Pages serves this folder)
-  index.html            marketing site
+  index.html            home: course search, the ten-field index, ways to train, certification preparation
+  courses.html          catalogue: 59 courses, by field, level, keyword (?field=HR, ?level=F, ?cert=1, ?q=)
+  course.html           one course outline (?code=HR-05): who it is for, outcomes, topics, fees, booking
+  services.html         in-house, open courses, shared cohorts, diagnosis, platform, consulting, trainers
+  about.html  faq.html  contact.html  verify.html
+  privacy.html  terms.html   legal pages, bilingual
   learn.html            learner portal
   admin.html            control panel (staff)
-  privacy.html          legal pages, bilingual
-  terms.html
-  css/tokens.css        the one palette and radius/shadow set every page shares
-  css/site.css          marketing site
+  downloads/            the Course Profile PDF the catalogue was built from
+  css/tokens.css        the one palette, type family and radius set every page shares
+  css/site.css          public site
   css/portal.css        learner portal
   css/admin.css         control panel  (+ admin-nav.css for the role-aware top nav)
-  css/legal.css         privacy and terms
   js/config.js          contact details and portal URL - edit here, not in markup
-  js/motion.js          generated "video" backgrounds (canvas) for the marketing site
-  js/site.js            marketing site: i18n, course search and detail, certificate check, lead form
+  js/catalogue.js       the course catalogue, English and Arabic - edit here; every public page reads it
+  js/i18n.js            Arabic text for the public site (English lives in the markup and in site.js)
+  js/site.js            public site: shared header/menus/search/footer, language, catalogue pages, enquiry form, certificate check
   js/portal.js          learner portal: auth, catalogue, lessons, quizzes, certificates, account
   js/admin/core.js      panel: session, REST, routing, role gating, tables, forms
   js/admin/views.js     panel: dashboard, accounts, companies, courses, lessons, enrolments, progress, certificates, leads
@@ -59,7 +63,7 @@ the Actions tab - which has always started immediately.
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261016a`, used everywhere).
+`20261205a`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.
