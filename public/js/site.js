@@ -464,16 +464,20 @@
   pages.home = function(){
     $("#artCodes").innerHTML = CAT.fields.map(f => "<span>" + f.code + "</span>").join("");
     $("#artExams").innerHTML = ["PMP", "SHRM", "CIPD", "CISSP", "CIPS", "FRM"].map(x => "<span>" + x + "</span>").join("");
-    $$("#heroSlider .slide").forEach((s, i) => {
+    // The first photograph loads with the page; the other four wait until the page has finished loading.
+    const slidePhoto = (s, i) => {
       const photo = (CFG.slidePhotos || [])[i];
-      s.classList.toggle("photo", !!photo);
       if (photo) s.style.setProperty("--photo", 'url("' + new URL(photo, document.baseURI).href + '")');   // absolute: a relative url in a custom property resolves against the stylesheet
-    });
+    };
+    const slideEls = $$("#heroSlider .slide");
+    slideEls.forEach((s, i) => { s.classList.toggle("photo", !!(CFG.slidePhotos || [])[i]); if (!i) slidePhoto(s, i); });
+    const restPhotos = () => setTimeout(() => slideEls.forEach((s, i) => { if (i) slidePhoto(s, i); }), 200);
+    if (document.readyState === "complete") restPhotos(); else window.addEventListener("load", restPhotos, { once:true });
     slider($("#heroSlider"), 6000);
 
     $("#numbers").innerHTML = [[CAT.courses.length, "nm_courses"], [CAT.fields.length, "nm_fields"], [CAT.courses.filter(c => c.cert).length, "nm_cert"], [4, "nm_levels"], [3, "nm_formats"], [2, "nm_langs"]]
       .map(n => '<div class="num"><b>' + n[0] + "</b><span>" + esc(t(n[1])) + "</span></div>").join("");
-    if (CFG.homeImage) $("#numbersArt").innerHTML = '<img src="' + esc(CFG.homeImage) + '" alt="">';
+    if (CFG.homeImage) $("#numbersArt").innerHTML = '<img src="' + esc(CFG.homeImage) + '" alt="" width="438" height="900" loading="lazy" decoding="async">';
 
     // the exams the catalogue prepares for, eight to a page
     const exam = x => '<a href="course.html?code=' + x[1] + '"><span><b>' + x[0] + "</b><small>" + esc(course(x[1])[LANG].t) + "</small></span></a>";
@@ -561,6 +565,8 @@
     const x = c[LANG], f = fieldOf(c), sibs = inField(f.code).filter(s => s !== c), dates = sessionsFor(c.code);
     const active = pages.course.tab || ({ "#outline":"outline", "#certification":"certification", "#fees":"fees" }[location.hash]) || "overview";
     document.title = c.code + " " + x.t + " | " + t("brand");
+    const canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.href = canon.href.split("?")[0] + "?code=" + c.code;
     const li = a => a.map(s => "<li>" + esc(s) + "</li>").join("");
     const tabs = [["overview", "c_overview"], ["outline", "c_covers"]].concat(c.cert ? [["certification", "c_cert"]] : [], [["fees", "c_fees"]]);
     const panel = (id, body) => '<section class="panel tabpanel" id="' + id + '" role="tabpanel" aria-labelledby="tab-' + id + '"' + (id === active ? "" : " hidden") + ">" + body + "</section>";

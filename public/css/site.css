@@ -218,9 +218,9 @@ body[data-page="home"] main{padding-bottom:0}
 .slide.photo{background:linear-gradient(90deg,#F4FAFE 0%,#F4FAFE 36%,rgba(244,250,254,0) 64%),var(--photo) right center/cover no-repeat}
 [dir="rtl"] .slide.photo{background:linear-gradient(270deg,#F4FAFE 0%,#F4FAFE 36%,rgba(244,250,254,0) 64%),var(--photo) left center/cover no-repeat}
 .slide.photo .slide-art{visibility:hidden}
-.dots{position:absolute;inset-inline-end:14px;bottom:10px;display:flex;gap:5px}
-.dots button{width:9px;height:9px;border-radius:50%;background:#B7C6DA}
-.dots button[aria-current=true]{background:var(--cyan-3)}
+.dots{position:absolute;inset-inline-end:8px;bottom:3px;display:flex}
+.dots button{box-sizing:content-box;width:9px;height:9px;padding:8px 5px;border-radius:50%;background:#B7C6DA;background-clip:content-box}   /* a 9px dot inside a larger tap area */
+.dots button[aria-current=true]{background:var(--cyan-3);background-clip:content-box}
 .dots button:focus-visible{outline-offset:1px}
 
 /* ---------- Home: white band with tiles and value proposition ---------- */
@@ -672,6 +672,14 @@ a.crow:hover{background:var(--tint)}
   .help>button{width:44px;padding:0;justify-content:center}
   .field,.searchbar input[type=search],.searchbar select,.filters input[type=search],.filters select,.form input,.form select,.form textarea,.finder-form select,.finder-form input[type=search],.verify input,.hero-search input{font-size:16px}   /* iOS does not zoom at 16px */
   .searchbar select,.searchbar input[type=search],.searchbar .btn{flex:1 1 100%}
+}
+/* Phones: the banner photograph sits above the text instead of behind it. */
+@media (max-width:760px){
+  .slide.photo,[dir="rtl"] .slide.photo{padding-top:calc(42.74% + 14px);background:var(--photo) top center/100% auto no-repeat,#F4FAFE}
+  .value-text p,.assoc-text p,.quote blockquote,.service p{text-align:start}
+  .foot-cols a,.foot-other a{display:inline-block;padding-block:6px}
+  .foot-bar .wrap{padding-inline-end:64px}
+  .hero-adv{padding-block:6px}
 }
 @media (prefers-reduced-motion:reduce){
   html,.slides,.quotes-track{scroll-behavior:auto}

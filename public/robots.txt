@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aboelkher2025.github.io/basera-site/sitemap.xml
