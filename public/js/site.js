@@ -22,8 +22,8 @@
     brand:"Basera", brand_sub:"Training and consulting", skip:"Skip to content",
     util_tag:"The 2027 course profile is out: 59 courses in ten fields.",
     u_ai:"AI courses", u_downloads:"Downloads", u_faq:"FAQ", u_verify:"Verify a certificate", u_lms:"Learner sign in",
-    n_home:"Home", n_courses:"Courses", n_services:"Services", n_about:"About us", n_more:"More", n_faq:"FAQ", n_contact:"Contact us",
-    n_search:"Search", n_menu:"Menu",
+    n_home:"Home", n_courses:"Courses", n_services:"Services", n_about:"About Us", n_more:"More", n_faq:"FAQ", n_contact:"Contact Us",
+    n_search:"Search", n_menu:"Menu", n_new:"New",
     m_fields:"Course fields", m_browse:"Browse", m_cats:"All categories", m_all:"All courses", m_cert:"Certification preparation",
     m_levels:"By level", m_profile:"Download the 2027 course profile",
     s_all:"All services", s_inhouse:"In-house training", s_open:"Open courses", s_cohort:"Shared cohorts for small companies",
@@ -35,8 +35,7 @@
     sr_title:"Search here", sr_ph:"Search for your course", sr_go:"Search",
     sr_none:"No course matches that. Try another word, or browse the ten fields.", sr_all:"See all results",
     f_allfields:"All fields", f_anylevel:"Any level", f_cert:"Exam preparation only",
-    ft_blurb:"Training and consulting for companies and individuals in Saudi Arabia. Arabic or English, in the classroom, live online or blended.",
-    ft_office:"Riyadh office", ft_city:"Riyadh, Saudi Arabia", ft_courses:"Courses", ft_services:"Services", ft_company:"Basera",
+    ft_office:"Riyadh office", ft_head:"Head office", ft_riyadh:"Riyadh", ft_explore:"Explore", ft_city:"Riyadh, Saudi Arabia", sh_label:"Share this page", ft_courses:"Courses", ft_services:"Services", ft_company:"Basera",
     ft_cr:"Commercial registration", ft_vat:"VAT registration number", ft_other:"Other links",
     ft_privacy:"Privacy policy", ft_terms:"Terms and conditions", ft_rights:"© 2026 Basera. All rights reserved.",
     ft_marks:"Trademarks of awarding bodies belong to their owners. Basera offers exam preparation and is not the awarding body.",
@@ -60,7 +59,7 @@
     c_cert_tag:"Exam preparation",
     c_dates:"Upcoming dates", c_nodates:"No dates are published for this course yet. Register your interest and we will send you the next one.",
     fm_classroom:"Classroom", fm_online:"Live online", fm_blended:"Blended", lg_ar:"Arabic", lg_en:"English",
-    a_book:"Register now", a_inhouse:"Request an in-house proposal", a_enquiry:"Quick enquiry", a_callback:"Call me back", a_profile:"Download brochure", a_print:"Print this outline",
+    a_book:"Register Now", a_inhouse:"Request an In-House Proposal", a_enquiry:"Quick Enquiry", a_callback:"Call Me Back", a_profile:"Download Brochure", a_print:"Print this outline",
     c_more:"More in this field", c_team_h:"Training a whole team?", c_team_p:"In-house delivery starts with a diagnosis, so the course is fitted to your group before the first day.",
     c_missing_h:"That course code is not in the catalogue", c_missing_p:"It may have been retired or mistyped. The full list is on the courses page.", c_missing_a:"See all courses",
     ct_any:"No particular course",
@@ -216,13 +215,29 @@
   // ---------------------------------------------------------------
   // Chrome
   // ---------------------------------------------------------------
+  const svg = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || "") + ">" + d + "</svg>";
+  const glyph = d => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d + "</svg>";
   const ICON = {
-    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
-    user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
-    down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
-    up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
-    help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg>',
-    logo:'<svg class="logo-mark" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M15 3 L27 10 V20 L15 27 L3 20 V10 Z" stroke="#D9942E" stroke-width="2.2"/><path d="M9 19 L15 9 L21 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    search: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
+    user:   svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
+    down:   glyph('<path d="M6 9h12l-6 7z"/>'),
+    up:     svg('<path d="M12 19V5M5 12l7-7 7 7"/>'),
+    arr:    svg('<path d="M5 12h14M13 6l6 6-6 6"/>', ' class="arr"'),
+    prev:   svg('<path d="M15 5l-7 7 7 7"/>'),
+    next:   svg('<path d="M9 5l7 7-7 7"/>'),
+    help:   svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>'),
+    pin:    glyph('<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>'),
+    phone:  glyph('<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z"/>'),
+    mail:   glyph('<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 8.2L20 7.5V7l-8 5.2L4 7v.5z"/>'),
+    globe:  svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
+    grid:   svg('<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>'),
+    quote:  glyph('<path d="M4 17v-5a6 6 0 0 1 6-6v3a3 3 0 0 0-3 3h3v5zm10 0v-5a6 6 0 0 1 6-6v3a3 3 0 0 0-3 3h3v5z"/>'),
+    facebook: glyph('<path d="M13.5 21v-7.5H16l.5-3h-3V8.6c0-.9.3-1.6 1.6-1.6h1.6V4.3A21 21 0 0 0 14.400 4.200C12 4.200 10.400 5.600 10.400 8.300v2.200H8v3h2.400V21z"/>'),
+    x:      glyph('<path d="M17.500 3h3l-6.600 7.600L21.700 21h-6l-4.700-6.200L5.600 21h-3l7-8.100L2.300 3h6.200l4.200 5.600zm-1 16.200h1.700L7.600 4.700H5.800z"/>'),
+    linkedin: glyph('<path d="M6.500 8.800H3.400V20h3.100zM5 7.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600zM20.600 20h-3.100v-5.500c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900V20h-3.100V8.800h3v1.500c.4-.8 1.400-1.700 3-1.700 3.200 0 3.800 2.100 3.800 4.800z"/>'),
+    youtube: glyph('<path d="M21.600 7.200a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.800 2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.800zM10 15V9l5.200 3z"/>'),
+    instagram: svg('<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/>'),
+    logo:'<svg class="logo-mark" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M15 3 L27 10 V20 L15 27 L3 20 V10 Z" stroke="#25AAE1" stroke-width="2.4"/><path d="M9 19 L15 9 L21 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
@@ -233,17 +248,19 @@
   const aboutLinks = () => [["about.html","ab_about",1], ["methodology.html","ab_method",1], ["team.html","ab_team",hasTeam()], ["clients.html","ab_clients",filled(data("clients"))], ["testimonials.html","ab_testimonials",filled(data("testimonials"))], ["careers.html","ab_careers",1]].filter(x => x[2]);
   const moreLinks = () => [["faq.html","n_faq"], ["downloads.html","u_downloads"], ["sitemap.html","mo_sitemap"], ["contact.html","n_contact"]];
   const menu = (id, key, on, inner, cls) => '<div class="has-menu"><button type="button" aria-expanded="false" aria-controls="' + id + '"' + (on ? ' class="on"' : "") + ">" + esc(t(key)) + ICON.down + '</button><div class="menu' + (cls || "") + '" id="' + id + '">' + inner + "</div></div>";
+  const socialLinks = () => Object.keys(CFG.social || {}).filter(k => CFG.social[k] && ICON[k]).map(k => '<a href="' + esc(CFG.social[k]) + '" target="_blank" rel="noopener" aria-label="' + (k === "x" ? "X" : k.charAt(0).toUpperCase() + k.slice(1)) + '">' + ICON[k] + "</a>").join("");
 
   function renderChrome(){
     const top = $("#chrome-top"), foot = $("#chrome-foot");
     const fieldLinks = CAT.fields.map(f => '<a href="courses.html?field=' + f.code + '"><span class="code">' + f.code + "</span>" + esc(fname(f)) + "<small>" + inField(f.code).length + "</small></a>").join("");
-    const social = Object.keys(CFG.social || {}).filter(k => CFG.social[k]);
+    const social = socialLinks();
     if (top) top.innerHTML =
       '<a class="skip" href="#main">' + esc(t("skip")) + "</a>" +
       (PREVIEW ? '<div class="preview-bar"><div class="wrap"><span>' + esc(t("pv_note")) + '</span><a href="' + location.pathname.split("/").pop() + '?preview=0">' + esc(t("pv_leave")) + "</a></div></div>" : "") +
       '<div class="util"><div class="wrap">' +
         '<p class="util-tag">' + esc(t("util_tag")) + "</p>" +
-        '<nav class="util-links" aria-label="Resources">' + link("courses.html?field=AI", "u_ai") + link("downloads.html", "u_downloads") + link("faq.html", "u_faq") + link("verify.html", "u_verify") + "</nav>" +
+        (social ? '<span class="util-social">' + social + "</span>" : "") +
+        '<nav class="util-links" aria-label="Resources">' + link("courses.html?field=AI", "u_ai") + link("downloads.html", "u_downloads") + link("verify.html", "u_verify") + link("faq.html", "u_faq") + "</nav>" +
         '<a class="util-lms" href="learn.html">' + ICON.user + esc(t("u_lms")) + "</a>" +
       "</div></div>" +
       '<header class="head"><div class="wrap">' +
@@ -255,6 +272,7 @@
             '<div class="mega-side"><h2>' + esc(t("m_browse")) + "</h2>" + link("categories.html", "m_cats") + link("courses.html", "m_all") + link("courses.html?cert=1", "m_cert") + link("find.html", "s_find") +
             "<h2>" + esc(t("m_levels")) + "</h2>" + ["F","P","A","E"].map(l => '<a href="courses.html?level=' + l + '">' + esc(t("lv_" + l)) + "</a>").join("") +
             '<a class="mega-pdf" href="' + PROFILE_PDF + '">' + esc(t("m_profile")) + "</a></div>", " mega") +
+          '<a class="pill" href="downloads.html">' + esc(t("n_new")) + "</a>" +
           menu("menuServices", "n_services", ["services","proposal","verify"].includes(PAGE),
             link("services.html", "s_all") + SERVICES.map(s => '<a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a>").join("") + '<hr>' + link("find.html", "s_find") + link("verify.html", "u_verify")) +
           menu("menuAbout", "n_about", ABOUT_PAGES.includes(PAGE), aboutLinks().map(x => link(x[0], x[1])).join("")) +
@@ -271,36 +289,43 @@
         '<input id="searchInput" name="q" type="search" autocomplete="off" placeholder="' + esc(t("sr_ph")) + '" aria-label="' + esc(t("sr_ph")) + '">' +
         '<select name="field" aria-label="' + esc(t("m_fields")) + '">' + fieldOptions() + '</select><select name="level" aria-label="' + esc(t("h_level")) + '">' + levelOptions() + "</select>" +
         '<label class="check"><input type="checkbox" name="cert" value="1"><span>' + esc(t("f_cert")) + "</span></label>" +
-        '<button class="btn btn-dark" type="submit">' + esc(t("sr_go")) + '</button></form><div class="search-results" id="searchResults" aria-live="polite"></div></div></div>' +
+        '<button class="btn" type="submit">' + esc(t("sr_go")) + '</button></form><div class="search-results" id="searchResults" aria-live="polite"></div></div></div>' +
       "</header>";
 
+    const line = (icon, html) => "<li>" + icon + "<span>" + html + "</span></li>";
+    const url = encodeURIComponent(location.href.split("#")[0].replace(/[?&]preview=\d/, "")), title = encodeURIComponent(document.title);
     if (foot) foot.innerHTML =
-      '<footer class="foot"><div class="wrap foot-grid">' +
-        '<div class="foot-brand"><a class="logo" href="index.html">' + ICON.logo + "<span><b>" + esc(t("brand")) + "</b><small>" + esc(t("brand_sub")) + "</small></span></a>" +
-          "<p>" + esc(t("ft_blurb")) + "</p>" +
-          "<h2>" + esc(t("ft_office")) + "</h2><ul>" +
-          "<li>" + esc(loc(CFG.address) || t("ft_city")) + "</li>" +
-          (CFG.contactPhone ? '<li><a href="tel:' + esc(CFG.contactPhoneHref || CFG.contactPhone) + '" dir="ltr">' + esc(CFG.contactPhone) + "</a></li>" : "") +
-          (CFG.contactEmail ? '<li><a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></li>" : "") +
-          (CFG.crNumber ? "<li>" + esc(t("ft_cr")) + ' <span dir="ltr">' + esc(CFG.crNumber) + "</span></li>" : "") +
-          (CFG.vatNumber ? "<li>" + esc(t("ft_vat")) + ' <span dir="ltr">' + esc(CFG.vatNumber) + "</span></li>" : "") +
+      '<footer class="foot"><div class="wrap">' +
+        '<h2 class="foot-head"><span class="foot-ico">' + ICON.globe + "</span>" + esc(t("ft_head")) + "</h2>" +
+        '<div class="foot-cols"><div><h3>' + esc(t("ft_riyadh")) + "</h3><ul>" +
+          line(ICON.pin, esc(loc(CFG.address) || t("ft_city"))) +
+          (CFG.contactPhone ? line(ICON.phone, '<a href="tel:' + esc(CFG.contactPhoneHref || CFG.contactPhone) + '" dir="ltr">' + esc(CFG.contactPhone) + "</a>") : "") +
+          (CFG.contactEmail ? line(ICON.mail, '<a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a>") : "") +
           "</ul>" +
-          (social.length ? '<p class="social">' + social.map(k => '<a href="' + esc(CFG.social[k]) + '" target="_blank" rel="noopener">' + esc(k === "x" ? "X" : k.charAt(0).toUpperCase() + k.slice(1)) + "</a>").join("") + "</p>" : "") +
+          (CFG.crNumber ? '<p class="tax"><b>' + esc(t("ft_cr")) + '</b><span dir="ltr">' + esc(CFG.crNumber) + "</span></p>" : "") +
+          (CFG.vatNumber ? '<p class="tax"><b>' + esc(t("ft_vat")) + '</b><span dir="ltr">' + esc(CFG.vatNumber) + "</span></p>" : "") +
+        "</div></div>" +
+        '<h2 class="foot-head"><span class="foot-ico">' + ICON.grid + "</span>" + esc(t("ft_explore")) + "</h2>" +
+        '<div class="foot-cols">' +
+          "<div><h3>" + esc(t("ft_courses")) + '</h3><ul class="two-col">' + CAT.fields.map(f => '<li><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + "</a></li>").join("") + "</ul></div>" +
+          "<div><h3>" + esc(t("ft_services")) + '</h3><ul class="two-col">' + SERVICES.map(s => '<li><a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a></li>").join("") + "<li>" + link("find.html", "s_find") + "</li></ul></div>" +
+          "<div><h3>" + esc(t("ft_company")) + '</h3><ul class="two-col">' + aboutLinks().concat([["contact.html","n_contact"], ["verify.html","u_verify"], ["learn.html","u_lms"]]).map(x => "<li>" + link(x[0], x[1]) + "</li>").join("") + "</ul></div>" +
         "</div>" +
-        '<div class="foot-courses"><h2>' + esc(t("ft_courses")) + "</h2><ul>" + CAT.fields.map(f => '<li><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + "</a></li>").join("") + "</ul></div>" +
-        "<div><h2>" + esc(t("ft_services")) + "</h2><ul>" + SERVICES.map(s => '<li><a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a></li>").join("") + "<li>" + link("find.html", "s_find") + "</li></ul></div>" +
-        "<div><h2>" + esc(t("ft_company")) + "</h2><ul>" + aboutLinks().concat([["contact.html","n_contact"], ["verify.html","u_verify"], ["learn.html","u_lms"]]).map(x => "<li>" + link(x[0], x[1]) + "</li>").join("") + "</ul></div>" +
       "</div>" +
       '<div class="wrap foot-other"><b>' + esc(t("ft_other")) + "</b>" + link("faq.html", "n_faq") + link("downloads.html", "u_downloads") + link("sitemap.html", "mo_sitemap") + link("privacy.html", "ft_privacy") + link("terms.html", "ft_terms") + "</div>" +
-      '<div class="wrap foot-bottom"><span>' + esc(t("ft_rights")) + '</span><span class="foot-marks">' + esc(t("ft_marks")) + "</span></div></footer>" +
-      // floating: back to top, and the help card
+      '<div class="foot-bar"><div class="wrap"><span>' + esc(t("ft_rights")) + "</span><span>" + esc(t("ft_marks")) + "</span></div></div></footer>" +
+      // floating: share this page, back to top, and the help card
+      '<div class="share" role="group" aria-label="' + esc(t("sh_label")) + '">' +
+        '<a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=' + url + '" target="_blank" rel="noopener" aria-label="Facebook">' + ICON.facebook + "</a>" +
+        '<a class="tw" href="https://twitter.com/intent/tweet?url=' + url + "&text=" + title + '" target="_blank" rel="noopener" aria-label="X">' + ICON.x + "</a>" +
+        '<a class="li" href="https://www.linkedin.com/sharing/share-offsite/?url=' + url + '" target="_blank" rel="noopener" aria-label="LinkedIn">' + ICON.linkedin + "</a></div>" +
       '<a class="totop" id="totop" href="#main" aria-label="' + esc(t("top")) + '">' + ICON.up + "</a>" +
       '<div class="help" id="help"><button type="button" id="helpBtn" aria-expanded="false" aria-controls="helpCard">' + ICON.help + "<span>" + esc(t("help_btn")) + "</span></button>" +
         '<div class="help-card" id="helpCard" hidden><p>' + esc(t("help_p")) + "</p><ul>" +
         (CFG.contactPhone ? '<li><a href="tel:' + esc(CFG.contactPhoneHref || CFG.contactPhone) + '" dir="ltr">' + esc(CFG.contactPhone) + "</a></li>" : "") +
         (CFG.whatsapp ? '<li><a href="https://wa.me/' + esc(CFG.whatsapp) + '" target="_blank" rel="noopener">' + esc(t("help_wa")) + "</a></li>" : "") +
         (CFG.contactEmail ? '<li><a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></li>" : "") +
-        '</ul><a class="btn btn-dark" href="contact.html" data-open="enquiry">' + esc(t("a_enquiry")) + '</a><a class="btn btn-line" href="contact.html?type=callback" data-open="callback">' + esc(t("a_callback")) + "</a></div></div>" +
+        '</ul><a class="btn" href="contact.html" data-open="enquiry">' + esc(t("a_enquiry")) + '</a><a class="btn btn-line" href="contact.html?type=callback" data-open="callback">' + esc(t("a_callback")) + "</a></div></div>" +
       '<dialog class="quick" id="quick" aria-labelledby="quickTitle"></dialog>';
     wireChrome();
   }
@@ -415,18 +440,52 @@
   // ---------------------------------------------------------------
   const pages = {};
   const EXAMS = [["CISSP","AI-01"],["CEH","AI-01"],["AWS","AI-04"],["Azure","AI-04"],["PMP","PM-01"],["PgMP","PM-02"],["PfMP","PM-02"],["Scrum","PM-03"],["PRINCE2","PM-03"],["SHRM-CP","HR-01"],["SHRM-SCP","HR-01"],["CIPD","HR-06"],["aPHRi","HR-06"],["FRM","FN-01"],["CAMS","FN-01"],["CIPS","SC-01"]];
-  const quoteCards = list => list.map(q => '<figure class="quote"><blockquote>' + esc(loc(q.quote)) + "</blockquote><figcaption><b>" + esc(loc(q.name)) + "</b>" + esc(loc(q.company)) + "</figcaption></figure>").join("");
+  const quoteCards = list => list.map(q => '<figure class="quote"><blockquote>' + esc(loc(q.quote)) + '</blockquote><span class="quote-ico" aria-hidden="true">' + ICON.quote + "</span><figcaption><b>" + esc(loc(q.name)) + "</b>" + esc(loc(q.company)) + "</figcaption></figure>").join("");
+
+  // A scroll-snap carousel: one page per view, dots to jump, optional autoplay.
+  // Safe to call again after a re-render; the listeners are attached once.
+  function slider(root, auto){
+    const track = $(".slides", root), dots = $(".dots", root), n = track.children.length;
+    const rtl = () => document.documentElement.dir === "rtl";
+    const at = () => Math.round(Math.abs(track.scrollLeft) / (track.clientWidth || 1));
+    const go = i => track.scrollTo({ left:(rtl() ? -1 : 1) * i * track.clientWidth });
+    const mark = () => $$("button", dots).forEach((b, i) => b.setAttribute("aria-current", i === at()));
+    dots.innerHTML = n > 1 ? Array.from({ length:n }, (x, i) => '<button type="button" aria-label="' + (i + 1) + " / " + n + '"></button>').join("") : "";
+    $$("button", dots).forEach((b, i) => b.addEventListener("click", () => go(i)));
+    track.scrollLeft = 0; mark();
+    clearInterval(root._timer);
+    if (auto && n > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      root._timer = setInterval(() => { if (!root.matches(":hover, :focus-within") && !document.hidden) go((at() + 1) % n); }, auto);
+    if (root._wired) return;
+    root._wired = true;
+    track.addEventListener("scroll", mark, { passive:true });
+  }
 
   pages.home = function(){
-    $("#fieldIndex").innerHTML = CAT.fields.map(f => '<a href="courses.html?field=' + f.code + '"><span class="code">' + f.code + "</span><b>" + esc(fname(f)) + "</b><small>" + esc(ncourses(inField(f.code).length)) + "</small></a>").join("");
-    const sel = $("#heroField"), keep = sel.value; sel.innerHTML = fieldOptions(); sel.value = keep;
+    $("#artCodes").innerHTML = CAT.fields.map(f => "<span>" + f.code + "</span>").join("");
+    $("#artExams").innerHTML = ["PMP", "SHRM", "CIPD", "CISSP", "CIPS", "FRM"].map(x => "<span>" + x + "</span>").join("");
+    slider($("#heroSlider"), 6000);
+
     $("#numbers").innerHTML = [[CAT.courses.length, "nm_courses"], [CAT.fields.length, "nm_fields"], [CAT.courses.filter(c => c.cert).length, "nm_cert"], [4, "nm_levels"], [3, "nm_formats"], [2, "nm_langs"]]
       .map(n => '<div class="num"><b>' + n[0] + "</b><span>" + esc(t(n[1])) + "</span></div>").join("");
-    $("#examChips").innerHTML = EXAMS.map(x => '<a href="course.html?code=' + x[1] + '">' + x[0] + "</a>").join("");
-    const qt = data("testimonials") || [];
+    if (CFG.homeImage) $("#numbersArt").innerHTML = '<img src="' + esc(CFG.homeImage) + '" alt="">';
+
+    // the exams the catalogue prepares for, eight to a page
+    const exam = x => '<a href="course.html?code=' + x[1] + '"><span><b>' + x[0] + "</b><small>" + esc(course(x[1])[LANG].t) + "</small></span></a>";
+    let pagesHtml = "";
+    for (let i = 0; i < EXAMS.length; i += 8) pagesHtml += '<div class="assoc-page">' + EXAMS.slice(i, i + 8).map(exam).join("") + "</div>";
+    $("#examPages").innerHTML = pagesHtml;
+    slider($("#assocSlider"));
+
+    const qt = data("testimonials") || [], track = $("#homeQuotes");
     $("#homeTestimonials").hidden = !qt.length;
-    $("#homeQuotes").innerHTML = quoteCards(qt.slice(0, 3));
+    track.innerHTML = quoteCards(qt);
     $("#homeQuotesTag").innerHTML = sampleTag("testimonials");
+    if (pages.home.wired) return;
+    pages.home.wired = true;
+    const step = dir => track.scrollBy({ left:dir * (document.documentElement.dir === "rtl" ? -1 : 1) * track.clientWidth });
+    $("#quotesPrev").addEventListener("click", () => step(-1));
+    $("#quotesNext").addEventListener("click", () => step(1));
   };
 
   pages.courses = function(){
@@ -720,7 +779,7 @@
   const heroForm = $("#heroSearch");
   if (heroForm) heroForm.addEventListener("submit", e => {
     e.preventDefault();
-    const p = new URLSearchParams(); if (heroForm.q.value.trim()) p.set("q", heroForm.q.value.trim()); if (heroForm.field.value) p.set("field", heroForm.field.value);
+    const p = new URLSearchParams(); if (heroForm.q.value.trim()) p.set("q", heroForm.q.value.trim());
     location.href = "courses.html" + (p.toString() ? "?" + p : "");
   });
   const adv = $("#heroAdvanced");

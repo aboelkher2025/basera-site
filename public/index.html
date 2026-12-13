@@ -8,9 +8,9 @@
 <meta name="description" content="Basera: 59 training courses in ten fields, in Arabic or English, in Riyadh, live online or in-house. Every course starts from a measured gap and ends with a measured result.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=20261213a">
-<link rel="stylesheet" href="css/site.css?v=20261213a">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=20261214a">
+<link rel="stylesheet" href="css/site.css?v=20261214a">
 </head>
 <body data-page="home">
 <div id="chrome-top"></div>
@@ -19,93 +19,124 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-main">
-      <h1 data-i18n="hm_h1">Every course starts from a measured gap and ends with a measured result.</h1>
-      <p class="hero-lead" data-i18n="hm_lead">59 courses in ten fields, taught in Arabic or English: in a Riyadh classroom, live online, or at your company.</p>
+      <h1 data-i18n="hm_h1">Every course starts from a measured gap and ends with a measured result</h1>
+      <p class="hero-lead" data-i18n="hm_sub">We will help you find the right training course</p>
       <form class="hero-search" id="heroSearch" role="search">
-        <label class="sr" for="heroQ" data-i18n="hm_find">Find your training course</label>
-        <input id="heroQ" name="q" type="search" autocomplete="off" placeholder="Find your training course" data-i18n-ph="hm_find">
-        <select id="heroField" name="field" aria-label="Field"></select>
-        <button class="btn btn-primary" type="submit" data-i18n="hm_go">Search</button>
-        <a class="hero-adv" id="heroAdvanced" href="courses.html" data-i18n="hm_adv">Advanced search</a>
+        <input id="heroQ" name="q" type="search" autocomplete="off" placeholder="Find your training course" data-i18n-ph="hm_find" aria-label="Find your training course">
+        <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+        <a class="hero-adv" id="heroAdvanced" href="courses.html" data-i18n="hm_adv">Advanced Search</a>
       </form>
       <div class="hero-actions">
-        <a class="btn btn-light" href="register.html" data-i18n="a_book">Register now</a>
-        <a class="btn btn-light" href="proposal.html" data-i18n="a_inhouse">Request an in-house proposal</a>
-        <a class="btn btn-light" href="contact.html?type=callback" data-open="callback" data-i18n="a_callback">Call me back</a>
+        <a class="btn btn-light" href="register.html" data-i18n="a_book">Register Now</a>
+        <a class="btn btn-light" href="proposal.html" data-i18n="a_inhouse">Request an In-House Proposal</a>
+        <a class="btn btn-light" href="contact.html?type=callback" data-open="callback" data-i18n="a_callback">Call Me Back</a>
       </div>
     </div>
-    <aside class="index-card" aria-labelledby="idxTitle">
-      <header><h2 id="idxTitle" data-i18n="idx_title">2027 course index</h2><a href="courses.html" data-i18n="idx_all">See all 59 courses</a></header>
-      <nav class="index-list" id="fieldIndex" aria-label="Course fields"></nav>
-      <footer><a href="downloads/Bassera_Course_Profile.pdf" data-i18n="idx_pdf">Download the course profile (PDF, 0.4 MB)</a></footer>
-    </aside>
+    <div class="slider" id="heroSlider" role="region" aria-roledescription="carousel" aria-label="Highlights">
+      <div class="slides" tabindex="0">
+        <div class="slide">
+          <div><h2><span data-i18n="sl1_h">Open training courses</span> <b data-i18n="sl1_b">in 2027</b></h2><p data-i18n="sl1_p">59 courses in ten fields, in a Riyadh classroom or live online.</p><a class="btn" href="courses.html"><span data-i18n="sl_more">Explore more</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          <div class="slide-art art-codes" id="artCodes" aria-hidden="true"></div>
+        </div>
+        <div class="slide">
+          <div><h2><span data-i18n="sl2_h">Certification preparation:</span> <b data-i18n="sl2_b">PMP, SHRM, CIPD and more</b></h2><p data-i18n="sl2_p">Nine courses that prepare participants for the exams of international awarding bodies.</p><a class="btn" href="courses.html?cert=1"><span data-i18n="sl_more">Explore more</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          <div class="slide-art art-exams" id="artExams" aria-hidden="true"></div>
+        </div>
+        <div class="slide">
+          <div><h2><span data-i18n="sl3_h">In-house training,</span> <b data-i18n="sl3_b">fitted to your team</b></h2><p data-i18n="sl3_p">One group, your dates, your cases. Every programme starts with a diagnosis.</p><a class="btn" href="proposal.html"><span data-i18n="a_inhouse">Request an In-House Proposal</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          <div class="slide-art art-stack" aria-hidden="true"><span data-i18n="gp1_h">Diagnose</span><span data-i18n="gp3_h">Train</span><span data-i18n="ab4_4h">Report</span></div>
+        </div>
+        <div class="slide">
+          <div><h2><span data-i18n="sl4_h">The 2027 course profile</span> <b data-i18n="sl4_b">is out</b></h2><p data-i18n="sl4_p">Who each course is for, what it covers, how long it runs and what it costs.</p><a class="btn" href="downloads/Bassera_Course_Profile.pdf"><span data-i18n="dl_a">Download</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          <div class="slide-art" aria-hidden="true"><div class="art-doc"><b>2027</b><em data-i18n="sl4_doc">Course profile</em><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="slide">
+          <div><h2><span data-i18n="sl5_h">Arabic or English,</span> <b data-i18n="sl5_b">for every course</b></h2><p data-i18n="sl5_p">Bilingual materials, in the classroom, live online or blended.</p><a class="btn" href="methodology.html"><span data-i18n="sl_more">Explore more</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          <div class="slide-art art-lang" aria-hidden="true"><span lang="ar">ع</span><span>En</span></div>
+        </div>
+      </div>
+      <div class="dots"></div>
+    </div>
   </div>
 </section>
 
-<section class="wrap tiles" aria-label="Ways to train">
-  <a class="tile" href="courses.html"><h2 data-i18n="tl1_h">Open training courses</h2><p data-i18n="tl1_p">Individuals book a seat by the person. Prices start at SAR 900.</p><span data-i18n="tl_more">More details</span></a>
-  <a class="tile alt" href="courses.html?cert=1"><h2 data-i18n="tl2_h">Certification preparation</h2><p data-i18n="tl2_p">Nine courses that prepare for exams such as PMP, SHRM, CIPD, CISSP and CIPS.</p><span data-i18n="tl_more">More details</span></a>
-  <a class="tile" href="services.html#in-house"><h2 data-i18n="tl3_h">In-house training courses</h2><p data-i18n="tl3_p">One group, your dates, your cases. Priced per training day, after a diagnosis.</p><span data-i18n="tl_more">More details</span></a>
-  <a class="tile alt" href="services.html#consulting"><h2 data-i18n="tl4_h">Consulting</h2><p data-i18n="tl4_p">Organisation development: structure, grading, pay frameworks and workforce planning.</p><span data-i18n="tl_more">More details</span></a>
-</section>
-
-<section class="wrap value">
-  <div class="value-text">
-    <h2 data-i18n="vp_h">Value proposition</h2>
-    <p data-i18n="vp_p1">Training is worth paying for when something changes afterwards. That is why every Basera course starts from a measured gap and ends with a measured result: participants are assessed before and after, and you receive a results report.</p>
-    <p data-i18n="vp_p2">Courses are taught by a vetted bench of practitioners, in Arabic or English, and in-house courses are fitted to your group after a diagnosis.</p>
-    <a class="btn btn-dark" href="contact.html" data-i18n="n_contact">Contact us</a>
-  </div>
-  <ol class="value-points">
-    <li><h3 data-i18n="gp1_h">Diagnose</h3><p data-i18n="gp1_p">Companies start with a skills-gap analysis that produces the programme plan. Its fee is credited against the first programme.</p></li>
-    <li><h3 data-i18n="gp2_h">Assess before</h3><p data-i18n="gp2_p">Participants take a short assessment before the course, so the starting point is known.</p></li>
-    <li><h3 data-i18n="gp3_h">Train</h3><p data-i18n="gp3_p">In the classroom, live online or blended, in Arabic or English with bilingual materials.</p></li>
-    <li><h3 data-i18n="gp4_h">Assess after, then report</h3><p data-i18n="gp4_p">The same measure is taken again, and the client receives a results report.</p></li>
-  </ol>
-</section>
-
-<section class="numbers-band">
+<section class="band white">
   <div class="wrap">
-    <div class="numbers-head"><h2 data-i18n="nm_h">Basera in numbers</h2><p data-i18n="nm_p">What the 2027 course profile contains.</p></div>
-    <div class="numbers" id="numbers"></div>
+    <div class="tiles">
+      <a class="tile" href="courses.html"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg></span><h2 data-i18n="tl1_h">Open Training Courses</h2><span class="more"><span data-i18n="tl_more">More Details</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="tile alt" href="courses.html?cert=1"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.500L7.500 21l4.500-2.500L16.500 21 15 13.500"/></svg></span><h2 data-i18n="tl2_h">Exam Preparation Courses</h2><span class="more"><span data-i18n="tl_more">More Details</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="tile" href="services.html#in-house"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/><circle cx="12" cy="14" r="1.600"/><path d="M9 18c.600-1.400 1.700-2 3-2s2.400.600 3 2"/></svg></span><h2 data-i18n="tl3_h">In-House Training Courses</h2><span class="more"><span data-i18n="tl_more">More Details</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="tile alt" href="services.html#consulting"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span><h2 data-i18n="tl4_h">Consulting</h2><span class="more"><span data-i18n="tl_more">More Details</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </div>
+    <div class="value">
+      <div class="value-text">
+        <h2 data-i18n="vp_h">Value Proposition</h2>
+        <p data-i18n="vp_p1">Training is worth paying for when <b>something changes</b> afterwards. That is why every Basera course starts from a <b>measured gap</b> and ends with a <b>measured result</b>: participants are assessed before and after each course, and the client receives a results report. Our courses are taught by a vetted bench of practitioners, in Arabic or English, in the classroom, live online or blended.</p>
+        <p data-i18n="vp_p2">For companies, the work starts with a diagnosis, so the programme is fitted to the group before the first day.</p>
+        <a class="btn" href="contact.html"><span data-i18n="n_contact">Contact Us</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <ul class="value-points">
+        <li><span class="value-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L16 4l4 4L8 20z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/></svg></span><span data-i18n="vb1">A short assessment before and after every course, so the result is measured</span></li>
+        <li><span class="value-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c.800-3.500 3-5 6-5s5.200 1.500 6 5"/><circle cx="17" cy="9" r="2.300"/><path d="M16.500 14.300c2.600.200 4 1.700 4.500 4.200"/></svg></span><span data-i18n="vb2">A vetted bench of practitioners who teach in Arabic or English</span></li>
+        <li><span class="value-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="8" cy="18" r="2" fill="#fff"/></svg></span><span data-i18n="vb3">In-house courses fitted to your group after a skills-gap diagnosis</span></li>
+        <li><span class="value-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 16v-3M12 16V9M15 16v-5"/></svg></span><span data-i18n="vb4">A results report for the client at the end of each course</span></li>
+      </ul>
+    </div>
   </div>
 </section>
 
-<section class="wrap">
-  <div class="panel exams">
+<section class="band sky">
+  <div class="wrap numbers-grid">
     <div>
-      <h2 data-i18n="ex_h">Professional certifications</h2>
-      <p data-i18n="ex_p">Nine courses prepare participants for the exams of international awarding bodies. Basera prepares; the awarding body examines and issues the certificate.</p>
-      <a class="btn btn-dark" href="courses.html?cert=1" data-i18n="ex_a">All certification courses</a>
+      <div class="numbers-head"><h2 data-i18n="nm_h">Basera in Numbers</h2><p data-i18n="nm_p">A glimpse of what the 2027 course profile contains.</p></div>
+      <div class="numbers" id="numbers"></div>
     </div>
-    <div class="chips" id="examChips"></div>
+    <div class="numbers-art" id="numbersArt">
+      <svg viewBox="0 0 330 300" fill="none" aria-hidden="true">
+        <rect x="20" y="24" width="290" height="252" rx="10" fill="#fff"/>
+        <path d="M52 232h226" stroke="#C5CCD6" stroke-width="2"/>
+        <rect x="64" y="176" width="34" height="56" rx="3" fill="#C4E0EF"/><rect x="112" y="150" width="34" height="82" rx="3" fill="#25AAE1"/>
+        <rect x="160" y="120" width="34" height="112" rx="3" fill="#1E96D2"/><rect x="208" y="86" width="34" height="146" rx="3" fill="#1F3A88"/>
+        <path d="M64 150l48-28 48-26 62-40" stroke="#244398" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
+        <circle cx="246" cy="62" r="20" fill="#1F3A88"/><path d="M237 62l6 6 12-13" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M52 250h226" stroke="#DCE1E8" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 15"/>
+      </svg>
+    </div>
   </div>
 </section>
 
-<section class="wrap" id="homeTestimonials" hidden>
-  <div class="section-head"><h2><span data-i18n="ab_testimonials">Testimonials</span><span id="homeQuotesTag"></span></h2><a href="testimonials.html" data-i18n="tm_more">Looking for more testimonials?</a></div>
-  <div class="quotes" id="homeQuotes"></div>
+<section class="band white">
+  <div class="wrap assoc">
+    <div class="assoc-text">
+      <h2 data-i18n="ex_h">Certifications</h2>
+      <p data-i18n="ex_p">In line with its commitment to measured results, Basera offers a number of courses that prepare professionals for the certification exams of international awarding bodies in areas like project management, human resources, cybersecurity, cloud, risk and compliance, and procurement. Basera prepares participants for the exam; the awarding body examines and issues the certificate.</p>
+      <a class="btn" href="courses.html?cert=1"><span data-i18n="ex_a">All Certification Courses</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="assoc-box slider" id="assocSlider" role="region" aria-roledescription="carousel" aria-label="Certifications">
+      <div class="slides" id="examPages" tabindex="0"></div>
+      <div class="dots"></div>
+    </div>
+  </div>
 </section>
 
-<section class="wrap">
-  <div class="cta-band">
-    <div>
-      <h2 data-i18n="cta_h">Tell us what your team needs</h2>
-      <p data-i18n="cta_p">Send a few lines and we will come back within two working days with a proposal, or a call if that is quicker.</p>
+<section class="band grey" id="homeTestimonials" hidden>
+  <div class="wrap">
+    <h2><span data-i18n="ab_testimonials">Testimonials</span><span id="homeQuotesTag"></span></h2>
+    <div class="quotes-wrap">
+      <button class="arrow prev" id="quotesPrev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="quotes-track" id="homeQuotes" tabindex="0"></div>
+      <button class="arrow next" id="quotesNext" type="button" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="cta-actions">
-      <a class="btn btn-primary" href="contact.html" data-i18n="cta_a1">Send an enquiry</a>
-      <a class="btn btn-light" href="courses.html" data-i18n="cta_a2">Browse the courses</a>
-    </div>
+    <p class="quotes-more"><a href="testimonials.html" data-i18n="tm_more">Looking for more Testimonials?</a></p>
   </div>
 </section>
 </main>
 
 <div id="chrome-foot"></div>
-<script src="js/config.js?v=20261213a"></script>
-<script src="js/catalogue.js?v=20261213a"></script>
-<script src="js/content.js?v=20261213a"></script>
-<script src="js/i18n.js?v=20261213a"></script>
-<script src="js/site.js?v=20261213a"></script>
+<script src="js/config.js?v=20261214a"></script>
+<script src="js/catalogue.js?v=20261214a"></script>
+<script src="js/content.js?v=20261214a"></script>
+<script src="js/i18n.js?v=20261214a"></script>
+<script src="js/site.js?v=20261214a"></script>
 </body>
 </html>
