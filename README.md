@@ -10,11 +10,16 @@ Live: https://aboelkher2025.github.io/basera-site/
 
 ```
 public/                 everything that is deployed (GitHub Pages serves this folder)
-  index.html            home: course search, the ten-field index, ways to train, certification preparation
-  courses.html          catalogue: 59 courses, by field, level, keyword (?field=HR, ?level=F, ?cert=1, ?q=)
-  course.html           one course outline (?code=HR-05): who it is for, outcomes, topics, fees, booking
-  services.html         in-house, open courses, shared cohorts, diagnosis, platform, consulting, trainers
-  about.html  faq.html  contact.html  verify.html
+  index.html            home: course search, the ten-field index, ways to train, value proposition, numbers, certifications, testimonials
+  categories.html       the ten fields as tiles
+  courses.html          catalogue: 59 courses by field or by name (?field=HR, ?level=F, ?cert=1, ?q=, ?view=name)
+  course.html           one course (?code=HR-05): tabs for overview, outline, certification, schedule and fees
+  find.html             course finder: field, level, topic
+  register.html         registration: course, the person registering, participants (?course=, ?date=)
+  proposal.html         in-house proposal request (?course=)
+  services.html         all services: in-house, open courses, shared cohorts, diagnosis, platform, consulting, trainers
+  about.html  methodology.html  team.html  clients.html  testimonials.html  careers.html
+  faq.html  downloads.html  sitemap.html  contact.html  verify.html
   privacy.html  terms.html   legal pages, bilingual
   learn.html            learner portal
   admin.html            control panel (staff)
@@ -25,6 +30,8 @@ public/                 everything that is deployed (GitHub Pages serves this fo
   css/admin.css         control panel  (+ admin-nav.css for the role-aware top nav)
   js/config.js          contact details and portal URL - edit here, not in markup
   js/catalogue.js       the course catalogue, English and Arabic - edit here; every public page reads it
+  js/content.js         what only Basera can supply: team, clients, testimonials, vision/mission/values, timeline, course dates.
+                        A section shows once its list has entries; open any page with ?preview=1 to see all of them with marked samples
   js/i18n.js            Arabic text for the public site (English lives in the markup and in site.js)
   js/site.js            public site: shared header/menus/search/footer, language, catalogue pages, enquiry form, certificate check
   js/portal.js          learner portal: auth, catalogue, lessons, quizzes, certificates, account
@@ -63,7 +70,7 @@ the Actions tab - which has always started immediately.
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261205a`, used everywhere).
+`20261213a`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.

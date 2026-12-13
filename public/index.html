@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=20261205a">
-<link rel="stylesheet" href="css/site.css?v=20261205a">
+<link rel="stylesheet" href="css/tokens.css?v=20261213a">
+<link rel="stylesheet" href="css/site.css?v=20261213a">
 </head>
 <body data-page="home">
 <div id="chrome-top"></div>
@@ -22,15 +22,16 @@
       <h1 data-i18n="hm_h1">Every course starts from a measured gap and ends with a measured result.</h1>
       <p class="hero-lead" data-i18n="hm_lead">59 courses in ten fields, taught in Arabic or English: in a Riyadh classroom, live online, or at your company.</p>
       <form class="hero-search" id="heroSearch" role="search">
-        <label class="sr" for="heroQ" data-i18n="hm_find">Find a course</label>
-        <input id="heroQ" name="q" type="search" autocomplete="off" placeholder="Search by course, skill or code" data-i18n-ph="hm_ph">
+        <label class="sr" for="heroQ" data-i18n="hm_find">Find your training course</label>
+        <input id="heroQ" name="q" type="search" autocomplete="off" placeholder="Find your training course" data-i18n-ph="hm_find">
         <select id="heroField" name="field" aria-label="Field"></select>
         <button class="btn btn-primary" type="submit" data-i18n="hm_go">Search</button>
+        <a class="hero-adv" id="heroAdvanced" href="courses.html" data-i18n="hm_adv">Advanced search</a>
       </form>
       <div class="hero-actions">
-        <a class="btn btn-light" href="contact.html?type=seat" data-i18n="hm_a1">Book an open seat</a>
-        <a class="btn btn-light" href="contact.html?type=inhouse" data-i18n="hm_a2">Request an in-house proposal</a>
-        <a class="btn btn-light" href="contact.html?type=callback" data-i18n="hm_a3">Ask for a call back</a>
+        <a class="btn btn-light" href="register.html" data-i18n="a_book">Register now</a>
+        <a class="btn btn-light" href="proposal.html" data-i18n="a_inhouse">Request an in-house proposal</a>
+        <a class="btn btn-light" href="contact.html?type=callback" data-open="callback" data-i18n="a_callback">Call me back</a>
       </div>
     </div>
     <aside class="index-card" aria-labelledby="idxTitle">
@@ -42,42 +43,48 @@
 </section>
 
 <section class="wrap tiles" aria-label="Ways to train">
-  <a class="tile" href="services.html#open"><h2 data-i18n="tl1_h">Open courses</h2><p data-i18n="tl1_p">Individuals book a seat by the person. Prices start at SAR 900.</p><span data-i18n="tl_more">More details</span></a>
+  <a class="tile" href="courses.html"><h2 data-i18n="tl1_h">Open training courses</h2><p data-i18n="tl1_p">Individuals book a seat by the person. Prices start at SAR 900.</p><span data-i18n="tl_more">More details</span></a>
   <a class="tile alt" href="courses.html?cert=1"><h2 data-i18n="tl2_h">Certification preparation</h2><p data-i18n="tl2_p">Nine courses that prepare for exams such as PMP, SHRM, CIPD, CISSP and CIPS.</p><span data-i18n="tl_more">More details</span></a>
-  <a class="tile" href="services.html#in-house"><h2 data-i18n="tl3_h">In-house training</h2><p data-i18n="tl3_p">One group, your dates, your cases. Priced per training day, after a diagnosis.</p><span data-i18n="tl_more">More details</span></a>
-  <a class="tile alt" href="services.html#cohort"><h2 data-i18n="tl4_h">Shared cohorts</h2><p data-i18n="tl4_p">Small companies buy seats in a shared cohort and receive an annual training calendar.</p><span data-i18n="tl_more">More details</span></a>
+  <a class="tile" href="services.html#in-house"><h2 data-i18n="tl3_h">In-house training courses</h2><p data-i18n="tl3_p">One group, your dates, your cases. Priced per training day, after a diagnosis.</p><span data-i18n="tl_more">More details</span></a>
+  <a class="tile alt" href="services.html#consulting"><h2 data-i18n="tl4_h">Consulting</h2><p data-i18n="tl4_p">Organisation development: structure, grading, pay frameworks and workforce planning.</p><span data-i18n="tl_more">More details</span></a>
 </section>
 
-<section class="wrap two">
-  <div class="panel">
-    <h2 data-i18n="gp_h">From a measured gap to a measured result</h2>
-    <ol class="steps">
-      <li><h3 data-i18n="gp1_h">Diagnose</h3><p data-i18n="gp1_p">Companies start with a skills-gap analysis that produces the programme plan. Its fee is credited against the first programme.</p></li>
-      <li><h3 data-i18n="gp2_h">Assess before</h3><p data-i18n="gp2_p">Participants take a short assessment before the course, so the starting point is known.</p></li>
-      <li><h3 data-i18n="gp3_h">Train</h3><p data-i18n="gp3_p">In the classroom, live online or blended, in Arabic or English with bilingual materials.</p></li>
-      <li><h3 data-i18n="gp4_h">Assess after, then report</h3><p data-i18n="gp4_p">The same measure is taken again, and the client receives a results report.</p></li>
-    </ol>
-    <a class="btn btn-dark" href="services.html#diagnosis" data-i18n="gp_a">How the diagnosis works</a>
+<section class="wrap value">
+  <div class="value-text">
+    <h2 data-i18n="vp_h">Value proposition</h2>
+    <p data-i18n="vp_p1">Training is worth paying for when something changes afterwards. That is why every Basera course starts from a measured gap and ends with a measured result: participants are assessed before and after, and you receive a results report.</p>
+    <p data-i18n="vp_p2">Courses are taught by a vetted bench of practitioners, in Arabic or English, and in-house courses are fitted to your group after a diagnosis.</p>
+    <a class="btn btn-dark" href="contact.html" data-i18n="n_contact">Contact us</a>
   </div>
-  <div class="panel">
-    <h2 data-i18n="hw_h">How it works</h2>
-    <dl class="defs">
-      <div><dt data-i18n="hw1_t">Formats</dt><dd data-i18n="hw1_d">In-house for one company, open course for individuals, or a seat in a shared cohort for small companies. Classroom, live online or blended.</dd></div>
-      <div><dt data-i18n="hw2_t">Language</dt><dd data-i18n="hw2_d">Arabic or English, with bilingual materials.</dd></div>
-      <div><dt data-i18n="hw3_t">Measurement</dt><dd data-i18n="hw3_d">A short assessment before and after each course, and a results report for the client.</dd></div>
-      <div><dt data-i18n="hw4_t">Prices</dt><dd data-i18n="hw4_d">In Saudi riyals, before VAT. Open-seat prices are per person. In-house prices are per training day for one group and are confirmed after the diagnosis.</dd></div>
-      <div><dt data-i18n="hw5_t">Certification courses</dt><dd data-i18n="hw5_d">Basera prepares participants for the exam. The certificate is issued by the awarding body, and its exam and membership fees are separate.</dd></div>
-      <div><dt data-i18n="hw6_t">Other fields</dt><dd data-i18n="hw6_d">These ten fields are the core. Further fields are sourced on request from the same vetted bench.</dd></div>
-    </dl>
+  <ol class="value-points">
+    <li><h3 data-i18n="gp1_h">Diagnose</h3><p data-i18n="gp1_p">Companies start with a skills-gap analysis that produces the programme plan. Its fee is credited against the first programme.</p></li>
+    <li><h3 data-i18n="gp2_h">Assess before</h3><p data-i18n="gp2_p">Participants take a short assessment before the course, so the starting point is known.</p></li>
+    <li><h3 data-i18n="gp3_h">Train</h3><p data-i18n="gp3_p">In the classroom, live online or blended, in Arabic or English with bilingual materials.</p></li>
+    <li><h3 data-i18n="gp4_h">Assess after, then report</h3><p data-i18n="gp4_p">The same measure is taken again, and the client receives a results report.</p></li>
+  </ol>
+</section>
+
+<section class="numbers-band">
+  <div class="wrap">
+    <div class="numbers-head"><h2 data-i18n="nm_h">Basera in numbers</h2><p data-i18n="nm_p">What the 2027 course profile contains.</p></div>
+    <div class="numbers" id="numbers"></div>
   </div>
 </section>
 
 <section class="wrap">
-  <div class="panel">
-    <div class="panel-head"><h2 data-i18n="cp_h">Certification preparation</h2><a href="courses.html?cert=1" data-i18n="cp_a">Open this list in the catalogue</a></div>
-    <p class="panel-lead" data-i18n="cp_p">For people sitting an external exam. Basera prepares participants; the awarding body issues the certificate.</p>
-    <div class="clist" id="certList"></div>
+  <div class="panel exams">
+    <div>
+      <h2 data-i18n="ex_h">Professional certifications</h2>
+      <p data-i18n="ex_p">Nine courses prepare participants for the exams of international awarding bodies. Basera prepares; the awarding body examines and issues the certificate.</p>
+      <a class="btn btn-dark" href="courses.html?cert=1" data-i18n="ex_a">All certification courses</a>
+    </div>
+    <div class="chips" id="examChips"></div>
   </div>
+</section>
+
+<section class="wrap" id="homeTestimonials" hidden>
+  <div class="section-head"><h2><span data-i18n="ab_testimonials">Testimonials</span><span id="homeQuotesTag"></span></h2><a href="testimonials.html" data-i18n="tm_more">Looking for more testimonials?</a></div>
+  <div class="quotes" id="homeQuotes"></div>
 </section>
 
 <section class="wrap">
@@ -95,9 +102,10 @@
 </main>
 
 <div id="chrome-foot"></div>
-<script src="js/config.js?v=20261205a"></script>
-<script src="js/catalogue.js?v=20261205a"></script>
-<script src="js/i18n.js?v=20261205a"></script>
-<script src="js/site.js?v=20261205a"></script>
+<script src="js/config.js?v=20261213a"></script>
+<script src="js/catalogue.js?v=20261213a"></script>
+<script src="js/content.js?v=20261213a"></script>
+<script src="js/i18n.js?v=20261213a"></script>
+<script src="js/site.js?v=20261213a"></script>
 </body>
 </html>

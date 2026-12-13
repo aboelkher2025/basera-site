@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A2E">
+<title data-i18n="title_find">Find my course | Basera</title>
+<meta name="description" content="Shortlist Basera courses by field, level and topic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=20261213a">
+<link rel="stylesheet" href="css/site.css?v=20261213a">
+</head>
+<body data-page="find">
+<div id="chrome-top"></div>
+
+<main id="main">
+<section class="finder">
+  <div class="wrap">
+    <h1 data-i18n="fd_h1">Find my course</h1>
+    <p data-i18n="fd_lead">This tool shortlists our courses to your exact need. Choose a field, a level and a topic, then search.</p>
+    <form class="finder-form" id="fdForm">
+      <label><span class="sr" data-i18n="f_field">Field</span><select id="fdField"></select></label>
+      <label><span class="sr" data-i18n="f_level">Level</span><select id="fdLevel"></select></label>
+      <label class="grow"><span class="sr" data-i18n="fd_topic">Skill or topic</span><input id="fdTopic" type="search" autocomplete="off" placeholder="Skill or topic, for example feedback or forecasting" data-i18n-ph="fd_topic_ph"></label>
+      <label class="check"><input id="fdCert" type="checkbox"><span data-i18n="f_cert">Exam preparation only</span></label>
+      <button class="btn btn-primary" type="submit" data-i18n="hm_go">Search</button>
+    </form>
+  </div>
+</section>
+<div class="wrap"><div class="panel list" id="fdOut"><p class="empty" data-i18n="fd_prompt">Choose a field, a level or a topic, then search.</p></div></div>
+</main>
+
+<div id="chrome-foot"></div>
+<script src="js/config.js?v=20261213a"></script>
+<script src="js/catalogue.js?v=20261213a"></script>
+<script src="js/content.js?v=20261213a"></script>
+<script src="js/i18n.js?v=20261213a"></script>
+<script src="js/site.js?v=20261213a"></script>
+</body>
+</html>

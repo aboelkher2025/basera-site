@@ -1,16 +1,18 @@
 /* Basera public site.
-   One script for every public page: the shared chrome (utility bar, header with
-   its menus and search, footer), language switching, and the page behaviours.
-   Each page declares itself with <body data-page="…">. Course data comes from
-   js/catalogue.js, Arabic text from js/i18n.js, contact details from js/config.js. */
+   One script for every public page: the shared chrome (utility bar, header with its
+   menus and search, footer, the pop-up forms and the help card), language switching,
+   and the page behaviours. Each page declares itself with <body data-page="…">.
+   Course data comes from js/catalogue.js, Basera's own content (people, clients, quotes,
+   dates) from js/content.js, Arabic text from js/i18n.js, contact details from js/config.js. */
 (function(){
   "use strict";
 
-  const CAT = window.BASERA_CATALOGUE, CFG = window.BASERA_CONFIG || {}, AR = window.BASERA_AR || {};
+  const CAT = window.BASERA_CATALOGUE, CFG = window.BASERA_CONFIG || {}, AR = window.BASERA_AR || {}, CONTENT = window.BASERA_CONTENT || {};
   const SB_URL = "https://brlhihishoilxyslwubj.supabase.co";
   const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I"; // public anon key; row-level security protects the data
   const PROFILE_PDF = "downloads/Bassera_Course_Profile.pdf";
   const PAGE = document.body.dataset.page || "";
+  const qs = new URLSearchParams(location.search);
 
   // ---------------------------------------------------------------
   // Language. English for scripted text lives here; English for static
@@ -19,42 +21,59 @@
   const EN = {
     brand:"Basera", brand_sub:"Training and consulting", skip:"Skip to content",
     util_tag:"The 2027 course profile is out: 59 courses in ten fields.",
-    u_profile:"Course profile (PDF)", u_faq:"FAQ", u_verify:"Verify a certificate", u_lms:"Learner sign in",
-    n_home:"Home", n_courses:"Courses", n_services:"Services", n_about:"About", n_faq:"FAQ", n_contact:"Contact",
+    u_ai:"AI courses", u_downloads:"Downloads", u_faq:"FAQ", u_verify:"Verify a certificate", u_lms:"Learner sign in",
+    n_home:"Home", n_courses:"Courses", n_services:"Services", n_about:"About us", n_more:"More", n_faq:"FAQ", n_contact:"Contact us",
     n_search:"Search", n_menu:"Menu",
-    m_fields:"Course fields", m_browse:"Browse", m_all:"All courses", m_cert:"Certification preparation",
+    m_fields:"Course fields", m_browse:"Browse", m_cats:"All categories", m_all:"All courses", m_cert:"Certification preparation",
     m_levels:"By level", m_profile:"Download the 2027 course profile",
-    s_inhouse:"In-house training", s_open:"Open courses", s_cohort:"Shared cohorts for small companies",
+    s_all:"All services", s_inhouse:"In-house training", s_open:"Open courses", s_cohort:"Shared cohorts for small companies",
     s_diag:"Skills-gap diagnosis", s_platform:"Learning platform", s_od:"Organisation development consulting", s_trainers:"For trainers",
+    s_find:"Find my course",
+    ab_about:"About Basera", ab_method:"Training methodology", ab_team:"Our team", ab_clients:"Clients", ab_testimonials:"Testimonials", ab_careers:"Careers",
+    mo_sitemap:"Site map",
     lv_F:"Foundation", lv_P:"Practitioner", lv_A:"Advanced", lv_E:"Executive",
-    sr_ph:"Search courses, for example Power BI, labour law or negotiation", sr_go:"Search",
+    sr_title:"Search here", sr_ph:"Search for your course", sr_go:"Search",
     sr_none:"No course matches that. Try another word, or browse the ten fields.", sr_all:"See all results",
+    f_allfields:"All fields", f_anylevel:"Any level", f_cert:"Exam preparation only",
     ft_blurb:"Training and consulting for companies and individuals in Saudi Arabia. Arabic or English, in the classroom, live online or blended.",
     ft_office:"Riyadh office", ft_city:"Riyadh, Saudi Arabia", ft_courses:"Courses", ft_services:"Services", ft_company:"Basera",
-    ft_privacy:"Privacy", ft_terms:"Terms", ft_rights:"© 2026 Basera. All rights reserved.",
+    ft_cr:"Commercial registration", ft_vat:"VAT registration number", ft_other:"Other links",
+    ft_privacy:"Privacy policy", ft_terms:"Terms and conditions", ft_rights:"© 2026 Basera. All rights reserved.",
     ft_marks:"Trademarks of awarding bodies belong to their owners. Basera offers exam preparation and is not the awarding body.",
+    top:"Back to top", help_btn:"Have a question?", help_wa:"WhatsApp", help_p:"A person answers, usually within two working days.",
+    pv_note:"Preview: the marked sections show sample content. They stay hidden on the live site until js/content.js is filled in.", pv_leave:"Leave preview", pv_tag:"Sample",
     h_code:"Code", h_course:"Course", h_dur:"Duration", h_level:"Level", h_price:"Open seat from",
     l_all:"All courses", l_all_p:"59 courses in ten core fields. Each profile says who the course is for, what participants will be able to do afterwards, what it covers, how long it runs and what it costs.",
     l_cert:"Certification preparation", l_cert_p:"Courses that prepare participants for an external exam. The certificate is issued by the awarding body, and its exam and membership fees are separate.",
     l_results:"Search results", l_none:"No course matches these filters.", l_clear:"Clear filters",
-    f_allfields:"All fields", f_anylevel:"Any level",
     bc_home:"Home", bc_courses:"Courses",
-    c_who:"Who it is for", c_can:"You will be able to", c_covers:"What it covers", c_fees:"Fees and formats",
-    c_overview:"Overview", c_outline:"Course outline", c_measure_h:"How it is measured",
-    c_measure:"A short assessment before and after the course, and a results report for the client.",
+    c_who:"Target audience", c_why:"Who it is for", c_can:"Course objectives", c_can_p:"By the end of the course, participants will be able to:",
+    c_covers:"Course outline", c_fees:"Schedule and fees", c_overview:"Overview", c_cert:"Certification",
+    c_method_h:"Course methodology", c_method:"Classroom, live online or blended, in Arabic or English with bilingual materials. A short assessment before and after the course shows what changed, and the client receives a results report.",
     c_dur:"Duration", c_level:"Level", c_lang:"Language", c_lang_v:"Arabic or English, with bilingual materials",
     c_format:"Format", c_format_v:"Classroom, live online or blended",
     c_open:"Open seat", c_open_v:"from SAR {p} per person",
     c_ih:"In-house, one group", c_ih_v:"SAR {a} to {b} per training day",
     c_cohort:"Shared cohort", c_cohort_v:"A seat in a cohort shared by small companies, with an annual training calendar",
     c_note:"Prices are indicative for 2027 and exclude VAT. In-house prices are confirmed after the diagnosis, and durations may be adjusted to the group.",
-    c_cert_note:"Basera prepares participants for the exam. The certificate is issued by the awarding body, and its exam and membership fees are separate.",
+    c_cert_note:"Basera prepares participants for the exam. The certificate is issued by the awarding body, and its exam and membership fees are separate. Trademarks of awarding bodies belong to their owners.",
     c_cert_tag:"Exam preparation",
-    a_book:"Book a seat", a_inhouse:"Request an in-house proposal", a_enquiry:"Quick enquiry", a_callback:"Ask for a call back", a_profile:"Download the course profile",
+    c_dates:"Upcoming dates", c_nodates:"No dates are published for this course yet. Register your interest and we will send you the next one.",
+    fm_classroom:"Classroom", fm_online:"Live online", fm_blended:"Blended", lg_ar:"Arabic", lg_en:"English",
+    a_book:"Register now", a_inhouse:"Request an in-house proposal", a_enquiry:"Quick enquiry", a_callback:"Call me back", a_profile:"Download brochure", a_print:"Print this outline",
     c_more:"More in this field", c_team_h:"Training a whole team?", c_team_p:"In-house delivery starts with a diagnosis, so the course is fitted to your group before the first day.",
     c_missing_h:"That course code is not in the catalogue", c_missing_p:"It may have been retired or mistyped. The full list is on the courses page.", c_missing_a:"See all courses",
     ct_any:"No particular course",
-    v_ok:"Certificate is valid", v_no:"No certificate found with that code. Check it and try again.", v_empty:"Enter a certificate code first.", v_err:"Could not check right now. Try again in a moment."
+    q_name:"Your name", q_company:"Company", q_phone:"Phone number", q_email:"Email", q_msg:"Your enquiry", q_send:"Send", q_close:"Close",
+    q_terms:"I accept the <a href=\"terms.html\" target=\"_blank\" rel=\"noopener\">terms and conditions</a>",
+    q_ok:"Sent. We will be in touch within two working days.", q_err:"It did not go through. Check your connection and try again, or email us directly.",
+    r_first:"First name", r_last:"Last name", r_title:"Job title", r_email:"Email", r_remove:"Remove", r_participant:"Participant",
+    r_pick:"Choose a course", r_other:"A topic that is not in the catalogue",
+    nm_courses:"Courses in the catalogue", nm_fields:"Core fields", nm_cert:"Exam-preparation courses", nm_levels:"Levels, Foundation to Executive", nm_formats:"Ways to attend", nm_langs:"Languages of delivery",
+    t_mgmt:"Management", t_trainers:"Trainers and consultants", empty_h:"This page is being prepared", empty_p:"It will appear here soon. In the meantime, ask us anything directly.",
+    a_vision:"Vision", a_mission:"Mission", a_values:"Values", a_timeline:"Basera timeline",
+    sm_pages:"Pages", sm_courses:"Courses by field",
+    fd_prompt:"Choose a field, a level or a topic, then search.", v_ok:"Certificate is valid", v_no:"No certificate found with that code. Check it and try again.", v_empty:"Enter a certificate code first.", v_err:"Could not check right now. Try again in a moment."
   };
   let LANG = "en";
   try { LANG = localStorage.getItem("basera_lang") === "ar" ? "ar" : "en"; } catch(e){}
@@ -63,7 +82,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-  const qs = new URLSearchParams(location.search);
+  const loc = x => x == null ? "" : typeof x === "string" ? x : (x[LANG] || x.en || "");   // a { en, ar } value in the current language
 
   const EN_DOM = {}, EN_PH = {};
   function applyStatic(){
@@ -81,10 +100,55 @@
     });
     $$("[data-l]").forEach(el => { el.hidden = el.getAttribute("data-l") !== LANG; });   // long bilingual blocks (legal pages)
   }
+  // The English wording of a translated control, for what staff read in the panel.
+  const enOf = el => EN_DOM[el.getAttribute("data-i18n")] || el.textContent;
   function setLang(lang){
     LANG = lang; try { localStorage.setItem("basera_lang", lang); } catch(e){}
     applyStatic(); renderChrome(); renderPage();
   }
+
+  // ---------------------------------------------------------------
+  // Basera's own content, and the preview that fills empty sections with marked samples
+  // ---------------------------------------------------------------
+  let PREVIEW = false;
+  try {
+    if (qs.get("preview") === "1") sessionStorage.setItem("basera_preview", "1");
+    if (qs.get("preview") === "0") sessionStorage.removeItem("basera_preview");
+    PREVIEW = sessionStorage.getItem("basera_preview") === "1";
+  } catch(e){}
+  const S = (en, ar) => ({ en:en, ar:ar });
+  const SAMPLE = {
+    about: {
+      vision:  S("Sample vision: one sentence on where Basera is heading.", "رؤية نموذجية: جملة واحدة عن وجهة بصيرة."),
+      mission: S("Sample mission: one sentence on what Basera does, for whom, and how.", "رسالة نموذجية: جملة واحدة عمّا تقدمه بصيرة ولمن وكيف."),
+      values:  [S("Sample value one", "قيمة نموذجية أولى"), S("Sample value two", "قيمة نموذجية ثانية"), S("Sample value three", "قيمة نموذجية ثالثة"), S("Sample value four", "قيمة نموذجية رابعة")],
+      timeline: [{ year:"2027", text:S("Sample milestone, newest first.", "محطة نموذجية، الأحدث أولاً.") }, { year:"2026", text:S("Sample milestone.", "محطة نموذجية.") }]
+    },
+    team: {
+      management: [1, 2, 3].map(i => ({ name:S("Sample name " + i, "اسم نموذجي " + i), role:S("Sample role", "منصب نموذجي"), bio:S("Two lines on this person's experience go here.", "سطران عن خبرة هذا الشخص يوضعان هنا.") })),
+      trainers:   [1, 2, 3, 4].map(i => ({ name:S("Sample trainer " + i, "مدرب نموذجي " + i), role:S("Sample field", "مجال نموذجي"), bio:S("Two lines on this trainer's practice go here.", "سطران عن ممارسة هذا المدرب يوضعان هنا.") }))
+    },
+    clients: [
+      { industry:S("Sample industry one", "قطاع نموذجي أول"), names:["Sample client A", "Sample client B", "Sample client C"] },
+      { industry:S("Sample industry two", "قطاع نموذجي ثانٍ"), names:["Sample client D", "Sample client E"] },
+      { industry:S("Sample industry three", "قطاع نموذجي ثالث"), names:["Sample client F"] }
+    ],
+    testimonials: [1, 2, 3].map(i => ({ quote:S("Sample testimonial " + i + ". Replace it with a client's own words, published with their permission.", "شهادة نموذجية " + i + ". استبدلها بكلمات العميل نفسه، وتُنشر بإذنه."), name:S("Sample name", "اسم نموذجي"), company:S("Sample company", "شركة نموذجية") })),
+    sessions: [
+      { course:"HR-05", start:"2027-02-07", end:"2027-02-08", format:"classroom", lang:"ar", place:S("Riyadh", "الرياض") },
+      { course:"HR-05", start:"2027-04-11", end:"2027-04-12", format:"online", lang:"en", place:S("Live online", "مباشر عن بُعد") },
+      { course:"PM-01", start:"2027-03-07", end:"2027-03-11", format:"classroom", lang:"en", place:S("Riyadh", "الرياض") }
+    ]
+  };
+  const filled = v => Array.isArray(v) ? v.length > 0 : !!v;
+  function data(path){                      // data("team.management"): real content, or the sample when previewing an empty one
+    const dig = o => path.split(".").reduce((x, k) => (x == null ? x : x[k]), o);
+    const real = dig(CONTENT);
+    return filled(real) ? real : (PREVIEW ? dig(SAMPLE) : (Array.isArray(dig(SAMPLE)) ? [] : null));
+  }
+  const isSample = path => PREVIEW && !filled(path.split(".").reduce((x, k) => (x == null ? x : x[k]), CONTENT));
+  const sampleTag = path => isSample(path) ? ' <span class="sample">' + esc(t("pv_tag")) + "</span>" : "";
+  const hasTeam = () => filled(data("team.management")) || filled(data("team.trainers"));
 
   // ---------------------------------------------------------------
   // Catalogue helpers
@@ -92,6 +156,7 @@
   const field = code => CAT.fields.find(f => f.code === code);
   const fieldOf = c => field(c.code.slice(0, 2));
   const inField = code => CAT.courses.filter(c => c.code.slice(0, 2) === code);
+  const course = code => CAT.courses.find(c => c.code === String(code || "").toUpperCase());
   const fname = f => f[LANG][0], fblurb = f => f[LANG][1];
   const LV = { F:1, P:2, A:3, E:4 };
   const money = n => n.toLocaleString("en-US");
@@ -128,6 +193,25 @@
       '<span class="cp"><em>' + esc(t("h_price")) + "</em>" + esc(price(c.p)) + "</span></a>";
   }
   const rowHead = () => '<div class="crow crow-head" aria-hidden="true"><span>' + [t("h_code"), t("h_course"), t("h_dur"), t("h_level"), t("h_price")].map(esc).join("</span><span>") + "</span></div>";
+  // The card form of a course, with its own Register button.
+  function card(c){
+    const x = c[LANG];
+    return '<article class="ccard"><a class="ccard-main" href="' + courseUrl(c) + '"><span class="code">' + c.code + "</span><h3>" + esc(x.t) + "</h3>" +
+      "<dl><div><dt>" + esc(t("h_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div><div><dt>" + esc(t("h_level")) + "</dt><dd>" + level(c) + "</dd></div><div><dt>" + esc(t("h_price")) + "</dt><dd>" + esc(price(c.p)) + "</dd></div></dl></a>" +
+      '<a class="btn btn-dark" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a></article>";
+  }
+  const fieldOptions = () => '<option value="">' + esc(t("f_allfields")) + "</option>" + CAT.fields.map(f => '<option value="' + f.code + '">' + esc(fname(f)) + "</option>").join("");
+  const levelOptions = () => '<option value="">' + esc(t("f_anylevel")) + "</option>" + ["F","P","A","E"].map(l => '<option value="' + l + '">' + esc(t("lv_" + l)) + "</option>").join("");
+  const courseOptions = (first, only) => '<option value="">' + esc(first) + "</option>" + CAT.fields.filter(f => !only || f.code === only).map(f => '<optgroup label="' + esc(fname(f)) + '">' + inField(f.code).map(c => '<option value="' + c.code + '">' + c.code + " " + esc(c[LANG].t) + "</option>").join("") + "</optgroup>").join("");
+
+  // Course dates
+  const today = new Date().toISOString().slice(0, 10);
+  const sessionsFor = code => (data("sessions") || []).filter(s => s.course === code && (s.end || s.start) >= today).sort((a, b) => a.start < b.start ? -1 : 1);
+  function dateRange(s){
+    const f = new Intl.DateTimeFormat(LANG === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
+    const a = new Date(s.start + "T00:00:00Z"), b = s.end && s.end !== s.start ? new Date(s.end + "T00:00:00Z") : null;
+    return !b ? f.format(a) : f.formatRange ? f.formatRange(a, b) : f.format(a) + " – " + f.format(b);
+  }
 
   // ---------------------------------------------------------------
   // Chrome
@@ -136,35 +220,45 @@
     search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
     user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
     down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg>',
     logo:'<svg class="logo-mark" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M15 3 L27 10 V20 L15 27 L3 20 V10 Z" stroke="#D9942E" stroke-width="2.2"/><path d="M9 19 L15 9 L21 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
+  const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
+  const MORE_PAGES = ["faq", "downloads", "sitemap", "contact"];
   const here = p => (PAGE === p ? ' class="on" aria-current="page"' : "");
+  const link = (href, key, extra) => '<a href="' + href + '"' + (extra || "") + ">" + esc(t(key)) + "</a>";
+  // The About menu lists a people page only once that page has something real to show.
+  const aboutLinks = () => [["about.html","ab_about",1], ["methodology.html","ab_method",1], ["team.html","ab_team",hasTeam()], ["clients.html","ab_clients",filled(data("clients"))], ["testimonials.html","ab_testimonials",filled(data("testimonials"))], ["careers.html","ab_careers",1]].filter(x => x[2]);
+  const moreLinks = () => [["faq.html","n_faq"], ["downloads.html","u_downloads"], ["sitemap.html","mo_sitemap"], ["contact.html","n_contact"]];
+  const menu = (id, key, on, inner, cls) => '<div class="has-menu"><button type="button" aria-expanded="false" aria-controls="' + id + '"' + (on ? ' class="on"' : "") + ">" + esc(t(key)) + ICON.down + '</button><div class="menu' + (cls || "") + '" id="' + id + '">' + inner + "</div></div>";
 
   function renderChrome(){
     const top = $("#chrome-top"), foot = $("#chrome-foot");
     const fieldLinks = CAT.fields.map(f => '<a href="courses.html?field=' + f.code + '"><span class="code">' + f.code + "</span>" + esc(fname(f)) + "<small>" + inField(f.code).length + "</small></a>").join("");
+    const social = Object.keys(CFG.social || {}).filter(k => CFG.social[k]);
     if (top) top.innerHTML =
       '<a class="skip" href="#main">' + esc(t("skip")) + "</a>" +
+      (PREVIEW ? '<div class="preview-bar"><div class="wrap"><span>' + esc(t("pv_note")) + '</span><a href="' + location.pathname.split("/").pop() + '?preview=0">' + esc(t("pv_leave")) + "</a></div></div>" : "") +
       '<div class="util"><div class="wrap">' +
         '<p class="util-tag">' + esc(t("util_tag")) + "</p>" +
-        '<nav class="util-links" aria-label="Resources"><a href="' + PROFILE_PDF + '">' + esc(t("u_profile")) + '</a><a href="faq.html">' + esc(t("u_faq")) + '</a><a href="verify.html">' + esc(t("u_verify")) + "</a></nav>" +
+        '<nav class="util-links" aria-label="Resources">' + link("courses.html?field=AI", "u_ai") + link("downloads.html", "u_downloads") + link("faq.html", "u_faq") + link("verify.html", "u_verify") + "</nav>" +
         '<a class="util-lms" href="learn.html">' + ICON.user + esc(t("u_lms")) + "</a>" +
       "</div></div>" +
       '<header class="head"><div class="wrap">' +
         '<a class="logo" href="index.html">' + ICON.logo + "<span><b>" + esc(t("brand")) + "</b><small>" + esc(t("brand_sub")) + "</small></span></a>" +
         '<nav class="main" id="mainNav" aria-label="Main">' +
           '<a href="index.html"' + here("home") + ">" + esc(t("n_home")) + "</a>" +
-          '<div class="has-menu"><button type="button" aria-expanded="false" aria-controls="menuCourses"' + (PAGE === "courses" || PAGE === "course" ? ' class="on"' : "") + ">" + esc(t("n_courses")) + ICON.down + "</button>" +
-            '<div class="menu mega" id="menuCourses"><div class="mega-fields"><h2>' + esc(t("m_fields")) + '</h2><div class="mega-list">' + fieldLinks + "</div></div>" +
-            '<div class="mega-side"><h2>' + esc(t("m_browse")) + '</h2><a href="courses.html">' + esc(t("m_all")) + '</a><a href="courses.html?cert=1">' + esc(t("m_cert")) + "</a>" +
+          menu("menuCourses", "n_courses", ["courses","course","categories","find","register"].includes(PAGE),
+            '<div class="mega-fields"><h2>' + esc(t("m_fields")) + '</h2><div class="mega-list">' + fieldLinks + "</div></div>" +
+            '<div class="mega-side"><h2>' + esc(t("m_browse")) + "</h2>" + link("categories.html", "m_cats") + link("courses.html", "m_all") + link("courses.html?cert=1", "m_cert") + link("find.html", "s_find") +
             "<h2>" + esc(t("m_levels")) + "</h2>" + ["F","P","A","E"].map(l => '<a href="courses.html?level=' + l + '">' + esc(t("lv_" + l)) + "</a>").join("") +
-            '<a class="mega-pdf" href="' + PROFILE_PDF + '">' + esc(t("m_profile")) + "</a></div></div></div>" +
-          '<div class="has-menu"><button type="button" aria-expanded="false" aria-controls="menuServices"' + (PAGE === "services" ? ' class="on"' : "") + ">" + esc(t("n_services")) + ICON.down + "</button>" +
-            '<div class="menu" id="menuServices">' + SERVICES.map(s => '<a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a>").join("") + "</div></div>" +
-          '<a href="about.html"' + here("about") + ">" + esc(t("n_about")) + "</a>" +
-          '<a href="faq.html"' + here("faq") + ">" + esc(t("n_faq")) + "</a>" +
-          '<a href="contact.html"' + here("contact") + ">" + esc(t("n_contact")) + "</a>" +
+            '<a class="mega-pdf" href="' + PROFILE_PDF + '">' + esc(t("m_profile")) + "</a></div>", " mega") +
+          menu("menuServices", "n_services", ["services","proposal","verify"].includes(PAGE),
+            link("services.html", "s_all") + SERVICES.map(s => '<a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a>").join("") + '<hr>' + link("find.html", "s_find") + link("verify.html", "u_verify")) +
+          menu("menuAbout", "n_about", ABOUT_PAGES.includes(PAGE), aboutLinks().map(x => link(x[0], x[1])).join("")) +
+          menu("menuMore", "n_more", MORE_PAGES.includes(PAGE), moreLinks().map(x => link(x[0], x[1])).join("")) +
           '<a class="nav-lms" href="learn.html">' + esc(t("u_lms")) + "</a>" +
         "</nav>" +
         '<div class="head-tools">' +
@@ -173,8 +267,10 @@
           '<button class="menu-btn" id="menuBtn" type="button" aria-label="' + esc(t("n_menu")) + '" aria-expanded="false" aria-controls="mainNav"><span></span></button>' +
         "</div>" +
       "</div>" +
-      '<div class="searchbar" id="searchBar" hidden><div class="wrap"><form id="searchForm" role="search" action="courses.html">' +
-        '<input id="searchInput" name="q" type="search" autocomplete="off" placeholder="' + esc(t("sr_ph")) + '" aria-label="' + esc(t("n_search")) + '">' +
+      '<div class="searchbar" id="searchBar" hidden><div class="wrap"><h2>' + esc(t("sr_title")) + '</h2><form id="searchForm" role="search" action="courses.html">' +
+        '<input id="searchInput" name="q" type="search" autocomplete="off" placeholder="' + esc(t("sr_ph")) + '" aria-label="' + esc(t("sr_ph")) + '">' +
+        '<select name="field" aria-label="' + esc(t("m_fields")) + '">' + fieldOptions() + '</select><select name="level" aria-label="' + esc(t("h_level")) + '">' + levelOptions() + "</select>" +
+        '<label class="check"><input type="checkbox" name="cert" value="1"><span>' + esc(t("f_cert")) + "</span></label>" +
         '<button class="btn btn-dark" type="submit">' + esc(t("sr_go")) + '</button></form><div class="search-results" id="searchResults" aria-live="polite"></div></div></div>' +
       "</header>";
 
@@ -183,14 +279,29 @@
         '<div class="foot-brand"><a class="logo" href="index.html">' + ICON.logo + "<span><b>" + esc(t("brand")) + "</b><small>" + esc(t("brand_sub")) + "</small></span></a>" +
           "<p>" + esc(t("ft_blurb")) + "</p>" +
           "<h2>" + esc(t("ft_office")) + "</h2><ul>" +
-          (CFG.contactEmail ? '<li><a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></li>" : "") +
+          "<li>" + esc(loc(CFG.address) || t("ft_city")) + "</li>" +
           (CFG.contactPhone ? '<li><a href="tel:' + esc(CFG.contactPhoneHref || CFG.contactPhone) + '" dir="ltr">' + esc(CFG.contactPhone) + "</a></li>" : "") +
-          "<li>" + esc(t("ft_city")) + "</li></ul></div>" +
+          (CFG.contactEmail ? '<li><a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></li>" : "") +
+          (CFG.crNumber ? "<li>" + esc(t("ft_cr")) + ' <span dir="ltr">' + esc(CFG.crNumber) + "</span></li>" : "") +
+          (CFG.vatNumber ? "<li>" + esc(t("ft_vat")) + ' <span dir="ltr">' + esc(CFG.vatNumber) + "</span></li>" : "") +
+          "</ul>" +
+          (social.length ? '<p class="social">' + social.map(k => '<a href="' + esc(CFG.social[k]) + '" target="_blank" rel="noopener">' + esc(k === "x" ? "X" : k.charAt(0).toUpperCase() + k.slice(1)) + "</a>").join("") + "</p>" : "") +
+        "</div>" +
         '<div class="foot-courses"><h2>' + esc(t("ft_courses")) + "</h2><ul>" + CAT.fields.map(f => '<li><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + "</a></li>").join("") + "</ul></div>" +
-        "<div><h2>" + esc(t("ft_services")) + "</h2><ul>" + SERVICES.map(s => '<li><a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a></li>").join("") + "</ul></div>" +
-        "<div><h2>" + esc(t("ft_company")) + '</h2><ul><li><a href="about.html">' + esc(t("n_about")) + '</a></li><li><a href="faq.html">' + esc(t("n_faq")) + '</a></li><li><a href="contact.html">' + esc(t("n_contact")) + '</a></li><li><a href="verify.html">' + esc(t("u_verify")) + '</a></li><li><a href="learn.html">' + esc(t("u_lms")) + '</a></li><li><a href="' + PROFILE_PDF + '">' + esc(t("u_profile")) + "</a></li></ul></div>" +
+        "<div><h2>" + esc(t("ft_services")) + "</h2><ul>" + SERVICES.map(s => '<li><a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a></li>").join("") + "<li>" + link("find.html", "s_find") + "</li></ul></div>" +
+        "<div><h2>" + esc(t("ft_company")) + "</h2><ul>" + aboutLinks().concat([["contact.html","n_contact"], ["verify.html","u_verify"], ["learn.html","u_lms"]]).map(x => "<li>" + link(x[0], x[1]) + "</li>").join("") + "</ul></div>" +
       "</div>" +
-      '<div class="wrap foot-bottom"><span>' + esc(t("ft_rights")) + '</span><span class="foot-marks">' + esc(t("ft_marks")) + '</span><span><a href="privacy.html">' + esc(t("ft_privacy")) + '</a><a href="terms.html">' + esc(t("ft_terms")) + "</a></span></div></footer>";
+      '<div class="wrap foot-other"><b>' + esc(t("ft_other")) + "</b>" + link("faq.html", "n_faq") + link("downloads.html", "u_downloads") + link("sitemap.html", "mo_sitemap") + link("privacy.html", "ft_privacy") + link("terms.html", "ft_terms") + "</div>" +
+      '<div class="wrap foot-bottom"><span>' + esc(t("ft_rights")) + '</span><span class="foot-marks">' + esc(t("ft_marks")) + "</span></div></footer>" +
+      // floating: back to top, and the help card
+      '<a class="totop" id="totop" href="#main" aria-label="' + esc(t("top")) + '">' + ICON.up + "</a>" +
+      '<div class="help" id="help"><button type="button" id="helpBtn" aria-expanded="false" aria-controls="helpCard">' + ICON.help + "<span>" + esc(t("help_btn")) + "</span></button>" +
+        '<div class="help-card" id="helpCard" hidden><p>' + esc(t("help_p")) + "</p><ul>" +
+        (CFG.contactPhone ? '<li><a href="tel:' + esc(CFG.contactPhoneHref || CFG.contactPhone) + '" dir="ltr">' + esc(CFG.contactPhone) + "</a></li>" : "") +
+        (CFG.whatsapp ? '<li><a href="https://wa.me/' + esc(CFG.whatsapp) + '" target="_blank" rel="noopener">' + esc(t("help_wa")) + "</a></li>" : "") +
+        (CFG.contactEmail ? '<li><a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></li>" : "") +
+        '</ul><a class="btn btn-dark" href="contact.html" data-open="enquiry">' + esc(t("a_enquiry")) + '</a><a class="btn btn-line" href="contact.html?type=callback" data-open="callback">' + esc(t("a_callback")) + "</a></div></div>" +
+      '<dialog class="quick" id="quick" aria-labelledby="quickTitle"></dialog>';
     wireChrome();
   }
 
@@ -208,10 +319,12 @@
     bar.hidden = !open; btn.setAttribute("aria-expanded", open);
     if (open) { closeMenus(); setDrawer(false); $("#searchInput").focus(); }
   }
+  function setHelp(open){ $("#helpCard").hidden = !open; $("#helpBtn").setAttribute("aria-expanded", open); }
   function wireChrome(){
     $("#langBtn").addEventListener("click", () => setLang(LANG === "ar" ? "en" : "ar"));
     $("#menuBtn").addEventListener("click", () => setDrawer(!$("#mainNav").classList.contains("open")));
     $("#searchBtn").addEventListener("click", () => setSearch($("#searchBar").hidden));
+    $("#helpBtn").addEventListener("click", () => setHelp($("#helpCard").hidden));
     $$(".has-menu button").forEach(b => b.addEventListener("click", () => {
       const open = b.getAttribute("aria-expanded") !== "true";
       closeMenus(b); b.setAttribute("aria-expanded", open);
@@ -225,40 +338,99 @@
         ? hits.slice(0, 6).map(row).join("") + (hits.length > 6 ? '<a class="search-all" href="courses.html?q=' + encodeURIComponent(q) + '">' + esc(t("sr_all")) + " (" + hits.length + ")</a>" : "")
         : '<p class="search-none">' + esc(t("sr_none")) + "</p>";
     });
+    $("#searchForm").addEventListener("submit", e => {       // drop the empty fields so the address stays readable
+      e.preventDefault();
+      const p = new URLSearchParams();
+      new FormData(e.target).forEach((v, k) => { if (String(v).trim()) p.set(k, String(v).trim()); });
+      location.href = "courses.html" + (p.toString() ? "?" + p : "");
+    });
+    onScroll();
   }
-  document.addEventListener("click", e => { if (!e.target.closest(".has-menu")) closeMenus(); });
+  function onScroll(){ const b = $("#totop"); if (b) b.classList.toggle("show", scrollY > 600); }
+  addEventListener("scroll", onScroll, { passive:true });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".has-menu")) closeMenus();
+    if (!e.target.closest("#help") && $("#helpCard") && !$("#helpCard").hidden) setHelp(false);
+    const opener = e.target.closest("[data-open]");
+    if (opener) { e.preventDefault(); setHelp(false); openQuick(opener.dataset.open, opener.dataset.course || ""); }
+    if (e.target.closest("[data-print]")) print();
+  });
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     closeMenus(); if ($("#searchBar") && !$("#searchBar").hidden) { setSearch(false); $("#searchBtn").focus(); }
     if ($("#mainNav") && $("#mainNav").classList.contains("open")) setDrawer(false);
+    if ($("#helpCard") && !$("#helpCard").hidden) setHelp(false);
   });
   matchMedia("(min-width:1021px)").addEventListener("change", e => { if (e.matches && $("#mainNav")) setDrawer(false); });
 
   // ---------------------------------------------------------------
-  // Backend calls: enquiries and certificate checks
+  // Backend calls: enquiries, registrations and certificate checks
   // ---------------------------------------------------------------
   async function sbPost(path, body){
     const r = await fetch(SB_URL + "/rest/v1/" + path, { method:"POST", headers:{ "apikey":SB_KEY, "Authorization":"Bearer " + SB_KEY, "Content-Type":"application/json" }, body:JSON.stringify(body) });
     if (!r.ok) throw new Error(r.status);
     return r.status === 201 ? null : r.json().catch(() => null);
   }
+  // Every form on the site lands in the same enquiries table, written in English for the staff who read it.
+  const sendLead = o => sbPost("leads", { name:o.name, company:o.company || null, email:o.email || "", interest:o.interest, message:(o.lines || []).filter(Boolean).join("\n"), source:"site" });
+  const val = (form, name) => (form.elements[name] && form.elements[name].value || "").trim();
+  // Shared submit handling: validate, send, show the outcome, keep what was typed on failure.
+  function wireForm(form, build, after){
+    const btn = $("button[type=submit]", form), ok = $(".form-ok", form), err = $(".form-err", form);
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      ok.classList.remove("show"); err.classList.remove("show"); btn.disabled = true;
+      sendLead(build())
+        .then(() => { ok.classList.add("show"); form.reset(); if (after) after(); ok.focus(); })
+        .catch(() => { err.classList.add("show"); })
+        .finally(() => { btn.disabled = false; });
+    });
+  }
+
+  // The two pop-up forms: a call back, and a quick enquiry. Opened by any [data-open] link.
+  function openQuick(kind, code){
+    const d = $("#quick"), c = course(code), cb = kind === "callback";
+    if (!d || !d.showModal) { location.href = "contact.html?type=" + (cb ? "callback" : "enquiry") + (c ? "&course=" + c.code : ""); return; }
+    const f = (name, key, type, req) => "<label><span>" + esc(t(key)) + (req ? " *" : "") + '</span><input name="' + name + '" type="' + type + '"' + (req ? " required" : "") + (type === "tel" ? ' dir="ltr" autocomplete="tel"' : "") + "></label>";
+    d.innerHTML = '<form class="form" novalidate><header><h2 id="quickTitle">' + esc(t(cb ? "a_callback" : "a_enquiry")) + '</h2><button type="button" class="x" data-close aria-label="' + esc(t("q_close")) + '">&times;</button></header>' +
+      (c ? '<p class="quick-course"><span class="code">' + c.code + "</span>" + esc(c[LANG].t) + "</p>" : "") +
+      f("name", "q_name", "text", true) + f("company", "q_company", "text", false) + f("phone", "q_phone", "tel", cb) + f("email", "q_email", "email", !cb) +
+      (cb ? "" : "<label><span>" + esc(t("q_msg")) + ' *</span><textarea name="msg" rows="4" required></textarea></label>') +
+      '<label class="check"><input type="checkbox" name="terms" required><span>' + t("q_terms") + " *</span></label>" +
+      '<button class="btn btn-primary" type="submit">' + esc(t("q_send")) + "</button>" +
+      '<div class="form-ok" role="status" tabindex="-1">' + esc(t("q_ok")) + '</div><div class="form-err" role="alert">' + esc(t("q_err")) + "</div></form>";
+    const form = $("form", d);
+    wireForm(form, () => ({
+      name:val(form, "name"), company:val(form, "company"), email:val(form, "email"),
+      interest:(cb ? "Call me back" : "Quick enquiry") + (c ? ": " + c.code + " " + c.en.t : ""),
+      lines:[val(form, "msg"), val(form, "phone") && "Phone: " + val(form, "phone")]
+    }));
+    d.onclick = e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); };
+    d.showModal();
+  }
 
   // ---------------------------------------------------------------
   // Pages
   // ---------------------------------------------------------------
   const pages = {};
+  const EXAMS = [["CISSP","AI-01"],["CEH","AI-01"],["AWS","AI-04"],["Azure","AI-04"],["PMP","PM-01"],["PgMP","PM-02"],["PfMP","PM-02"],["Scrum","PM-03"],["PRINCE2","PM-03"],["SHRM-CP","HR-01"],["SHRM-SCP","HR-01"],["CIPD","HR-06"],["aPHRi","HR-06"],["FRM","FN-01"],["CAMS","FN-01"],["CIPS","SC-01"]];
+  const quoteCards = list => list.map(q => '<figure class="quote"><blockquote>' + esc(loc(q.quote)) + "</blockquote><figcaption><b>" + esc(loc(q.name)) + "</b>" + esc(loc(q.company)) + "</figcaption></figure>").join("");
 
   pages.home = function(){
-    const idx = $("#fieldIndex");
-    if (idx) idx.innerHTML = CAT.fields.map(f => '<a href="courses.html?field=' + f.code + '"><span class="code">' + f.code + "</span><b>" + esc(fname(f)) + "</b><small>" + esc(ncourses(inField(f.code).length)) + "</small></a>").join("");
-    const sel = $("#heroField");
-    if (sel) { const v = sel.value; sel.innerHTML = '<option value="">' + esc(t("f_allfields")) + "</option>" + CAT.fields.map(f => '<option value="' + f.code + '">' + esc(fname(f)) + "</option>").join(""); sel.value = v; }
-    const certs = $("#certList");
-    if (certs) certs.innerHTML = rowHead() + CAT.courses.filter(c => c.cert).map(row).join("");
+    $("#fieldIndex").innerHTML = CAT.fields.map(f => '<a href="courses.html?field=' + f.code + '"><span class="code">' + f.code + "</span><b>" + esc(fname(f)) + "</b><small>" + esc(ncourses(inField(f.code).length)) + "</small></a>").join("");
+    const sel = $("#heroField"), keep = sel.value; sel.innerHTML = fieldOptions(); sel.value = keep;
+    $("#numbers").innerHTML = [[CAT.courses.length, "nm_courses"], [CAT.fields.length, "nm_fields"], [CAT.courses.filter(c => c.cert).length, "nm_cert"], [4, "nm_levels"], [3, "nm_formats"], [2, "nm_langs"]]
+      .map(n => '<div class="num"><b>' + n[0] + "</b><span>" + esc(t(n[1])) + "</span></div>").join("");
+    $("#examChips").innerHTML = EXAMS.map(x => '<a href="course.html?code=' + x[1] + '">' + x[0] + "</a>").join("");
+    const qt = data("testimonials") || [];
+    $("#homeTestimonials").hidden = !qt.length;
+    $("#homeQuotes").innerHTML = quoteCards(qt.slice(0, 3));
+    $("#homeQuotesTag").innerHTML = sampleTag("testimonials");
   };
 
   pages.courses = function(){
-    const state = pages.courses.state || (pages.courses.state = { q:qs.get("q") || "", field:qs.get("field") || "", level:qs.get("level") || "", cert:qs.get("cert") === "1" });
+    const state = pages.courses.state || (pages.courses.state = { q:qs.get("q") || "", field:qs.get("field") || "", level:qs.get("level") || "", cert:qs.get("cert") === "1", view:qs.get("view") === "name" ? "name" : "field" });
     if (state.field && !field(state.field)) state.field = "";
     if (!LV[state.level]) state.level = "";
     const f = state.field ? field(state.field) : null;
@@ -271,14 +443,15 @@
     $("#fieldNav").innerHTML = '<a href="courses.html"' + (!f ? ' class="on"' : "") + ' data-field=""><span class="code">59</span>' + esc(t("l_all")) + "</a>" +
       CAT.fields.map(x => '<a href="courses.html?field=' + x.code + '" data-field="' + x.code + '"' + (f === x ? ' class="on"' : "") + '><span class="code">' + x.code + "</span>" + esc(fname(x)) + "<small>" + inField(x.code).length + "</small></a>").join("");
     const fs = $("#fField"), ls = $("#fLevel"), q = $("#fQuery"), cb = $("#fCert");
-    fs.innerHTML = '<option value="">' + esc(t("f_allfields")) + "</option>" + CAT.fields.map(x => '<option value="' + x.code + '">' + esc(fname(x)) + "</option>").join("");
-    ls.innerHTML = '<option value="">' + esc(t("f_anylevel")) + "</option>" + ["F","P","A","E"].map(l => '<option value="' + l + '">' + esc(t("lv_" + l)) + "</option>").join("");
+    fs.innerHTML = fieldOptions(); ls.innerHTML = levelOptions();
     fs.value = state.field; ls.value = state.level; cb.checked = state.cert; if (document.activeElement !== q) q.value = state.q;
+    $$("input[name=view]").forEach(r => { r.checked = r.value === state.view; });
 
     const list = findCourses(state.q).filter(c => (!f || c.code.slice(0, 2) === f.code) && (!state.level || c.lv === state.level) && (!state.cert || c.cert));
     $("#listCount").textContent = ncourses(list.length);
     let html = "";
     if (!list.length) html = '<div class="empty"><p>' + esc(t("l_none")) + '</p><button class="btn btn-line" type="button" id="clearFilters">' + esc(t("l_clear")) + "</button></div>";
+    else if (state.view === "name") html = '<div class="ccards">' + list.slice().sort((a, b) => a[LANG].t.localeCompare(b[LANG].t, LANG)).map(card).join("") + "</div>";
     else if (f || state.q) html = rowHead() + list.map(row).join("");
     else html = CAT.fields.map(x => {
       const rows = list.filter(c => c.code.slice(0, 2) === x.code);
@@ -290,7 +463,7 @@
     pages.courses.wired = true;
     const sync = () => {
       const p = new URLSearchParams();
-      if (state.q) p.set("q", state.q); if (state.field) p.set("field", state.field); if (state.level) p.set("level", state.level); if (state.cert) p.set("cert", "1");
+      if (state.q) p.set("q", state.q); if (state.field) p.set("field", state.field); if (state.level) p.set("level", state.level); if (state.cert) p.set("cert", "1"); if (state.view === "name") p.set("view", "name");
       history.replaceState(null, "", "courses.html" + (p.toString() ? "?" + p : ""));
       pages.courses();
     };
@@ -298,6 +471,7 @@
     fs.addEventListener("change", () => { state.field = fs.value; sync(); });
     ls.addEventListener("change", () => { state.level = ls.value; sync(); });
     cb.addEventListener("change", () => { state.cert = cb.checked; sync(); });
+    $$("input[name=view]").forEach(r => r.addEventListener("change", () => { state.view = r.value; sync(); }));
     $("#filters").addEventListener("submit", e => e.preventDefault());
     $("#fieldNav").addEventListener("click", e => {
       const a = e.target.closest("a[data-field]"); if (!a) return;
@@ -310,68 +484,165 @@
     });
   };
 
+  pages.categories = function(){
+    $("#catGrid").innerHTML = CAT.fields.map(f => '<a class="cat" href="courses.html?field=' + f.code + '"><span class="code">' + f.code + "</span><h2>" + esc(fname(f)) + "</h2><p>" + esc(fblurb(f)) + "</p><small>" + esc(ncourses(inField(f.code).length)) + "</small></a>").join("");
+  };
+
   pages.course = function(){
-    const out = $("#coursePage"), c = CAT.courses.find(x => x.code === String(qs.get("code") || "").toUpperCase());
+    const out = $("#coursePage"), c = course(qs.get("code"));
     if (!c) {
       out.innerHTML = '<div class="panel empty"><h1>' + esc(t("c_missing_h")) + "</h1><p>" + esc(t("c_missing_p")) + '</p><a class="btn btn-dark" href="courses.html">' + esc(t("c_missing_a")) + "</a></div>";
       return;
     }
-    const x = c[LANG], f = fieldOf(c), sibs = inField(f.code).filter(s => s !== c);
-    const ask = type => "contact.html?type=" + type + "&course=" + c.code;
+    const x = c[LANG], f = fieldOf(c), sibs = inField(f.code).filter(s => s !== c), dates = sessionsFor(c.code);
+    const active = pages.course.tab || ({ "#outline":"outline", "#certification":"certification", "#fees":"fees" }[location.hash]) || "overview";
     document.title = c.code + " " + x.t + " | " + t("brand");
     const li = a => a.map(s => "<li>" + esc(s) + "</li>").join("");
+    const tabs = [["overview", "c_overview"], ["outline", "c_covers"]].concat(c.cert ? [["certification", "c_cert"]] : [], [["fees", "c_fees"]]);
+    const panel = (id, body) => '<section class="panel tabpanel" id="' + id + '" role="tabpanel" aria-labelledby="tab-' + id + '"' + (id === active ? "" : " hidden") + ">" + body + "</section>";
     out.innerHTML =
       '<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">' + esc(t("bc_home")) + '</a><a href="courses.html">' + esc(t("bc_courses")) + '</a><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + '</a><span aria-current="page">' + c.code + "</span></nav>" +
       '<header class="banner course-banner">' +
         '<p class="banner-code"><span class="code">' + c.code + "</span>" + esc(fname(f)) + (c.cert ? '<span class="tag">' + esc(t("c_cert_tag")) + "</span>" : "") + "</p>" +
         "<h1>" + esc(x.t) + "</h1>" +
-        '<p class="banner-lead"><b>' + esc(t("c_who")) + "</b> " + esc(x.who) + ".</p>" +
+        '<p class="banner-lead"><b>' + esc(t("c_why")) + "</b> " + esc(x.who) + ".</p>" +
         '<dl class="facts"><div><dt>' + esc(t("c_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div><div><dt>" + esc(t("c_level")) + "</dt><dd>" + level(c) + "</dd></div><div><dt>" + esc(t("h_price")) + "</dt><dd>" + esc(price(c.p)) + "</dd></div><div><dt>" + esc(t("c_lang")) + "</dt><dd>" + esc(t("c_lang_v")) + "</dd></div></dl>" +
       "</header>" +
-      '<div class="actions panel"><a class="btn btn-line" href="' + ask("inhouse") + '">' + esc(t("a_inhouse")) + '</a><a class="btn btn-line" href="' + ask("enquiry") + '">' + esc(t("a_enquiry")) + '</a><a class="btn btn-line" href="' + ask("callback") + '">' + esc(t("a_callback")) + '</a><a class="btn btn-line" href="' + PROFILE_PDF + '">' + esc(t("a_profile")) + '</a><a class="btn btn-primary" href="' + ask("seat") + '">' + esc(t("a_book")) + "</a></div>" +
-      '<nav class="tabs" aria-label="' + esc(x.t) + '"><a href="#overview">' + esc(t("c_overview")) + '</a><a href="#outline">' + esc(t("c_outline")) + '</a><a href="#fees">' + esc(t("c_fees")) + "</a></nav>" +
+      '<div class="actions panel"><a class="btn btn-line" href="proposal.html?course=' + c.code + '">' + esc(t("a_inhouse")) + '</a><a class="btn btn-line" href="contact.html?course=' + c.code + '" data-open="enquiry" data-course="' + c.code + '">' + esc(t("a_enquiry")) + '</a><a class="btn btn-line" href="' + PROFILE_PDF + '">' + esc(t("a_profile")) + '</a><a class="btn btn-line" href="contact.html?type=callback&course=' + c.code + '" data-open="callback" data-course="' + c.code + '">' + esc(t("a_callback")) + '</a><a class="btn btn-primary" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a></div>" +
+      '<div class="tabs" role="tablist" aria-label="' + esc(x.t) + '">' + tabs.map(tb => '<button type="button" role="tab" id="tab-' + tb[0] + '" aria-controls="' + tb[0] + '" aria-selected="' + (tb[0] === active) + '"' + (tb[0] === active ? "" : ' tabindex="-1"') + ">" + esc(t(tb[1])) + "</button>").join("") + "</div>" +
       '<div class="course-grid"><div>' +
-        '<section class="panel" id="overview"><h2>' + esc(t("c_can")) + '</h2><ol class="outcomes">' + li(x.can) + "</ol>" +
-          "<h2>" + esc(t("c_who")) + "</h2><p>" + esc(x.who) + ".</p>" +
-          "<h2>" + esc(t("c_measure_h")) + "</h2><p>" + esc(t("c_measure")) + "</p></section>" +
-        '<section class="panel" id="outline"><h2>' + esc(t("c_covers")) + '</h2><ul class="topics">' + li(x.covers) + "</ul></section>" +
-        '<section class="panel" id="fees"><h2>' + esc(t("c_fees")) + '</h2><dl class="fees">' +
+        panel("overview", "<h2>" + esc(t("c_method_h")) + "</h2><p>" + esc(t("c_method")) + "</p>" +
+          "<h2>" + esc(t("c_can")) + "</h2><p>" + esc(t("c_can_p")) + '</p><ol class="outcomes">' + li(x.can) + "</ol>" +
+          "<h2>" + esc(t("c_who")) + "</h2><p>" + esc(x.who) + ".</p>") +
+        panel("outline", "<h2>" + esc(t("c_covers")) + '</h2><ul class="topics">' + li(x.covers) + "</ul>") +
+        (c.cert ? panel("certification", "<h2>" + esc(t("c_cert")) + "</h2><p>" + esc(t("c_cert_note")) + "</p>") : "") +
+        panel("fees", "<h2>" + esc(t("c_fees")) + '</h2><dl class="fees">' +
           "<div><dt>" + esc(t("c_open")) + "</dt><dd>" + esc(fill(t("c_open_v"), { p:money(c.p) })) + "</dd></div>" +
           "<div><dt>" + esc(t("c_ih")) + "</dt><dd>" + esc(fill(t("c_ih_v"), { a:money(c.ih[0]), b:money(c.ih[1]) })) + "</dd></div>" +
           "<div><dt>" + esc(t("c_cohort")) + "</dt><dd>" + esc(t("c_cohort_v")) + "</dd></div>" +
           "<div><dt>" + esc(t("c_format")) + "</dt><dd>" + esc(t("c_format_v")) + "</dd></div>" +
           "<div><dt>" + esc(t("c_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div></dl>" +
-          '<p class="note">' + esc(t("c_note")) + "</p>" + (c.cert ? '<p class="note">' + esc(t("c_cert_note")) + "</p>" : "") + "</section>" +
+          "<h2>" + esc(t("c_dates")) + sampleTag("sessions") + "</h2>" +
+          (dates.length
+            ? '<div class="dates">' + dates.map((s, i) => '<div class="date"><b>' + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span><span>" + esc(loc(s.place)) + '</span><a class="btn btn-dark" href="register.html?course=' + c.code + "&date=" + s.start + '">' + esc(t("a_book")) + "</a></div>").join("") + "</div>"
+            : "<p>" + esc(t("c_nodates")) + '</p><a class="btn btn-dark" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a>") +
+          '<p class="note">' + esc(t("c_note")) + "</p>") +
       "</div><aside>" +
-        '<section class="panel team"><h2>' + esc(t("c_team_h")) + "</h2><p>" + esc(t("c_team_p")) + '</p><a class="btn btn-dark" href="' + ask("inhouse") + '">' + esc(t("a_inhouse")) + "</a></section>" +
-        '<section class="panel more"><h2>' + esc(t("c_more")) + '</h2><div class="more-list">' + sibs.map(s => '<a href="' + courseUrl(s) + '"><span class="code">' + s.code + "</span>" + esc(s[LANG].t) + "</a>").join("") + "</div></section>" +
+        '<section class="panel team"><h2>' + esc(t("c_team_h")) + "</h2><p>" + esc(t("c_team_p")) + '</p><a class="btn btn-dark" href="proposal.html?course=' + c.code + '">' + esc(t("a_inhouse")) + "</a></section>" +
+        '<section class="panel more"><h2>' + esc(t("c_more")) + '</h2><div class="more-list">' + sibs.map(s => '<a href="' + courseUrl(s) + '"><span class="code">' + s.code + "</span>" + esc(s[LANG].t) + "</a>").join("") + '</div></section><button class="btn btn-line print-btn" type="button" data-print>' + esc(t("a_print")) + "</button>" +
       "</aside></div>" +
-      '<div class="cta-bar"><a class="btn btn-line" href="' + ask("enquiry") + '">' + esc(t("a_enquiry")) + '</a><a class="btn btn-primary" href="' + ask("seat") + '">' + esc(t("a_book")) + "</a></div>";
+      '<div class="cta-bar"><a class="btn btn-line" href="contact.html?course=' + c.code + '" data-open="enquiry" data-course="' + c.code + '">' + esc(t("a_enquiry")) + '</a><a class="btn btn-primary" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a></div>";
     document.body.classList.add("has-cta-bar");
+
+    const btns = $$("[role=tab]", out);
+    const select = (id, focus) => {
+      pages.course.tab = id;
+      btns.forEach(b => { const on = b.getAttribute("aria-controls") === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+      $$(".tabpanel", out).forEach(p => { p.hidden = p.id !== id; });
+    };
+    btns.forEach((b, i) => {
+      b.addEventListener("click", () => select(b.getAttribute("aria-controls")));
+      b.addEventListener("keydown", e => {
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!step) return;
+        const next = btns[(i + (LANG === "ar" ? -step : step) + btns.length) % btns.length];
+        select(next.getAttribute("aria-controls"), true);
+      });
+    });
+  };
+
+  pages.find = function(){
+    const fs = $("#fdField"), ls = $("#fdLevel"), keepF = fs.value, keepL = ls.value;
+    fs.innerHTML = fieldOptions(); ls.innerHTML = levelOptions(); fs.value = keepF; ls.value = keepL;
+    const run = () => {
+      const q = $("#fdTopic").value.trim(), cert = $("#fdCert").checked, out = $("#fdOut");
+      if (!fs.value && !ls.value && !q && !cert) { out.innerHTML = '<p class="empty">' + esc(t("fd_prompt")) + "</p>"; return; }
+      const list = findCourses(q).filter(c => (!fs.value || c.code.slice(0, 2) === fs.value) && (!ls.value || c.lv === ls.value) && (!cert || c.cert));
+      out.innerHTML = '<div class="panel-head"><h2>' + esc(ncourses(list.length)) + "</h2></div>" + (list.length ? rowHead() + list.map(row).join("") : '<p class="empty">' + esc(t("l_none")) + "</p>");
+    };
+    if (pages.find.ran) run();
+    if (pages.find.wired) return;
+    pages.find.wired = true;
+    $("#fdForm").addEventListener("submit", e => { e.preventDefault(); pages.find.ran = true; run(); $("#fdOut").scrollIntoView({ block:"nearest" }); });
+  };
+
+  // The registration form: a course, then the person registering and the participants.
+  pages.register = function(){
+    const fs = $("#rField"), cs = $("#rCourse"), sum = $("#rSummary"), people = $("#rPeople");
+    const wanted = pages.register.wired ? cs.value : String(qs.get("course") || "").toUpperCase();
+    const start = course(wanted);
+    const keepField = pages.register.wired ? fs.value : (start ? start.code.slice(0, 2) : "");
+    fs.innerHTML = fieldOptions(); fs.value = keepField;
+    const fillCourses = keep => { cs.innerHTML = courseOptions(t("r_pick"), fs.value); cs.value = course(keep) && (!fs.value || keep.slice(0, 2) === fs.value) ? keep : ""; };
+    const summary = () => {
+      const c = course(cs.value);
+      if (!c) { sum.innerHTML = ""; return; }
+      const dates = sessionsFor(c.code), pick = qs.get("date");
+      sum.innerHTML = '<dl class="facts light"><div><dt>' + esc(t("c_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div><div><dt>" + esc(t("c_level")) + "</dt><dd>" + level(c) + "</dd></div><div><dt>" + esc(t("h_price")) + "</dt><dd>" + esc(price(c.p)) + "</dd></div></dl>" +
+        (dates.length ? "<h3>" + esc(t("c_dates")) + sampleTag("sessions") + '</h3><div class="dates pick">' + dates.map(s => '<label class="date"><input type="radio" name="session" value="' + esc(sessionLabelEn(s)) + '"' + (s.start === pick ? " checked" : "") + "><b>" + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span><span>" + esc(loc(s.place)) + "</span></label>").join("") + "</div>" : '<p class="muted">' + esc(t("c_nodates")) + "</p>");
+    };
+    fillCourses(wanted); summary();
+    $$(".person", people).forEach((p, i) => relabel(p, i));
+    if (pages.register.wired) return;
+    pages.register.wired = true;
+    fs.addEventListener("change", () => { fillCourses(cs.value); summary(); });
+    cs.addEventListener("change", summary);
+    $("#rAdd").addEventListener("click", () => {
+      const p = document.createElement("fieldset"); p.className = "person"; people.appendChild(p); relabel(p, people.children.length - 1);
+      $("input", p).focus();
+    });
+    people.addEventListener("click", e => { const b = e.target.closest("[data-remove]"); if (b) { b.closest(".person").remove(); $$(".person", people).forEach((p, i) => relabel(p, i)); } });
+    const form = $("#regForm");
+    wireForm(form, () => {
+      const c = course(cs.value), chosen = $("input[name=session]:checked", form);
+      const ps = $$(".person", people).map(p => $$("input", p).map(i => i.value.trim())).filter(p => p[0] || p[1]);
+      const fmt = form.elements.format;
+      return {
+        name:val(form, "first") + " " + val(form, "last"), company:val(form, "company"), email:val(form, "email"),
+        interest:"Registration: " + c.code + " " + c.en.t,
+        lines:["Attendance: " + enOf(fmt.options[fmt.selectedIndex]), val(form, "month") && "Preferred month: " + val(form, "month"), chosen && "Chosen date: " + chosen.value,
+          "Registered by: " + [val(form, "jobtitle"), val(form, "phone"), val(form, "city")].filter(Boolean).join(", "),
+          ps.length ? "Participants (" + ps.length + "):" : "Participants: the person registering"].concat(ps.map((p, i) => (i + 1) + ". " + p[0] + " " + p[1] + (p[2] ? ", " + p[2] : "") + (p[3] ? ", " + p[3] : "")), [val(form, "msg")])
+      };
+    }, () => { people.innerHTML = ""; fillCourses(""); summary(); });
+  };
+  const sessionLabelEn = s => s.start + (s.end && s.end !== s.start ? " to " + s.end : "") + ", " + EN["fm_" + s.format] + ", " + EN["lg_" + s.lang] + ", " + (s.place && s.place.en || "");
+  function relabel(p, i){
+    const old = $$("input", p).map(x => x.value);
+    const f = (key, type, n) => "<label><span>" + esc(t(key)) + '</span><input type="' + type + '" value="' + esc(old[n] || "") + '"' + (n < 2 ? " required" : "") + "></label>";
+    p.innerHTML = "<legend>" + esc(t("r_participant")) + " " + (i + 1) + '</legend><div class="frow">' + f("r_first", "text", 0) + f("r_last", "text", 1) + '</div><div class="frow">' + f("r_title", "text", 2) + f("r_email", "email", 3) + '</div><button type="button" class="linkish" data-remove>' + esc(t("r_remove")) + "</button>";
+  }
+
+  pages.proposal = function(){
+    const cs = $("#pCourse"), keep = pages.proposal.wired ? cs.value : String(qs.get("course") || "").toUpperCase();
+    cs.innerHTML = courseOptions(t("r_other")); cs.value = course(keep) ? keep : "";
+    if (pages.proposal.wired) return;
+    pages.proposal.wired = true;
+    const form = $("#propForm"), pick = name => { const s = form.elements[name]; return enOf(s.options[s.selectedIndex]); };
+    wireForm(form, () => {
+      const c = course(cs.value);
+      return {
+        name:val(form, "first") + " " + val(form, "last"), company:val(form, "company"), email:val(form, "email"),
+        interest:"In-house proposal: " + (c ? c.code + " " + c.en.t : val(form, "topic") || "topic to be agreed"),
+        lines:[val(form, "topic") && "Topic: " + val(form, "topic"), "Location: " + val(form, "location"), "Days: " + pick("days"), "Participants: " + val(form, "count"), "Language: " + pick("language"), "Audience: " + pick("audience"),
+          "Requested by: " + [val(form, "jobtitle"), val(form, "phone"), val(form, "city")].filter(Boolean).join(", "), val(form, "msg")]
+      };
+    });
   };
 
   pages.contact = function(){
     const sel = $("#cCourse"), keep = sel.dataset.ready ? sel.value : String(qs.get("course") || "").toUpperCase();
-    sel.innerHTML = '<option value="">' + esc(t("ct_any")) + "</option>" + CAT.fields.map(f => '<optgroup label="' + esc(fname(f)) + '">' + inField(f.code).map(c => '<option value="' + c.code + '">' + c.code + " " + esc(c[LANG].t) + "</option>").join("") + "</optgroup>").join("");
-    sel.value = CAT.courses.some(c => c.code === keep) ? keep : ""; sel.dataset.ready = "1";
+    sel.innerHTML = courseOptions(t("ct_any")); sel.value = course(keep) ? keep : ""; sel.dataset.ready = "1";
     if (pages.contact.wired) return;
     pages.contact.wired = true;
-    const type = $("#cType"), want = qs.get("type");
-    if (want && $('option[value="' + want.replace(/[^a-z]/g, "") + '"]', type)) type.value = want;
-    const form = $("#leadForm"), btn = $("button[type=submit]", form), ok = $("#formOk"), err = $("#formErr");
-    form.addEventListener("submit", e => {
-      e.preventDefault();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
-      const c = CAT.courses.find(x => x.code === sel.value);
-      const opt = type.options[type.selectedIndex];          // staff read enquiries in English, whatever the visitor's language
-      const interest = (EN_DOM[opt.getAttribute("data-i18n")] || opt.textContent) + (c ? ": " + c.code + " " + c.en.t : "");
-      const message = [form.msg.value.trim(), form.phone.value.trim() ? "Phone: " + form.phone.value.trim() : ""].filter(Boolean).join("\n");
-      ok.classList.remove("show"); err.classList.remove("show"); btn.disabled = true;
-      sbPost("leads", { name:form.name.value.trim(), company:form.company.value.trim() || null, email:form.email.value.trim(), interest:interest, message:message, source:"site" })
-        .then(() => { ok.classList.add("show"); form.reset(); sel.value = ""; ok.focus(); })
-        .catch(() => { err.classList.add("show"); })       // keep what they typed; say it did not go through
-        .finally(() => { btn.disabled = false; });
-    });
+    const type = $("#cType"), want = String(qs.get("type") || "").replace(/[^a-z]/g, "");
+    if (want && $('option[value="' + want + '"]', type)) type.value = want;
+    const form = $("#leadForm");
+    wireForm(form, () => {
+      const c = course(sel.value);
+      return { name:val(form, "name"), company:val(form, "company"), email:val(form, "email"),
+        interest:enOf(type.options[type.selectedIndex]) + (c ? ": " + c.code + " " + c.en.t : ""),
+        lines:[val(form, "msg"), val(form, "phone") && "Phone: " + val(form, "phone")] };
+    }, () => { sel.value = ""; });
   };
 
   pages.verify = function(){
@@ -394,20 +665,55 @@
     if (given) { input.value = given; check(); }
   };
 
+  // Pages fed by js/content.js. With nothing in it they say so instead of inventing people or clients.
+  const emptyPanel = () => '<div class="panel empty"><h2>' + esc(t("empty_h")) + "</h2><p>" + esc(t("empty_p")) + '</p><a class="btn btn-dark" href="contact.html">' + esc(t("n_contact")) + "</a></div>";
+  const initials = n => String(n).trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join("");
+  pages.team = function(){
+    const group = (path, key) => { const list = data(path) || []; return list.length ? "<h2>" + esc(t(key)) + sampleTag(path) + '</h2><div class="people">' + list.map(p => '<article class="person-card">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' : '<span class="avatar" aria-hidden="true">' + esc(initials(loc(p.name))) + "</span>") + "<h3>" + esc(loc(p.name)) + '</h3><p class="role">' + esc(loc(p.role)) + "</p><p>" + esc(loc(p.bio)) + "</p></article>").join("") + "</div>" : ""; };
+    $("#teamOut").innerHTML = group("team.management", "t_mgmt") + group("team.trainers", "t_trainers") || emptyPanel();
+  };
+  pages.clients = function(){
+    const list = data("clients") || [];
+    $("#clientsOut").innerHTML = list.length ? '<div class="industries">' + list.map(g => '<section class="panel"><h2>' + esc(loc(g.industry)) + sampleTag("clients") + "</h2><ul>" + g.names.map(n => "<li>" + esc(loc(n)) + "</li>").join("") + "</ul></section>").join("") + "</div>" : emptyPanel();
+  };
+  pages.testimonials = function(){
+    const list = data("testimonials") || [];
+    $("#quotesOut").innerHTML = list.length ? (isSample("testimonials") ? '<p class="muted">' + sampleTag("testimonials") + "</p>" : "") + '<div class="quotes">' + quoteCards(list) + "</div>" : emptyPanel();
+  };
+  pages.about = function(){
+    const a = { vision:data("about.vision"), mission:data("about.mission"), values:data("about.values") || [], timeline:data("about.timeline") || [] };
+    const block = (key, path, body) => '<section class="panel"><h2>' + esc(t(key)) + sampleTag(path) + "</h2>" + body + "</section>";
+    $("#aboutExtra").innerHTML =
+      (a.vision || a.mission ? '<div class="two">' + (a.vision ? block("a_vision", "about.vision", "<p>" + esc(loc(a.vision)) + "</p>") : "") + (a.mission ? block("a_mission", "about.mission", "<p>" + esc(loc(a.mission)) + "</p>") : "") + "</div>" : "") +
+      (a.values.length ? block("a_values", "about.values", '<ul class="ticks cols">' + a.values.map(v => "<li>" + esc(loc(v)) + "</li>").join("") + "</ul>") : "") +
+      (a.timeline.length ? block("a_timeline", "about.timeline", '<ol class="timeline">' + a.timeline.map(e => "<li><b>" + esc(e.year) + "</b><span>" + esc(loc(e.text)) + "</span></li>").join("") + "</ol>") : "");
+  };
+  pages.sitemap = function(){
+    const pagesList = [["index.html","n_home"], ["categories.html","m_cats"], ["courses.html","m_all"], ["courses.html?cert=1","m_cert"], ["find.html","s_find"], ["register.html","a_book"], ["proposal.html","a_inhouse"], ["services.html","n_services"]]
+      .concat(aboutLinks(), moreLinks(), [["verify.html","u_verify"], ["learn.html","u_lms"], ["privacy.html","ft_privacy"], ["terms.html","ft_terms"]]);
+    $("#sitemapOut").innerHTML = '<section class="panel"><h2>' + esc(t("sm_pages")) + '</h2><ul class="sm-list">' + pagesList.map(p => "<li>" + link(p[0], p[1]) + "</li>").join("") + "</ul></section>" +
+      '<section class="panel"><h2>' + esc(t("sm_courses")) + '</h2><div class="sm-fields">' + CAT.fields.map(f => '<div><h3><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + "</a></h3><ul>" + inField(f.code).map(c => '<li><a href="' + courseUrl(c) + '">' + esc(c[LANG].t) + "</a></li>").join("") + "</ul></div>").join("") + "</div></section>";
+  };
+
   // Contact details come from js/config.js wherever a page shows them.
   function fillContacts(){
     $$("#contactEmail, #contactEmailAr").forEach(a => { if (CFG.contactEmail) { a.textContent = CFG.contactEmail; a.href = "mailto:" + CFG.contactEmail; } });
     const ph = $("#contactPhone");
     if (ph && CFG.contactPhone) { ph.textContent = CFG.contactPhone; ph.href = "tel:" + (CFG.contactPhoneHref || CFG.contactPhone.replace(/\s+/g, "")); }
+    const ad = $("#contactAddress"); if (ad && loc(CFG.address)) ad.textContent = loc(CFG.address);
   }
   function renderPage(){ fillContacts(); if (pages[PAGE]) pages[PAGE](); }
 
-  // Links that pointed at sections of the old one-page site still land somewhere sensible.
+  // Links that pointed at sections of the old one-page site, or at the old all-in-one
+  // contact form, still land somewhere sensible.
   if (PAGE === "home" && location.hash) {
     const m = location.hash.match(/verify=([A-Za-z0-9-]+)/);
-    const moved = { "#contact":"contact.html", "#courses":"courses.html", "#faq":"faq.html", "#verify":"verify.html", "#platform":"services.html#platform", "#partners":"services.html#trainers", "#offers":"services.html", "#domains":"courses.html" };
+    const moved = { "#contact":"contact.html", "#courses":"courses.html", "#faq":"faq.html", "#verify":"verify.html", "#platform":"services.html#platform", "#partners":"services.html#trainers", "#offers":"services.html", "#domains":"categories.html" };
     if (m) location.replace("verify.html?code=" + encodeURIComponent(m[1]));
     else if (moved[location.hash]) location.replace(moved[location.hash]);
+  }
+  if (PAGE === "contact" && (qs.get("type") === "seat" || qs.get("type") === "inhouse")) {
+    location.replace((qs.get("type") === "seat" ? "register.html" : "proposal.html") + (course(qs.get("course")) ? "?course=" + course(qs.get("course")).code : ""));
   }
 
   applyStatic(); renderChrome(); renderPage();
@@ -417,4 +723,6 @@
     const p = new URLSearchParams(); if (heroForm.q.value.trim()) p.set("q", heroForm.q.value.trim()); if (heroForm.field.value) p.set("field", heroForm.field.value);
     location.href = "courses.html" + (p.toString() ? "?" + p : "");
   });
+  const adv = $("#heroAdvanced");
+  if (adv) adv.addEventListener("click", e => { e.preventDefault(); setSearch(true); });
 })();

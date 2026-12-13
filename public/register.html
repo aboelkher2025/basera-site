@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A2E">
+<title data-i18n="title_register">Register | Basera</title>
+<meta name="description" content="Register for a Basera course: choose the course, then tell us who is attending.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=20261213a">
+<link rel="stylesheet" href="css/site.css?v=20261213a">
+</head>
+<body data-page="register">
+<div id="chrome-top"></div>
+
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html" data-i18n="bc_home">Home</a><span aria-current="page" data-i18n="rg_h1">Register</span></nav>
+  <header class="banner"><h1 data-i18n="rg_h1">Register</h1><p class="banner-lead" data-i18n="rg_lead">Choose the course, then tell us who is attending. No payment is taken on this site: we reply to confirm the seat and the next steps.</p></header>
+  <form class="steps-form" id="regForm" novalidate>
+    <section class="panel stepbox">
+      <h2><span class="step-no" data-i18n="rg_s1">Step 1</span><span data-i18n="rg_s1h">Course details</span></h2>
+      <div class="form">
+      <div class="frow">
+        <label><span data-i18n="f_field">Field</span><select id="rField"></select></label>
+        <label><span data-i18n="rg_course">Course name *</span><select id="rCourse" name="course" required></select></label>
+      </div>
+      <div class="frow">
+        <label><span data-i18n="rg_format">How would you like to attend?</span>
+          <select name="format"><option data-i18n="rg_f1">Classroom in Riyadh</option><option data-i18n="rg_f2">Live online</option><option data-i18n="rg_f3" selected>No preference</option></select></label>
+        <label><span data-i18n="rg_month">Preferred month</span><input name="month" type="month"></label>
+      </div>
+      <div id="rSummary"></div>
+      </div>
+    </section>
+    <section class="panel stepbox">
+      <h2><span class="step-no" data-i18n="rg_s2">Step 2</span><span data-i18n="rg_s2h">Registration</span></h2>
+      <div class="form">
+      <h3 data-i18n="rg_you">Your details</h3>
+      <div class="frow">
+        <label><span data-i18n="f_first">First name *</span><input name="first" required autocomplete="given-name"></label>
+        <label><span data-i18n="f_last">Last name *</span><input name="last" required autocomplete="family-name"></label>
+      </div>
+      <div class="frow">
+        <label><span data-i18n="f_jobtitle">Job title</span><input name="jobtitle" autocomplete="organization-title"></label>
+        <label><span data-i18n="f_company">Company</span><input name="company" autocomplete="organization"></label>
+      </div>
+      <div class="frow">
+        <label><span data-i18n="f_email">Email *</span><input name="email" type="email" required autocomplete="email"></label>
+        <label><span data-i18n="f_phone">Phone number *</span><input name="phone" type="tel" required autocomplete="tel" dir="ltr"></label>
+      </div>
+      <label><span data-i18n="f_city">City</span><input name="city" autocomplete="address-level2"></label>
+      <h3 data-i18n="rg_people">Participants</h3>
+      <p class="muted" data-i18n="rg_people_p">Add the people who will attend. Leave this empty if you are the only participant.</p>
+      <div id="rPeople"></div>
+      <button class="btn btn-line" type="button" id="rAdd" data-i18n="rg_add">Add participant</button>
+      <label><span data-i18n="f_notes">Anything we should know</span><textarea name="msg" rows="3"></textarea></label>
+      <label class="check"><input type="checkbox" name="terms" required><span data-i18n="f_terms">I accept the <a href="terms.html" target="_blank" rel="noopener">terms and conditions</a> *</span></label>
+      <button class="btn btn-primary" type="submit" data-i18n="rg_send">Send registration</button>
+      <div class="form-ok" role="status" tabindex="-1" data-i18n="rg_ok">Registration sent. We will confirm the seat within two working days.</div>
+      <div class="form-err" role="alert" data-i18n="l_err">It did not go through. Check your connection and try again, or email us directly.</div>
+      </div>
+    </section>
+  </form>
+</div>
+</main>
+
+<div id="chrome-foot"></div>
+<script src="js/config.js?v=20261213a"></script>
+<script src="js/catalogue.js?v=20261213a"></script>
+<script src="js/content.js?v=20261213a"></script>
+<script src="js/i18n.js?v=20261213a"></script>
+<script src="js/site.js?v=20261213a"></script>
+</body>
+</html>

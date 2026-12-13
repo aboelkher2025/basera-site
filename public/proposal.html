@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A2E">
+<title data-i18n="title_proposal">Request an in-house proposal | Basera</title>
+<meta name="description" content="Ask Basera for an in-house training proposal for your team.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=20261213a">
+<link rel="stylesheet" href="css/site.css?v=20261213a">
+</head>
+<body data-page="proposal">
+<div id="chrome-top"></div>
+
+<main id="main">
+<div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html" data-i18n="bc_home">Home</a><span aria-current="page" data-i18n="a_inhouse">Request an in-house proposal</span></nav>
+  <header class="banner"><h1 data-i18n="a_inhouse">Request an in-house proposal</h1><p class="banner-lead" data-i18n="pr_lead">Tell us about the group and what it needs to be able to do. We reply within two working days; in-house programmes start with a diagnosis, and prices are confirmed after it.</p></header>
+  <form class="steps-form" id="propForm" novalidate>
+    <section class="panel stepbox">
+      <h2><span class="step-no" data-i18n="rg_s1">Step 1</span><span data-i18n="pr_s1h">The training</span></h2>
+      <div class="form">
+      <div class="frow">
+        <label><span data-i18n="l_course">Course</span><select id="pCourse" name="course"></select></label>
+        <label><span data-i18n="pr_topic">Course name or topic</span><input name="topic"></label>
+      </div>
+      <div class="frow">
+        <label><span data-i18n="pr_location">Location *</span><input name="location" required></label>
+        <label><span data-i18n="pr_count">Number of participants *</span><input name="count" type="number" min="1" max="500" required></label>
+      </div>
+      <div class="frow three">
+        <label><span data-i18n="pr_days">Number of days</span>
+          <select name="days"><option data-i18n="pr_d0" selected>Not sure yet</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option data-i18n="pr_d6">More than 5</option></select></label>
+        <label><span data-i18n="c_lang">Language</span>
+          <select name="language"><option data-i18n="lg_ar">Arabic</option><option data-i18n="lg_en">English</option><option data-i18n="pr_l3">Both</option></select></label>
+        <label><span data-i18n="c_who">Target audience</span>
+          <select name="audience"><option data-i18n="pr_a0" selected>Mixed levels</option><option data-i18n="lv_F">Foundation</option><option data-i18n="lv_P">Practitioner</option><option data-i18n="lv_A">Advanced</option><option data-i18n="lv_E">Executive</option></select></label>
+      </div>
+      <label><span data-i18n="pr_other">Other requirements</span><textarea name="msg" rows="4"></textarea></label>
+      </div>
+    </section>
+    <section class="panel stepbox">
+      <h2><span class="step-no" data-i18n="rg_s2">Step 2</span><span data-i18n="pr_s2h">Contact details</span></h2>
+      <div class="form">
+      <div class="frow">
+        <label><span data-i18n="f_first">First name *</span><input name="first" required autocomplete="given-name"></label>
+        <label><span data-i18n="f_last">Last name *</span><input name="last" required autocomplete="family-name"></label>
+      </div>
+      <div class="frow">
+        <label><span data-i18n="f_jobtitle">Job title</span><input name="jobtitle" autocomplete="organization-title"></label>
+        <label><span data-i18n="f_company">Company</span><input name="company" autocomplete="organization"></label>
+      </div>
+      <div class="frow">
+        <label><span data-i18n="f_email">Email *</span><input name="email" type="email" required autocomplete="email"></label>
+        <label><span data-i18n="f_phone">Phone number *</span><input name="phone" type="tel" required autocomplete="tel" dir="ltr"></label>
+      </div>
+      <label><span data-i18n="f_city">City</span><input name="city" autocomplete="address-level2"></label>
+      <label class="check"><input type="checkbox" name="terms" required><span data-i18n="f_terms">I accept the <a href="terms.html" target="_blank" rel="noopener">terms and conditions</a> *</span></label>
+      <button class="btn btn-primary" type="submit" data-i18n="pr_send">Request now</button>
+      <div class="form-ok" role="status" tabindex="-1" data-i18n="pr_ok">Request sent. We will reply within two working days.</div>
+      <div class="form-err" role="alert" data-i18n="l_err">It did not go through. Check your connection and try again, or email us directly.</div>
+      </div>
+    </section>
+  </form>
+</div>
+</main>
+
+<div id="chrome-foot"></div>
+<script src="js/config.js?v=20261213a"></script>
+<script src="js/catalogue.js?v=20261213a"></script>
+<script src="js/content.js?v=20261213a"></script>
+<script src="js/i18n.js?v=20261213a"></script>
+<script src="js/site.js?v=20261213a"></script>
+</body>
+</html>
