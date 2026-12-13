@@ -256,6 +256,7 @@ body[data-page="home"] main{padding-bottom:0}
 .num b{display:block;margin-bottom:6px;font-size:26px;font-weight:700;line-height:32px;color:var(--blue)}
 .num span{display:block;line-height:24px}
 .numbers-art{align-self:end;justify-self:center;width:min(330px,100%);margin-bottom:-20px}
+.numbers-art:has(img){width:min(300px,100%);height:345px;overflow:hidden}
 .numbers-art img{width:100%;height:auto}
 
 /* ---------- Home: certifications (the associations block) ---------- */

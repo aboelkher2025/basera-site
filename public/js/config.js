@@ -12,7 +12,8 @@ window.BASERA_CONFIG = {
   social: { linkedin: "", x: "", youtube: "", instagram: "" },   // full profile URLs
   // Home page photographs. Put the files in public/img/home/ and name them here; while a
   // slot is empty the page shows its drawn artwork instead.
-  slidePhotos: ["", "", "", "", ""],      // one per banner slide, wide (about 1460 x 624), subject on the right
-  homeImage: "",                          // the person beside "Basera in Numbers", cut out on a transparent background
+  // (The current pictures are free stock photographs; see public/img/home/CREDITS.md.)
+  slidePhotos: ["img/home/slide-1.jpg", "img/home/slide-2.jpg", "img/home/slide-3.jpg", "img/home/slide-4.jpg", "img/home/slide-5.jpg"],   // one per banner slide, 1460 x 624
+  homeImage: "img/home/person.png",       // the person beside "Basera in Numbers", cut out on a transparent background
   portalUrl: "learn.html"
 };

@@ -467,7 +467,7 @@
     $$("#heroSlider .slide").forEach((s, i) => {
       const photo = (CFG.slidePhotos || [])[i];
       s.classList.toggle("photo", !!photo);
-      if (photo) s.style.setProperty("--photo", 'url("' + photo + '")');
+      if (photo) s.style.setProperty("--photo", 'url("' + new URL(photo, document.baseURI).href + '")');   // absolute: a relative url in a custom property resolves against the stylesheet
     });
     slider($("#heroSlider"), 6000);
 
