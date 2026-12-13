@@ -214,6 +214,10 @@ body[data-page="home"] main{padding-bottom:0}
 .art-lang{grid-template-columns:1fr 1fr;gap:12px}
 .art-lang span{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;background:var(--navy);color:#fff;font-weight:700;font-size:46px;line-height:1}
 .art-lang span+span{background:var(--cyan)}
+/* a slide with a photograph: the picture sits on the far side, the text stays on a light wash */
+.slide.photo{background:linear-gradient(90deg,#F4FAFE 0%,#F4FAFE 36%,rgba(244,250,254,0) 64%),var(--photo) right center/cover no-repeat}
+[dir="rtl"] .slide.photo{background:linear-gradient(270deg,#F4FAFE 0%,#F4FAFE 36%,rgba(244,250,254,0) 64%),var(--photo) left center/cover no-repeat}
+.slide.photo .slide-art{visibility:hidden}
 .dots{position:absolute;inset-inline-end:14px;bottom:10px;display:flex;gap:5px}
 .dots button{width:9px;height:9px;border-radius:50%;background:#B7C6DA}
 .dots button[aria-current=true]{background:var(--cyan-3)}

@@ -10,5 +10,9 @@ window.BASERA_CONFIG = {
   crNumber: "",                           // commercial registration number
   vatNumber: "",                          // VAT registration number
   social: { linkedin: "", x: "", youtube: "", instagram: "" },   // full profile URLs
+  // Home page photographs. Put the files in public/img/home/ and name them here; while a
+  // slot is empty the page shows its drawn artwork instead.
+  slidePhotos: ["", "", "", "", ""],      // one per banner slide, wide (about 1460 x 624), subject on the right
+  homeImage: "",                          // the person beside "Basera in Numbers", cut out on a transparent background
   portalUrl: "learn.html"
 };

@@ -464,6 +464,11 @@
   pages.home = function(){
     $("#artCodes").innerHTML = CAT.fields.map(f => "<span>" + f.code + "</span>").join("");
     $("#artExams").innerHTML = ["PMP", "SHRM", "CIPD", "CISSP", "CIPS", "FRM"].map(x => "<span>" + x + "</span>").join("");
+    $$("#heroSlider .slide").forEach((s, i) => {
+      const photo = (CFG.slidePhotos || [])[i];
+      s.classList.toggle("photo", !!photo);
+      if (photo) s.style.setProperty("--photo", 'url("' + photo + '")');
+    });
     slider($("#heroSlider"), 6000);
 
     $("#numbers").innerHTML = [[CAT.courses.length, "nm_courses"], [CAT.fields.length, "nm_fields"], [CAT.courses.filter(c => c.cert).length, "nm_cert"], [4, "nm_levels"], [3, "nm_formats"], [2, "nm_langs"]]
