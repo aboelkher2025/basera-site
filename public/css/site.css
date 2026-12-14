@@ -39,7 +39,7 @@ ul,ol{list-style:none}
 ::placeholder{color:var(--ink-3);opacity:1}
 h1,h2,h3{font-weight:600;line-height:1.25}
 h1,h2{font-family:var(--serif);font-weight:600;color:var(--navy)}
-[dir="rtl"] h1,[dir="rtl"] h2{font-family:Amiri,"Times New Roman",serif;font-weight:700}
+[dir="rtl"] h1,[dir="rtl"] h2{font-family:Amiri,"Cormorant Garamond","Times New Roman",serif;font-weight:700}
 h1{font-size:38px;line-height:44px}
 h2{font-size:30px;line-height:34px}
 h3{font-size:16px}
