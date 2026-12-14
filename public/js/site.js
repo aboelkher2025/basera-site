@@ -65,6 +65,7 @@
     ct_any:"No particular course",
     q_name:"Your name", q_company:"Company", q_phone:"Phone number", q_email:"Email", q_msg:"Your enquiry", q_send:"Send", q_close:"Close",
     q_terms:"I accept the <a href=\"terms.html\" target=\"_blank\" rel=\"noopener\">terms and conditions</a>",
+    v_month:"Choose this month or a later one, in the form YYYY-MM.", rg_max:"You can list up to 20 participants here. For a larger group, ask for an in-house course:",
     v_need:"This field is needed.", v_check:"Please tick this box to continue.", v_email:"Enter an email address like name@company.com.", v_phone:"Enter a phone number, digits only, with the country code if outside Saudi Arabia.",
     v_number:"Enter a number in the allowed range.", v_fix:"Please check this field.", l_wait:"You have sent several enquiries in the last hour. Please wait a little before sending another.",
     q_ok:"Sent. We will be in touch within two working days.", q_err:"It did not go through. Check your connection and try again, or email us directly.",
@@ -423,7 +424,9 @@
   // Every form on the site lands in the same enquiries table, written in English for the staff who read it.
   // The lengths match the limits the database enforces on the enquiries table.
   const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
-  const sendLead = o => sbPost("leads", { name:clip(o.name, 200), company:o.company ? clip(o.company, 200) : null, email:clip(o.email, 320), interest:clip(o.interest, 300), message:clip((o.lines || []).filter(Boolean).join("\n"), 5000), source:"site" });
+  const CUT_NOTE = "\n[Cut short here: the full text was longer than 5,000 characters. Ask the sender for the rest.]";
+  const leadText = lines => { const s = (lines || []).filter(Boolean).join("\n"); return s.length > 5000 ? s.slice(0, 5000 - CUT_NOTE.length) + CUT_NOTE : s; };
+  const sendLead = o => sbPost("leads", { name:clip(o.name, 200), company:o.company ? clip(o.company, 200) : null, email:clip(o.email, 320), interest:clip(o.interest, 300), message:leadText(o.lines), source:"site" });
   const LIMIT = { name:120, company:160, email:254, phone:24, msg:2000 };
   // At most five enquiries an hour from one browser: enough for a person, not for a script left running.
   const mayType = () => { try { const now = Date.now(), log = JSON.parse(localStorage.getItem("basera_sent") || "[]").filter(x => now - x < 36e5); return log.length < 5 ? log : null; } catch(e){ return []; } };
@@ -441,6 +444,7 @@
     form.noValidate = true;
     $$("input[type=tel]", form).forEach(el => { el.pattern = "[0-9+\\(\\) \\-]{7,20}"; el.inputMode = "tel"; });
     const why = el => { const v = el.validity;
+      if (el.name === "month" && !v.valueMissing) return t("v_month");
       return t(v.valueMissing ? (el.type === "checkbox" ? "v_check" : "v_need") : v.typeMismatch && el.type === "email" ? "v_email" : v.patternMismatch && el.type === "tel" ? "v_phone" : (v.rangeUnderflow || v.rangeOverflow || v.badInput || v.stepMismatch) ? "v_number" : "v_fix"); };
     const mark = el => {
       const bad = !el.checkValidity(), lab = el.closest("label");
@@ -712,16 +716,30 @@
     };
     fillCourses(wanted); summary();
     $$(".person", people).forEach((p, i) => relabel(p, i));
-    if (pages.register.wired) return;
+    if (pages.register.wired) { pages.register.room(); return; }
     pages.register.wired = true;
     fs.addEventListener("change", () => { fillCourses(cs.value); summary(); });
     cs.addEventListener("change", summary);
-    $("#rAdd").addEventListener("click", () => {
+    // Past this many names the list would not fit in one enquiry, and a group that size is an in-house course.
+    const MAX_PEOPLE = 20, add = $("#rAdd");
+    const room = () => {
+      const full = people.children.length >= MAX_PEOPLE;
+      add.hidden = full;
+      let note = $("#rFull");
+      if (full && !note) { note = document.createElement("p"); note.id = "rFull"; note.className = "muted"; add.insertAdjacentElement("afterend", note); }
+      if (note) { note.hidden = !full; note.innerHTML = esc(t("rg_max")) + ' <a href="proposal.html">' + esc(t("a_inhouse")) + "</a>"; }
+    };
+    pages.register.room = room;
+    add.addEventListener("click", () => {
+      if (people.children.length >= MAX_PEOPLE) return;
       const p = document.createElement("fieldset"); p.className = "person"; people.appendChild(p); relabel(p, people.children.length - 1);
-      $("input", p).focus();
+      $("input", p).focus(); room();
     });
-    people.addEventListener("click", e => { const b = e.target.closest("[data-remove]"); if (b) { b.closest(".person").remove(); $$(".person", people).forEach((p, i) => relabel(p, i)); } });
+    people.addEventListener("click", e => { const b = e.target.closest("[data-remove]"); if (b) { b.closest(".person").remove(); $$(".person", people).forEach((p, i) => relabel(p, i)); room(); add.focus(); } });
     const form = $("#regForm");
+    // The preferred month cannot be in the past. Browsers without a month picker show a text box, so the form is spelled out.
+    const mon = form.elements.month, now = new Date();
+    if (mon) { mon.min = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0"); mon.pattern = "\\d{4}-(0[1-9]|1[0-2])"; mon.placeholder = "YYYY-MM"; }
     wireForm(form, () => {
       const c = course(cs.value), chosen = $("input[name=session]:checked", form);
       const ps = $$(".person", people).map(p => $$("input", p).map(i => i.value.trim())).filter(p => p[0] || p[1]);
@@ -731,14 +749,15 @@
         interest:"Registration: " + c.code + " " + c.en.t,
         lines:["Attendance: " + enOf(fmt.options[fmt.selectedIndex]), val(form, "month") && "Preferred month: " + val(form, "month"), chosen && "Chosen date: " + chosen.value,
           "Registered by: " + [val(form, "jobtitle"), val(form, "phone"), val(form, "city")].filter(Boolean).join(", "),
-          ps.length ? "Participants (" + ps.length + "):" : "Participants: the person registering"].concat(ps.map((p, i) => (i + 1) + ". " + p[0] + " " + p[1] + (p[2] ? ", " + p[2] : "") + (p[3] ? ", " + p[3] : "")), [val(form, "msg")])
+          val(form, "msg") && "Note: " + val(form, "msg"),
+          ps.length ? "Participants (" + ps.length + "):" : "Participants: the person registering"].concat(ps.map((p, i) => (i + 1) + ". " + p[0] + " " + p[1] + (p[2] ? ", " + p[2] : "") + (p[3] ? ", " + p[3] : "")))
       };
-    }, () => { people.innerHTML = ""; fillCourses(""); summary(); });
+    }, () => { people.innerHTML = ""; fillCourses(""); summary(); room(); });
   };
   const sessionLabelEn = s => s.start + (s.end && s.end !== s.start ? " to " + s.end : "") + ", " + EN["fm_" + s.format] + ", " + EN["lg_" + s.lang] + ", " + (s.place && s.place.en || "");
   function relabel(p, i){
     const old = $$("input", p).map(x => x.value);
-    const f = (key, type, n) => "<label><span>" + esc(t(key)) + '</span><input type="' + type + '" value="' + esc(old[n] || "") + '"' + (n < 2 ? " required" : "") + "></label>";
+    const f = (key, type, n) => "<label><span>" + esc(t(key)) + '</span><input type="' + type + '" value="' + esc(old[n] || "") + '"' + (n < 2 ? " required" : "") + ' maxlength="' + [40, 40, 60, 120][n] + '"></label>';
     p.innerHTML = "<legend>" + esc(t("r_participant")) + " " + (i + 1) + '</legend><div class="frow">' + f("r_first", "text", 0) + f("r_last", "text", 1) + '</div><div class="frow">' + f("r_title", "text", 2) + f("r_email", "email", 3) + '</div><button type="button" class="linkish" data-remove>' + esc(t("r_remove")) + "</button>";
   }
 

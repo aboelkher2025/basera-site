@@ -48,6 +48,16 @@ passed++;
 eq("clip shortens", S.clip("abcdef", 3), "abc");
 eq("clip tolerates nothing", S.clip(null, 3), "");
 
+// ---- enquiry text (site.js) ----
+{
+  const L = vm.runInNewContext(cut(site, "  const CUT_NOTE = ", "  const sendLead = ") + "\n({ leadText, CUT_NOTE })", {});
+  eq("empty lines are dropped", L.leadText(["a", "", null, "b"]), "a\nb");
+  const long = L.leadText(["x".repeat(6000)]);
+  eq("a long enquiry fits the database limit", long.length, 5000);
+  eq("and says it was cut", long.endsWith(L.CUT_NOTE), true);
+  eq("a short enquiry is untouched", L.leadText(["x".repeat(4999)]).length, 4999);
+}
+
 // ---- learner portal (portal.js) ----
 const portal = src("portal.js");
 const P = vm.runInNewContext(cut(portal, "  function esc(s){", "  function L(row, field)") + cut(portal, "  function initials(name){", "  function el(id)") +
