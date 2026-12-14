@@ -120,6 +120,30 @@ window.BA = (function(){
     saveSession(await r.json());
     return true;
   }
+  // The database refuses values that break its rules. Say which rule, in plain words.
+  var RULES = {
+    progress_range:"Progress must be between 0 and 100.", score_range:"A score must be between 0 and 100.",
+    hours_positive:"Hours must be more than zero.", price_not_negative:"The price cannot be negative.",
+    validity_positive:"Validity must be at least one month.", duration_not_negative:"Duration cannot be negative.",
+    capacity_positive:"Capacity must be at least one seat.", dates_order:"The end must come after the start.",
+    validity_order:"The certificate cannot expire before it is issued.",
+    meeting_url_http:"The meeting link must start with http:// or https://.", media_url_http:"The media link must start with http:// or https://.",
+    lang_check:"Language must be English or Arabic.", _len:"That text is too long."
+  };
+  A.explain = function(j){
+    if (!j || !j.code) return "";
+    if (j.code === "23514") {
+      var m = /constraint "([^"]+)"/.exec(j.message || ""), name = m ? m[1] : "";
+      for (var k in RULES) if (name.slice(-k.length) === k) return RULES[k];
+      return "That value is not allowed here.";
+    }
+    if (j.code === "23505") return "That already exists. Each of these must be unique.";
+    if (j.code === "23503") return "This is still used elsewhere, or it points to something that no longer exists.";
+    if (j.code === "23502") return "A required field is empty.";
+    if (j.code === "42501") return "Your account is not allowed to do this.";
+    return "";
+  };
+
   A.rest = async function(path, opts, retried){
     opts = opts || {};
     var r = await fetch(SB_URL + "/rest/v1/" + path, {
@@ -135,7 +159,7 @@ window.BA = (function(){
     if (!r.ok) {
       var detail = await r.text().catch(function(){ return ""; });
       var msg = detail;
-      try { var j = JSON.parse(detail); msg = j.message || j.error || j.hint || detail; } catch(e){}
+      try { var j = JSON.parse(detail); msg = A.explain(j) || j.message || j.error || j.hint || detail; } catch(e){}
       var err = new Error(msg || ("HTTP " + r.status)); err.status = r.status; throw err;
     }
     if (r.status === 204) return null;
@@ -665,7 +689,7 @@ window.BA = (function(){
     topNav(route);
     A.out = A.el("main");
     var fn = A.views[route.id];
-    if (fn) { try { fn(); } catch(e){ A.out.innerHTML = '<div class="err">' + A.esc(e.stack || e.message) + "</div>"; } }
+    if (fn) { try { fn(); } catch(e){ A.out.innerHTML = '<div class="err">' + A.esc(e.message || String(e)) + "</div>"; } }
     else A.out.innerHTML = '<div class="empty">No view registered for ' + A.esc(route.id) + "</div>";
   };
 
