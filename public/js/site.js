@@ -1,8 +1,8 @@
-/* Basera public site.
+/* Bassera public site.
    One script for every public page: the shared chrome (utility bar, header with its
    menus and search, footer, the pop-up forms and the help card), language switching,
    and the page behaviours. Each page declares itself with <body data-page="…">.
-   Course data comes from js/catalogue.js, Basera's own content (people, clients, quotes,
+   Course data comes from js/catalogue.js, Bassera's own content (people, clients, quotes,
    dates) from js/content.js, Arabic text from js/i18n.js, contact details from js/config.js. */
 (function(){
   "use strict";
@@ -19,7 +19,7 @@
   // text lives in the markup and is captured the first time it is replaced.
   // ---------------------------------------------------------------
   const EN = {
-    brand:"Basera", brand_sub:"Training and consulting", skip:"Skip to content",
+    brand:"Bassera", brand_sub:"Training and consulting", skip:"Skip to content",
     util_tag:"The 2027 course profile is out: 59 courses in ten fields.",
     u_ai:"AI courses", u_downloads:"Downloads", u_faq:"FAQ", u_verify:"Verify a certificate", u_lms:"Learner sign in",
     n_home:"Home", n_courses:"Courses", n_services:"Services", n_about:"About Us", n_more:"More", n_faq:"FAQ", n_contact:"Contact Us",
@@ -29,16 +29,16 @@
     s_all:"All services", s_inhouse:"In-house training", s_open:"Open courses", s_cohort:"Shared cohorts for small companies",
     s_diag:"Skills-gap diagnosis", s_platform:"Learning platform", s_od:"Organisation development consulting", s_trainers:"For trainers",
     s_find:"Find my course",
-    ab_about:"About Basera", ab_method:"Training methodology", ab_team:"Our team", ab_clients:"Clients", ab_testimonials:"Testimonials", ab_careers:"Careers",
+    ab_about:"About Bassera", ab_method:"Training methodology", ab_team:"Our team", ab_clients:"Clients", ab_testimonials:"Testimonials", ab_careers:"Careers",
     mo_sitemap:"Site map",
     lv_F:"Foundation", lv_P:"Practitioner", lv_A:"Advanced", lv_E:"Executive",
     sr_title:"Search here", sr_ph:"Search for your course", sr_go:"Search",
     sr_none:"No course matches that. Try another word, or browse the ten fields.", sr_all:"See all results",
     f_allfields:"All fields", f_anylevel:"Any level", f_cert:"Exam preparation only",
-    ft_office:"Riyadh office", ft_head:"Head office", ft_riyadh:"Riyadh", ft_explore:"Explore", ft_city:"Riyadh, Saudi Arabia", sh_label:"Share this page", ft_courses:"Courses", ft_services:"Services", ft_company:"Basera",
+    ft_office:"Riyadh office", ft_head:"Head office", ft_riyadh:"Riyadh", ft_explore:"Explore", ft_city:"Riyadh, Saudi Arabia", sh_label:"Share this page", ft_courses:"Courses", ft_services:"Services", ft_company:"Bassera",
     ft_cr:"Commercial registration", ft_vat:"VAT registration number", ft_other:"Other links",
-    ft_privacy:"Privacy policy", ft_terms:"Terms and conditions", ft_rights:"© 2026 Basera. All rights reserved.",
-    ft_marks:"Trademarks of awarding bodies belong to their owners. Basera offers exam preparation and is not the awarding body.",
+    ft_privacy:"Privacy policy", ft_terms:"Terms and conditions", ft_rights:"© 2026 Bassera. All rights reserved.",
+    ft_marks:"Trademarks of awarding bodies belong to their owners. Bassera offers exam preparation and is not the awarding body.",
     top:"Back to top", help_btn:"Have a question?", help_wa:"WhatsApp", help_p:"A person answers, usually within two working days.",
     pv_note:"Preview: the marked sections show sample content. They stay hidden on the live site until js/content.js is filled in.", pv_leave:"Leave preview", pv_tag:"Sample",
     h_code:"Code", h_course:"Course", h_dur:"Duration", h_level:"Level", h_price:"Open seat from",
@@ -55,7 +55,7 @@
     c_ih:"In-house, one group", c_ih_v:"SAR {a} to {b} per training day",
     c_cohort:"Shared cohort", c_cohort_v:"A seat in a cohort shared by small companies, with an annual training calendar",
     c_note:"Prices are indicative for 2027 and exclude VAT. In-house prices are confirmed after the diagnosis, and durations may be adjusted to the group.",
-    c_cert_note:"Basera prepares participants for the exam. The certificate is issued by the awarding body, and its exam and membership fees are separate. Trademarks of awarding bodies belong to their owners.",
+    c_cert_note:"Bassera prepares participants for the exam. The certificate is issued by the awarding body, and its exam and membership fees are separate. Trademarks of awarding bodies belong to their owners.",
     c_cert_tag:"Exam preparation",
     c_dates:"Upcoming dates", c_nodates:"No dates are published for this course yet. Register your interest and we will send you the next one.",
     fm_classroom:"Classroom", fm_online:"Live online", fm_blended:"Blended", lg_ar:"Arabic", lg_en:"English",
@@ -70,7 +70,7 @@
     r_pick:"Choose a course", r_other:"A topic that is not in the catalogue",
     nm_courses:"Courses in the catalogue", nm_fields:"Core fields", nm_cert:"Exam-preparation courses", nm_levels:"Levels, Foundation to Executive", nm_formats:"Ways to attend", nm_langs:"Languages of delivery",
     t_mgmt:"Management", t_trainers:"Trainers and consultants", empty_h:"This page is being prepared", empty_p:"It will appear here soon. In the meantime, ask us anything directly.",
-    a_vision:"Vision", a_mission:"Mission", a_values:"Values", a_timeline:"Basera timeline",
+    a_vision:"Vision", a_mission:"Mission", a_values:"Values", a_timeline:"Bassera timeline",
     sm_pages:"Pages", sm_courses:"Courses by field",
     fd_prompt:"Choose a field, a level or a topic, then search.", v_ok:"Certificate is valid", v_no:"No certificate found with that code. Check it and try again.", v_empty:"Enter a certificate code first.", v_err:"Could not check right now. Try again in a moment."
   };
@@ -107,7 +107,7 @@
   }
 
   // ---------------------------------------------------------------
-  // Basera's own content, and the preview that fills empty sections with marked samples
+  // Bassera's own content, and the preview that fills empty sections with marked samples
   // ---------------------------------------------------------------
   let PREVIEW = false;
   try {
@@ -118,8 +118,8 @@
   const S = (en, ar) => ({ en:en, ar:ar });
   const SAMPLE = {
     about: {
-      vision:  S("Sample vision: one sentence on where Basera is heading.", "رؤية نموذجية: جملة واحدة عن وجهة بصيرة."),
-      mission: S("Sample mission: one sentence on what Basera does, for whom, and how.", "رسالة نموذجية: جملة واحدة عمّا تقدمه بصيرة ولمن وكيف."),
+      vision:  S("Sample vision: one sentence on where Bassera is heading.", "رؤية نموذجية: جملة واحدة عن وجهة بصيرة."),
+      mission: S("Sample mission: one sentence on what Bassera does, for whom, and how.", "رسالة نموذجية: جملة واحدة عمّا تقدمه بصيرة ولمن وكيف."),
       values:  [S("Sample value one", "قيمة نموذجية أولى"), S("Sample value two", "قيمة نموذجية ثانية"), S("Sample value three", "قيمة نموذجية ثالثة"), S("Sample value four", "قيمة نموذجية رابعة")],
       timeline: [{ year:"2027", text:S("Sample milestone, newest first.", "محطة نموذجية، الأحدث أولاً.") }, { year:"2026", text:S("Sample milestone.", "محطة نموذجية.") }]
     },
@@ -237,7 +237,7 @@
     linkedin: glyph('<path d="M6.500 8.800H3.400V20h3.100zM5 7.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600zM20.600 20h-3.100v-5.500c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900V20h-3.100V8.800h3v1.500c.4-.8 1.400-1.700 3-1.700 3.200 0 3.800 2.100 3.800 4.800z"/>'),
     youtube: glyph('<path d="M21.600 7.200a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.800 2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.800zM10 15V9l5.200 3z"/>'),
     instagram: svg('<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/>'),
-    logo:'<svg class="logo-mark" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M15 3 L27 10 V20 L15 27 L3 20 V10 Z" stroke="#25AAE1" stroke-width="2.4"/><path d="M9 19 L15 9 L21 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    logo:'<img src="brand/logo-horizontal-burgundy.svg" width="440" height="72" alt="Bassera">'
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
@@ -264,7 +264,7 @@
         '<a class="util-lms" href="learn.html">' + ICON.user + esc(t("u_lms")) + "</a>" +
       "</div></div>" +
       '<header class="head"><div class="wrap">' +
-        '<a class="logo" href="index.html">' + ICON.logo + "<span><b>" + esc(t("brand")) + "</b><small>" + esc(t("brand_sub")) + "</small></span></a>" +
+        '<a class="logo" href="index.html">' + ICON.logo + "</a>" +
         '<nav class="main" id="mainNav" aria-label="Main">' +
           '<a href="index.html"' + here("home") + ">" + esc(t("n_home")) + "</a>" +
           menu("menuCourses", "n_courses", ["courses","course","categories","find","register"].includes(PAGE),
@@ -296,6 +296,7 @@
     const url = encodeURIComponent(location.href.split("#")[0].replace(/[?&]preview=\d/, "")), title = encodeURIComponent(document.title);
     if (foot) foot.innerHTML =
       '<footer class="foot"><div class="wrap">' +
+        '<a class="foot-logo" href="index.html">' + ICON.logo + "</a>" +
         '<h2 class="foot-head"><span class="foot-ico">' + ICON.globe + "</span>" + esc(t("ft_head")) + "</h2>" +
         '<div class="foot-cols"><div><h3>' + esc(t("ft_riyadh")) + "</h3><ul>" +
           line(ICON.pin, esc(loc(CFG.address) || t("ft_city"))) +
@@ -405,11 +406,11 @@
     form.addEventListener("submit", e => {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      ok.classList.remove("show"); err.classList.remove("show"); btn.disabled = true;
+      ok.classList.remove("show"); err.classList.remove("show"); btn.disabled = true; btn.classList.add("busy");
       sendLead(build())
         .then(() => { ok.classList.add("show"); form.reset(); if (after) after(); ok.focus(); })
         .catch(() => { err.classList.add("show"); })
-        .finally(() => { btn.disabled = false; });
+        .finally(() => { btn.disabled = false; btn.classList.remove("busy"); });
     });
   }
 

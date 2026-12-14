@@ -1,4 +1,4 @@
-/* Basera control panel — role-aware navigation.
+/* Bassera control panel — role-aware navigation.
    Loaded after admin.css, so the rules here win where they overlap.
    The page nav moved into the top bar, which frees the body to be one
    full-width column and sends the account-type chips into the pages
@@ -38,8 +38,8 @@
 }
 .rchip:hover{background:var(--mint)}
 .rchip svg{opacity:.85;color:inherit}
-.rchip.me{border-color:var(--saffron);background:rgba(233,162,59,.14)}
-.rchip.me svg{color:var(--saffron)}
+.rchip.me{border-color:var(--on-dark);background:rgba(217,195,160,.14)}
+.rchip.me svg{color:var(--on-dark)}
 .rchip.sel{background:var(--petrol);color:var(--white);border-color:var(--petrol)}
 .rchip.sel svg{color:currentColor}
 .rchip.sel span{opacity:.8}

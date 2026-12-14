@@ -1,0 +1,19 @@
+{
+  "name": "Bassera",
+  "short_name": "Bassera",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#5E1B2B",
+  "background_color": "#F6F0E6",
+  "display": "standalone"
+}

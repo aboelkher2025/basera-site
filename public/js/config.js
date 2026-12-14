@@ -14,6 +14,6 @@ window.BASERA_CONFIG = {
   // slot is empty the page shows its drawn artwork instead.
   // (The current pictures are free stock photographs; see public/img/home/CREDITS.md.)
   slidePhotos: ["img/home/slide-1.webp", "img/home/slide-2.webp", "img/home/slide-3.webp", "img/home/slide-4.webp", "img/home/slide-5.webp"],   // one per banner slide, 1460 x 624
-  homeImage: "img/home/person.webp",       // the person beside "Basera in Numbers", cut out on a transparent background
+  homeImage: "img/home/person.webp",       // the person beside "Bassera in Numbers", cut out on a transparent background
   portalUrl: "learn.html"
 };

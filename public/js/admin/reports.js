@@ -1,4 +1,4 @@
-/* Basera control panel — reports. Each report is computed from the tables
+/* Bassera control panel — reports. Each report is computed from the tables
    already loaded, so it is always consistent with what the other views show. */
 (function(A){
   "use strict";

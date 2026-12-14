@@ -1,4 +1,4 @@
-/* Basera control panel — views: dashboard, accounts, companies, courses,
+/* Bassera control panel — views: dashboard, accounts, companies, courses,
    lessons, enrolments, progress, certificates, leads. */
 (function(A){
   "use strict";
@@ -333,7 +333,7 @@
         title: o ? "Edit " + o.name : "New company", submitLabel: o ? "Save" : "Create",
         fields:[
           { k:"name", label:"Name", required:true },
-          { k:"type", label:"Type", type:"select", options:[{ v:"client", l:"Client" },{ v:"partner", l:"Partner" },{ v:"platform", l:"Platform (Basera)" }], half:true },
+          { k:"type", label:"Type", type:"select", options:[{ v:"client", l:"Client" },{ v:"partner", l:"Partner" },{ v:"platform", l:"Platform (Bassera)" }], half:true },
           { k:"join_code", label:"Join code", half:true, hint:"Letters and digits. People enter this at sign-up.", validate:function(v){ return v && !/^[A-Z0-9]{3,20}$/i.test(v) ? "3–20 letters or digits" : null; } }
         ],
         values: o ? { name:o.name, type:o.type, join_code:o.join_code || "" } : { type:"client", join_code:A.code(6) },

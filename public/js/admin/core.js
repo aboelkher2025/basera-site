@@ -1,4 +1,4 @@
-/* Basera control panel — core: session, REST, data, shell, modal/forms, tables.
+/* Bassera control panel — core: session, REST, data, shell, modal/forms, tables.
    Views live in admin-views.js, reports in admin-reports.js, the table browser
    in admin-db.js. Everything runs with the signed-in user's own token, so
    row-level security decides what comes back; the page only decides what to show. */
@@ -30,7 +30,7 @@ window.BA = (function(){
   A.icon = function(name){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (I[name] || "") + "</svg>"; };
   A.ROLES = [
     { id:"super_admin",  label:"Super admin",  icon:"crown",  pill:"super", desc:"Platform owner. Everything, including admin accounts." },
-    { id:"admin",        label:"Admin",        icon:"shield", pill:"warn",  desc:"Basera staff. Everything except managing admins." },
+    { id:"admin",        label:"Admin",        icon:"shield", pill:"warn",  desc:"Bassera staff. Everything except managing admins." },
     { id:"trainer",      label:"Trainer",      icon:"board",  pill:"",      desc:"Sees the courses assigned to them and their learners' progress." },
     { id:"client_admin", label:"Company lead", icon:"case_",  pill:"",      desc:"Manages their own company's learners." },
     { id:"learner",      label:"Learner",      icon:"cap",    pill:"mute",  desc:"Enrols, learns, earns certificates." },

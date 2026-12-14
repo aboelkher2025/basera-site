@@ -1,4 +1,4 @@
-/* Basera control panel — Database: a generic browser over every table the
+/* Bassera control panel — Database: a generic browser over every table the
    API exposes. Schema comes from PostgREST's OpenAPI document, so a table
    added later shows up here without any change to this file. Rows can be
    inserted, edited as JSON and deleted; RLS still applies to every call. */

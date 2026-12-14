@@ -1,4 +1,4 @@
-/* Basera site content that only Basera can supply: people, clients, client quotes,
+/* Bassera site content that only Bassera can supply: people, clients, client quotes,
    company statements, course dates. A section appears on the site as soon as its list
    here has entries, and stays hidden while it is empty, so nothing invented is ever shown.
    To see every section laid out with marked sample entries, open any page with ?preview=1

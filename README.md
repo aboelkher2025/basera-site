@@ -1,4 +1,4 @@
-# Basera (بصيرة)
+# Bassera (بصيرة)
 
 Corporate training, OD consulting and a learning platform for companies in Saudi Arabia.
 Bilingual (English / Arabic, RTL), no build step, static front end on GitHub Pages,
@@ -30,7 +30,7 @@ public/                 everything that is deployed (GitHub Pages serves this fo
   css/admin.css         control panel  (+ admin-nav.css for the role-aware top nav)
   js/config.js          contact details and portal URL - edit here, not in markup
   js/catalogue.js       the course catalogue, English and Arabic - edit here; every public page reads it
-  js/content.js         what only Basera can supply: team, clients, testimonials, vision/mission/values, timeline, course dates.
+  js/content.js         what only Bassera can supply: team, clients, testimonials, vision/mission/values, timeline, course dates.
                         A section shows once its list has entries; open any page with ?preview=1 to see all of them with marked samples
   js/i18n.js            Arabic text for the public site (English lives in the markup and in site.js)
   js/site.js            public site: shared header/menus/search/footer, language, catalogue pages, enquiry form, certificate check
@@ -70,7 +70,7 @@ the Actions tab - which has always started immediately.
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261215a`, used everywhere).
+`20261216a`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.

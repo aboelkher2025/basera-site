@@ -1,4 +1,4 @@
-/* Basera control panel — delivery and structure: cohorts (runs of a course with
+/* Bassera control panel — delivery and structure: cohorts (runs of a course with
    sessions and attendance), course modules, announcements, learning paths.
    Staff have full add / edit / delete; trainers can run their own cohorts. */
 (function(A){

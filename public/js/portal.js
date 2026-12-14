@@ -14,9 +14,9 @@
   // ============================================================
   var T = {
     en: {
-      brand:"Basera", nav_dash:"My learning", nav_cat:"Catalogue", nav_certs:"Certificates",
+      brand:"Bassera", nav_dash:"My learning", nav_cat:"Catalogue", nav_certs:"Certificates",
       sign_out:"Sign out", back_site:"Back to the main site",
-      foot:"Basera (بصيرة) — corporate training and learning platform, Saudi Arabia.",
+      foot:"Bassera (بصيرة) — corporate training and learning platform, Saudi Arabia.",
 
       si_title:"Sign in", su_title:"Create an account",
       sp_title:"Set your password", sp_sub:"Choose the password you will use to sign in.", sp_btn:"Save password", sp_done:"Password saved. Welcome.",
@@ -45,7 +45,7 @@
       acc_title:"Account", acc_sub:"Your details and how you sign in.",
       acc_details:"Your details", acc_security:"Password",
       acc_type:"Account type", acc_company:"Company", acc_email_ro:"Sign-in email",
-      acc_email_hint:"Contact Basera if you need this changed.",
+      acc_email_hint:"Contact Bassera if you need this changed.",
       f_lang:"Preferred language",
       acc_save:"Save changes", acc_saved:"Saved.",
       f_pass_new:"New password", acc_pass_btn:"Update password",
@@ -60,7 +60,7 @@
       no_courses:"You are not enrolled yet",
       no_courses_p:"Browse the catalogue and enrol in your first course.",
       browse:"Browse the catalogue",
-      cat_title:"Catalogue", cat_sub:"Every published Basera course.",
+      cat_title:"Catalogue", cat_sub:"Every published Bassera course.",
       paths_title:"Learning paths", paths_sub:"Programmes that take you from one role to the next, one course at a time.", path_courses:"courses",
       next_session:"Next session", sessions:"Sessions", upcoming:"Upcoming sessions", no_sessions:"No sessions scheduled", announcements:"Announcements", ungrouped:"Other lessons", venue:"Venue", join_link:"Join online", trainer:"Trainer", expires:"Valid until", expired:"Expired", revoked:"Revoked", sp_confirm:"Confirm password", err_pass_match:"The two passwords do not match.", cat_search:"Search courses by title, skill or keyword", cat_none:"No course matches that. Try another word.",
       resume:"Continue", start:"Start", enrol:"Enrol", enrolled:"Enrolled", view:"Open",

@@ -1,4 +1,4 @@
-/* Basera course catalogue, 2027 edition: 59 courses in ten fields.
+/* Bassera course catalogue, 2027 edition: 59 courses in ten fields.
    Source: the Course Profile (downloads/Bassera_Course_Profile.pdf). Edit here; every page reads this file.
    lv: F foundation, P practitioner, A advanced, E executive.
    d:  [min,max] days, or "h35" (35 hours), "arr" (by arrangement), "qual" (by qualification route).
