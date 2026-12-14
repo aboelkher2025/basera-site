@@ -525,7 +525,7 @@ a.crow:hover{background:var(--tint)}
 .prose li{margin-bottom:4px}
 .prose a{color:var(--link);font-weight:600;text-decoration:underline}
 .prose .small{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px}
-.prose .kicker,.prose h1{display:none}
+.prose .kicker{display:none}
 
 /* ---------- Preview of unfilled content ---------- */
 .preview-bar{background:#FFE9A8;color:#5C4300;font-size:13px}

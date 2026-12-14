@@ -1,7 +1,7 @@
 # Home page photographs
 
 Free stock photographs from Unsplash, used under the Unsplash License (free for commercial
-use, no attribution required). They are stand-ins: replace them with Basera's own pictures
+use, no attribution required). They are stand-ins: replace them with Bassera's own pictures
 by putting new files here and naming them in `public/js/config.js`.
 
 | File | Source |
@@ -14,4 +14,4 @@ by putting new files here and naming them in `public/js/config.js`.
 | person.webp | https://images.unsplash.com/photo-1741675121621-df90e3195f9d (backdrop removed) |
 | share.jpg | the same photograph as slide-1, cropped for link previews |
 
-The people shown are models in stock photographs, not Basera staff, trainers or clients.
+The people shown are models in stock photographs, not Bassera staff, trainers or clients.
