@@ -1,0 +1,83 @@
+// Logic tests. Each function is taken from the shipped source file, so the test runs the code
+// the site runs. No dependencies: node tests/unit.mjs
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
+const src = f => fs.readFileSync(path.join(PUB, "js", f), "utf8");
+let failed = 0, passed = 0;
+const eq = (name, got, want) => {
+  if (JSON.stringify(got) === JSON.stringify(want)) passed++;
+  else { failed++; console.log("FAIL " + name + "\n  got   " + JSON.stringify(got) + "\n  want  " + JSON.stringify(want)); }
+};
+// The text between two markers of a source file.
+const cut = (text, from, to) => {
+  const a = text.indexOf(from), b = text.indexOf(to, a + from.length);
+  if (a < 0 || b < 0) throw new Error("marker not found: " + (a < 0 ? from : to));
+  return text.slice(a, b);
+};
+
+// ---- catalogue search (site.js) ----
+const win = {};
+vm.runInNewContext(src("catalogue.js"), { window: win });
+const CAT = win.BASERA_CATALOGUE, site = src("site.js");
+const S = vm.runInNewContext(
+  "const field = code => CAT.fields.find(f => f.code === code); const fieldOf = c => field(c.code.slice(0, 2));\n" +
+  cut(site, "  const fold = ", "  // One catalogue row.") + "\n" +
+  cut(site, "  const clip = ", "\n") + "\n({ fold, findCourses, clip })", { CAT });
+const codes = q => S.findCourses(q).map(c => c.code);
+eq("empty query returns the whole catalogue", codes("").length, CAT.courses.length);
+eq("a course code finds that course", codes("HR-05"), ["HR-05"]);
+eq("a code typed without the dash", codes("hr05"), ["HR-05"]);
+eq("search ignores case", codes("LABOUR law"), codes("labour LAW"));
+eq("every word must match", codes("labour zzzz"), []);
+eq("nonsense finds nothing", codes("qqqqxyz"), []);
+const arTitle = CAT.courses.find(c => c.code === "HR-05").ar.t;
+eq("an Arabic title finds its course", codes(arTitle).includes("HR-05"), true);
+eq("Arabic letter forms are interchangeable", S.fold("\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u0623\u062f\u0627\u0621"), S.fold("\u0627\u062f\u0627\u0631\u0647 \u0627\u0644\u0627\u062f\u0627\u0621"));
+eq("Arabic vowel marks are ignored", S.fold("\u0645\u064f\u062f\u0650\u064a\u0631"), S.fold("\u0645\u062f\u064a\u0631"));
+eq("Arabic digits read as digits", S.fold("\u0662\u0660\u0662\u0666"), "2026");
+eq("accents are ignored", S.fold("R\u00e9sum\u00e9"), "resume");
+for (const c of CAT.courses) {
+  if (!codes(c.en.t).includes(c.code)) eq("English title finds " + c.code, false, true);
+  if (!codes(c.ar.t).includes(c.code)) eq("Arabic title finds " + c.code, false, true);
+}
+passed++;
+eq("clip shortens", S.clip("abcdef", 3), "abc");
+eq("clip tolerates nothing", S.clip(null, 3), "");
+
+// ---- learner portal (portal.js) ----
+const portal = src("portal.js");
+const P = vm.runInNewContext(cut(portal, "  function esc(s){", "  function L(row, field)") + cut(portal, "  function initials(name){", "  function el(id)") +
+  cut(portal, "  function validEmail(s){", "\n") + "\n({ esc, safeUrl, initials, validEmail })", {});
+eq("https link is kept", P.safeUrl(" https://meet.example.com/x "), "https://meet.example.com/x");
+eq("script link is dropped", P.safeUrl("javascript:alert(1)"), "");
+eq("data link is dropped", P.safeUrl("data:text/html,<script>"), "");
+eq("relative link is dropped", P.safeUrl("//evil.example"), "");
+eq("empty link", P.safeUrl(null), "");
+eq("markup is escaped", P.esc('<img src=x onerror="a">'), "&lt;img src=x onerror=&quot;a&quot;&gt;");
+eq("initials of two names", P.initials("ahmed  ali"), "AA");
+eq("initials of nothing", P.initials(""), "?");
+eq("email accepted", P.validEmail("a@b.co"), true);
+eq("email without a dot refused", P.validEmail("a@b"), false);
+eq("email with a space refused", P.validEmail("a b@c.com"), false);
+
+// ---- control panel (admin/core.js) ----
+const core = src("admin/core.js");
+const A = {};
+vm.runInNewContext(cut(core, "  var RULES = {", "  A.rest = ") + cut(core, "  A.csv = function", "  A.download = "), { A });
+const csv = rows => A.csv([{ k:"a", label:"A" }, { k:"b", label:"B" }, { k:"_act", label:"x" }], rows);
+eq("csv header and row", csv([{ a:"x", b:1 }]), "A,B\r\nx,1");
+eq("csv quotes commas and quotes", csv([{ a:'he said "hi", twice', b:"" }]), 'A,B\r\n"he said ""hi"", twice",');
+eq("csv neutralises formulas", csv([{ a:"=1+1", b:"@cmd" }]), "A,B\r\n'=1+1,'@cmd");
+eq("csv keeps negative numbers", csv([{ a:-5, b:"-5" }]), "A,B\r\n-5,'-5");
+eq("csv tolerates nothing", csv([{ a:null }]), "A,B\r\n,");
+eq("a broken link rule is explained", A.explain({ code:"23514", message:'violates check constraint "lessons_media_url_http"' }), "The media link must start with http:// or https://.");
+eq("an unknown rule still reads plainly", A.explain({ code:"23514", message:'violates check constraint "something_else"' }), "That value is not allowed here.");
+eq("a duplicate is explained", A.explain({ code:"23505" }), "That already exists. Each of these must be unique.");
+eq("other errors are left alone", A.explain({ message:"x" }), "");
+
+console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
+process.exit(failed ? 1 : 0);

@@ -177,10 +177,17 @@
   }
   const level = c => '<span class="lvl" aria-hidden="true">' + [1,2,3,4].map(i => '<i' + (i <= LV[c.lv] ? ' class="on"' : "") + "></i>").join("") + "</span>" + esc(t("lv_" + c.lv));
   const courseUrl = c => "course.html?code=" + c.code;
+  // Search compares folded text: case, accents, Arabic vowel marks and the letter forms people
+  // type interchangeably (\u0623 \u0625 \u0622 as \u0627, \u0629 as \u0647, \u0649 as \u064a) do not have to match exactly.
+  const fold = s => String(s == null ? "" : s).toLowerCase().normalize("NFKD")
+    .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, "")
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647")
+    .replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064a")
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660));
   const hayCache = {};
-  const hay = c => hayCache[c.code] || (hayCache[c.code] = [c.code, c.en.t, c.en.who, c.en.covers.join(" "), c.en.can.join(" "), c.ar.t, c.ar.who, c.ar.covers.join(" "), fieldOf(c).en[0], fieldOf(c).ar[0]].join(" ").toLowerCase());
+  const hay = c => hayCache[c.code] || (hayCache[c.code] = fold([c.code, c.code.replace("-", ""), c.en.t, c.en.who, c.en.covers.join(" "), c.en.can.join(" "), c.ar.t, c.ar.who, c.ar.covers.join(" "), c.ar.can.join(" "), fieldOf(c).en[0], fieldOf(c).ar[0]].join(" ")));
   function findCourses(q){
-    const terms = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = fold(q).split(/\s+/).filter(Boolean);
     return terms.length ? CAT.courses.filter(c => terms.every(x => hay(c).includes(x))) : CAT.courses.slice();
   }
   // One catalogue row. The whole row is the link, so it is one large target on a phone.
