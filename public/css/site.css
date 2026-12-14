@@ -458,8 +458,10 @@ a.crow:hover{background:var(--tint)}
 .form textarea{resize:vertical}
 .form .btn{justify-self:start;min-width:150px;min-height:36px}
 .form-ok,.form-err{display:none;padding:10px 12px;border-radius:var(--r)}
-.form-ok{background:#E3F1EA;border:1px solid rgba(46,125,87,.45);color:#1F5B3E}
-.form-err{background:#FBEAE5;border:1px solid rgba(180,70,47,.45);color:#8A3221}
+.form-ok{background:#E6F2EB;border:1px solid rgba(30,123,75,.45);color:#14573A}
+.form-err{background:#FBEBEA;border:1px solid rgba(179,38,30,.45);color:#8C1D17}
+.field-err{display:block;font-size:.93em;font-weight:400;line-height:1.5;color:var(--bad)}
+.form [aria-invalid=true],.steps-form [aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
 .form-ok.show,.form-err.show{display:block}
 .steps-form .stepbox{padding:0;overflow:hidden;border:1px solid var(--navy)}
 .stepbox>h2{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;background:var(--blue);color:#fff;font-size:16px;line-height:21px}

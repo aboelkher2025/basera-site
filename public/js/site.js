@@ -65,6 +65,8 @@
     ct_any:"No particular course",
     q_name:"Your name", q_company:"Company", q_phone:"Phone number", q_email:"Email", q_msg:"Your enquiry", q_send:"Send", q_close:"Close",
     q_terms:"I accept the <a href=\"terms.html\" target=\"_blank\" rel=\"noopener\">terms and conditions</a>",
+    v_need:"This field is needed.", v_check:"Please tick this box to continue.", v_email:"Enter an email address like name@company.com.", v_phone:"Enter a phone number, digits only, with the country code if outside Saudi Arabia.",
+    v_number:"Enter a number in the allowed range.", v_fix:"Please check this field.", l_wait:"You have sent several enquiries in the last hour. Please wait a little before sending another.",
     q_ok:"Sent. We will be in touch within two working days.", q_err:"It did not go through. Check your connection and try again, or email us directly.",
     r_first:"First name", r_last:"Last name", r_title:"Job title", r_email:"Email", r_remove:"Remove", r_participant:"Participant",
     r_pick:"Choose a course", r_other:"A topic that is not in the catalogue",
@@ -414,13 +416,34 @@
     const trap = document.createElement("input");
     trap.type = "text"; trap.name = "website"; trap.tabIndex = -1; trap.autocomplete = "off"; trap.className = "trap"; trap.setAttribute("aria-hidden", "true");
     form.appendChild(trap);
+    // Validation messages are written under the field, in the page's language, instead of the browser's own bubbles.
+    form.noValidate = true;
+    $$("input[type=tel]", form).forEach(el => { el.pattern = "[0-9+\\(\\) \\-]{7,20}"; el.inputMode = "tel"; });
+    const why = el => { const v = el.validity;
+      return t(v.valueMissing ? (el.type === "checkbox" ? "v_check" : "v_need") : v.typeMismatch && el.type === "email" ? "v_email" : v.patternMismatch && el.type === "tel" ? "v_phone" : (v.rangeUnderflow || v.rangeOverflow || v.badInput || v.stepMismatch) ? "v_number" : "v_fix"); };
+    const mark = el => {
+      const bad = !el.checkValidity(), lab = el.closest("label");
+      el.setAttribute("aria-invalid", bad ? "true" : "false");
+      if (bad && lab) {
+        if (!el._err) { el._err = document.createElement("small"); el._err.className = "field-err"; el._err.id = "e" + Math.random().toString(36).slice(2, 8); el.setAttribute("aria-describedby", el._err.id);
+          if (lab.classList.contains("check")) lab.insertAdjacentElement("afterend", el._err); else lab.appendChild(el._err); }
+        el._err.textContent = why(el);
+      } else if (el._err) { el._err.remove(); el._err = null; el.removeAttribute("aria-describedby"); }
+      return bad;
+    };
+    const fields = () => $$("input,select,textarea", form).filter(el => el !== trap && el.willValidate);
+    form.addEventListener("input", e => { if (e.target.getAttribute && e.target.getAttribute("aria-invalid") === "true") mark(e.target); });
+    form.addEventListener("change", e => { if (e.target.getAttribute && e.target.getAttribute("aria-invalid") === "true") mark(e.target); });
+    form.addEventListener("reset", () => fields().forEach(el => { el.removeAttribute("aria-invalid"); if (el._err) { el._err.remove(); el._err = null; } }));
+    const wait = document.createElement("div"); wait.className = "form-err"; wait.setAttribute("role", "alert"); err.insertAdjacentElement("afterend", wait);
     form.addEventListener("submit", e => {
       e.preventDefault();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
-      ok.classList.remove("show"); err.classList.remove("show");
+      const bad = fields().filter(mark);
+      if (bad.length) { bad[0].focus(); return; }
+      ok.classList.remove("show"); err.classList.remove("show"); wait.classList.remove("show");
       const log = mayType();
       if (trap.value) { ok.classList.add("show"); form.reset(); return; }
-      if (!log) { err.classList.add("show"); return; }
+      if (!log) { wait.textContent = t("l_wait"); wait.classList.add("show"); return; }
       btn.disabled = true; btn.classList.add("busy");
       sendLead(build())
         .then(() => { noteSent(log); ok.classList.add("show"); form.reset(); if (after) after(); ok.focus(); })
