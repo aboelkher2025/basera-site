@@ -215,29 +215,42 @@ window.BA = (function(){
   }
 
   // ------------------------------------------------------------
-  // Data — every table fetched flat and joined here. Small data,
-  // and it avoids depending on PostgREST embedding.
+  // Data — every table fetched flat and joined here. It avoids depending on PostgREST embedding.
+  // The API returns at most 1,000 rows per request, so each table is read in pages until it
+  // is complete; without that, counts and lists would be cut short without any sign of it.
   // ------------------------------------------------------------
+  var PAGE_ROWS = 1000, MAX_PAGES = 25;
+  A.all = async function(path){
+    var out = [], page = 0, rows;
+    do {
+      rows = (await A.rest(path + "&limit=" + PAGE_ROWS + "&offset=" + (page * PAGE_ROWS))) || [];
+      out = out.concat(rows); page++;
+    } while (rows.length === PAGE_ROWS && page < MAX_PAGES);
+    if (rows.length === PAGE_ROWS) (A.D.cut = A.D.cut || []).push(path.split("?")[0]);
+    return out;
+  };
   A.loadAll = async function(force){
     var D = A.D;
     if (D.loaded && !force) return;
+    D.cut = [];
     var r = await Promise.all([
-      A.rest("profiles?select=*&order=created_at.desc"),
-      A.rest("organizations?select=*&order=created_at.desc"),
-      A.rest("courses?select=*&order=sort_order.asc"),
-      A.rest("lessons?select=*&order=course_id.asc,sort_order.asc"),
-      A.rest("enrollments?select=*&order=enrolled_at.desc"),
-      A.rest("certificates?select=*&order=created_at.desc"),
-      A.rest("leads?select=*&order=created_at.desc"),
-      A.rest("lesson_progress?select=*&order=completed_at.desc"),
-      A.rest("course_modules?select=*&order=course_id.asc,sort_order.asc"),
-      A.rest("cohorts?select=*&order=starts_at.desc.nullslast"),
-      A.rest("cohort_sessions?select=*&order=starts_at.asc"),
-      A.rest("attendance?select=*"),
-      A.rest("announcements?select=*&order=published_at.desc"),
-      A.rest("learning_paths?select=*&order=sort_order.asc"),
-      A.rest("learning_path_courses?select=*&order=sort_order.asc")
+      A.all("profiles?select=*&order=created_at.desc,id.asc"),
+      A.all("organizations?select=*&order=created_at.desc,id.asc"),
+      A.all("courses?select=*&order=sort_order.asc,id.asc"),
+      A.all("lessons?select=*&order=course_id.asc,sort_order.asc,id.asc"),
+      A.all("enrollments?select=*&order=enrolled_at.desc,id.asc"),
+      A.all("certificates?select=*&order=created_at.desc,code.asc"),
+      A.all("leads?select=*&order=created_at.desc,id.asc"),
+      A.all("lesson_progress?select=*&order=completed_at.desc,enrollment_id.asc,lesson_id.asc"),
+      A.all("course_modules?select=*&order=course_id.asc,sort_order.asc,id.asc"),
+      A.all("cohorts?select=*&order=starts_at.desc.nullslast,id.asc"),
+      A.all("cohort_sessions?select=*&order=starts_at.asc,id.asc"),
+      A.all("attendance?select=*&order=session_id.asc,user_id.asc"),
+      A.all("announcements?select=*&order=published_at.desc,id.asc"),
+      A.all("learning_paths?select=*&order=sort_order.asc,id.asc"),
+      A.all("learning_path_courses?select=*&order=sort_order.asc,path_id.asc,course_id.asc")
     ]);
+    if (D.cut.length && A.toast) A.toast("Very large tables are shown in part: " + D.cut.join(", ") + ". Use the Database section to page through them.", true);
     D.profiles = r[0] || []; D.orgs = r[1] || []; D.courses = r[2] || []; D.lessons = r[3] || [];
     D.enrols = r[4] || []; D.certs = r[5] || []; D.leads = r[6] || []; D.progress = r[7] || [];
     D.modules = r[8] || []; D.cohorts = r[9] || []; D.sessions = r[10] || []; D.attendance = r[11] || [];

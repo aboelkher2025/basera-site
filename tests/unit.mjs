@@ -79,5 +79,22 @@ eq("an unknown rule still reads plainly", A.explain({ code:"23514", message:'vio
 eq("a duplicate is explained", A.explain({ code:"23505" }), "That already exists. Each of these must be unique.");
 eq("other errors are left alone", A.explain({ message:"x" }), "");
 
+// paging: a table larger than one API page is read completely
+{
+  const B = { D:{} }; let calls = [];
+  const table = Array.from({ length: 2300 }, (_, i) => ({ i }));
+  B.rest = async p => { calls.push(p); const off = Number(/offset=(\d+)/.exec(p)[1]), lim = Number(/limit=(\d+)/.exec(p)[1]); return table.slice(off, off + lim); };
+  vm.runInNewContext(cut(core, "  var PAGE_ROWS = ", "  A.loadAll = "), { A: B });
+  const got = await B.all("things?select=*&order=i");
+  eq("a 2,300-row table is read whole", got.length, 2300);
+  eq("in three requests", calls.length, 3);
+  eq("nothing is repeated or skipped", got.every((r, i) => r.i === i), true);
+  eq("no cut-off is reported", B.D.cut || [], []);
+  calls = []; B.rest = async p => { calls.push(p); return Array.from({ length: 1000 }, () => ({})); };
+  await B.all("endless?select=*");
+  eq("an endless table stops at the ceiling", calls.length, 25);
+  eq("and says so", B.D.cut, ["endless"]);
+}
+
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
 process.exit(failed ? 1 : 0);
