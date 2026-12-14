@@ -81,7 +81,7 @@
 
       A.wireCommon(paint);
       A.wireSort("access", paint);
-      A.wireCsv("basera-access.csv", cols, rows);
+      A.wireCsv("bassera-access.csv", cols, rows);
 
       var add = A.el("add");
       if (add) add.addEventListener("click", function(){ A.go("accounts"); });

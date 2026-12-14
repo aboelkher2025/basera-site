@@ -45,7 +45,7 @@
       var f = '<select id="st"><option value="">All statuses</option>' + STATUSES.map(function(s){ return '<option value="' + s.v + '">' + s.l + "</option>"; }).join("") + "</select>";
       A.out.innerHTML = A.pageHead("Cohorts", "Scheduled runs of a course: dates, venue, trainer, seats, sessions and attendance.", canWrite() ? '<button class="btn accent" id="add">+ New cohort</button>' : "") +
         A.searchBar("Search course, title, venue, trainer…", true, f) + '<div class="panel">' + A.table("cohorts", cols, rows(), "No cohorts scheduled yet.") + "</div>";
-      A.wireCommon(repaint); A.wireSort("cohorts", repaint); A.wireCsv("basera-cohorts.csv", cols, rows); A.keepSelect("st", repaint);
+      A.wireCommon(repaint); A.wireSort("cohorts", repaint); A.wireCsv("bassera-cohorts.csv", cols, rows); A.keepSelect("st", repaint);
       if (A.el("add")) A.el("add").addEventListener("click", function(){ cohortForm(null); });
       A.actions({ open:function(k){ A.go("cohorts", { cohort:k.id }); }, edit: cohortForm, del: delCohort }, function(id){ return d.cohortById[id]; });
     }
@@ -241,7 +241,7 @@
     function paint(){
       A.out.innerHTML = A.pageHead("Announcements", "Shown on the learner dashboard to everyone, one company, or one cohort.", '<button class="btn accent keep-rw" id="add">+ New announcement</button>') +
         A.searchBar("Search announcements…", true) + '<div class="panel">' + A.table("ann", cols, rows(), "No announcements yet.") + "</div>";
-      A.wireCommon(paint); A.wireSort("ann", paint); A.wireCsv("basera-announcements.csv", cols, rows);
+      A.wireCommon(paint); A.wireSort("ann", paint); A.wireCsv("bassera-announcements.csv", cols, rows);
       A.el("add").addEventListener("click", function(){ annForm(null); });
       A.actions({ edit: annForm, del: async function(a){ if (!await A.confirm({ title:"Delete announcement?", label:"Delete", danger:true })) return; await guarded(async function(){ await A.remove("announcements", "id=eq." + A.q(a.id)); await A.reload(); }, "Deleted"); } }, function(id){ return d.annById[id]; });
     }
@@ -287,7 +287,7 @@
     function paint(){
       A.out.innerHTML = A.pageHead("Learning paths", "Ordered programmes of courses. Published paths appear on the site and in the portal catalogue.", '<button class="btn accent" id="add">+ New path</button>') +
         A.searchBar("Search paths…", true) + '<div class="panel">' + A.table("paths", cols, rows(), "No learning paths yet.") + "</div>";
-      A.wireCommon(paint); A.wireSort("paths", paint); A.wireCsv("basera-learning-paths.csv", cols, rows);
+      A.wireCommon(paint); A.wireSort("paths", paint); A.wireCsv("bassera-learning-paths.csv", cols, rows);
       A.el("add").addEventListener("click", function(){ pathForm(null); });
       A.actions({ edit: pathForm, del: async function(p){ if (!await A.confirm({ title:"Delete path?", text:'"' + A.L(p,"title") + '" is removed. Its courses are untouched.', label:"Delete", danger:true })) return; await guarded(async function(){ await A.remove("learning_paths", "id=eq." + A.q(p.id)); await A.reload(); }, "Path deleted"); } }, function(id){ return d.pathById[id]; });
     }

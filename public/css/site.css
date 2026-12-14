@@ -675,6 +675,8 @@ a.crow:hover{background:var(--tint)}
   .field,.searchbar input[type=search],.searchbar select,.filters input[type=search],.filters select,.form input,.form select,.form textarea,.finder-form select,.finder-form input[type=search],.verify input,.hero-search input{font-size:16px}   /* iOS does not zoom at 16px */
   .searchbar select,.searchbar input[type=search],.searchbar .btn{flex:1 1 100%}
 }
+.trap{position:absolute!important;inset-inline-start:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+
 /* ---------- Brand pieces ---------- */
 .foot-logo{display:block;width:max-content;margin-bottom:26px}
 .foot-logo img{width:auto;height:40px}

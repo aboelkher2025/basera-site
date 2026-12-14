@@ -232,7 +232,7 @@
       A.out.innerHTML = A.pageHead("Accounts", d.profiles.length + " accounts across " + A.ROLES.length + " types.", '<button class="btn accent" id="add">+ New account</button>') +
         A.searchBar("Search name, email, department, company…", true, roleSel + orgSel) +
         '<div class="panel">' + A.table("accounts", cols, rows(), "No accounts match.") + "</div>";
-      A.wireCommon(repaint); A.wireSort("accounts", repaint); A.wireCsv("basera-accounts.csv", cols, rows);
+      A.wireCommon(repaint); A.wireSort("accounts", repaint); A.wireCsv("bassera-accounts.csv", cols, rows);
       A.keepSelect("role", function(){ A.params.role = A.qval("role"); repaint(); });
       A.keepSelect("org", repaint);
       A.el("add").addEventListener("click", createAccount);
@@ -323,7 +323,7 @@
     function paint(){
       A.out.innerHTML = A.pageHead("Companies", "Client organizations. A learner joins one with its code at sign-up, or you assign them from Accounts.", '<button class="btn accent" id="add">+ New company</button>') +
         A.searchBar("Search name, type, join code…", true) + '<div class="panel">' + A.table("orgs", cols, rows(), "No companies yet.") + "</div>";
-      A.wireCommon(paint); A.wireSort("orgs", paint); A.wireCsv("basera-companies.csv", cols, rows);
+      A.wireCommon(paint); A.wireSort("orgs", paint); A.wireCsv("bassera-companies.csv", cols, rows);
       A.el("add").addEventListener("click", function(){ orgForm(null); });
       A.actions({ edit: orgForm, del: delOrg, members: function(o){ A.go("accounts", { org:o.id }); } }, function(k){ return d.orgById[k]; });
     }
@@ -373,7 +373,7 @@
     function paint(){
       A.out.innerHTML = A.pageHead("Courses", "The catalogue. Hidden courses disappear from the public site and the learner catalogue.", '<button class="btn accent" id="add">+ New course</button>') +
         A.searchBar("Search title, id, domain, keywords…", true) + '<div class="panel">' + A.table("courses", cols, rows(), "No courses.") + "</div>";
-      A.wireCommon(paint); A.wireSort("courses", paint); A.wireCsv("basera-courses.csv", cols, rows);
+      A.wireCommon(paint); A.wireSort("courses", paint); A.wireCsv("bassera-courses.csv", cols, rows);
       A.el("add").addEventListener("click", function(){ courseForm(null); });
       A.actions({ edit: courseForm, del: delCourse, lessons: function(c){ A.go("lessons", { course:c.id }); } }, function(k){ return d.courseById[k]; });
       changes({ pub: async function(c, sel){
@@ -444,7 +444,7 @@
       var c = d.courseById[courseId];
       A.out.innerHTML = A.pageHead("Lessons", c ? A.L(c,"title") + " — " + (d.lessonsPerCourse[courseId] || 0) + " lessons in order." : "Pick a course.", '<a class="btn light" href="#/modules?course=' + esc(courseId) + '">Modules</a> <button class="btn accent" id="add"' + (c ? "" : " disabled") + ">+ New lesson</button>") +
         A.searchBar("Search lessons…", true, sel) + '<div class="panel">' + A.table("lessons", cols, rows(), "This course has no lessons yet.") + "</div>";
-      A.wireCommon(paint); A.wireSort("lessons", paint); A.wireCsv("basera-lessons-" + courseId + ".csv", cols, rows);
+      A.wireCommon(paint); A.wireSort("lessons", paint); A.wireCsv("bassera-lessons-" + courseId + ".csv", cols, rows);
       A.el("course").addEventListener("change", function(){ A.go("lessons", { course:A.el("course").value }); });
       A.el("add").addEventListener("click", function(){ lessonForm(null); });
       A.actions({ edit: lessonForm, del: delLesson }, function(k){ return d.lessonById[k]; });
@@ -510,7 +510,7 @@
               '<select id="og"><option value="">All companies</option><option value="none">No company</option>' + d.orgs.map(function(o){ return '<option value="' + esc(o.id) + '">' + esc(o.name) + "</option>"; }).join("") + "</select>";
       A.out.innerHTML = A.pageHead("Enrolments", "Progress, status and completion are computed by the database as lessons are completed.", '<button class="btn accent" id="add">+ Enrol someone</button>') +
         A.searchBar("Search learner or course…", true, f) + '<div class="panel">' + A.table("enrols", cols, rows(), "No enrolments match.") + "</div>";
-      A.wireCommon(repaint); A.wireSort("enrols", repaint); A.wireCsv("basera-enrolments.csv", cols, rows);
+      A.wireCommon(repaint); A.wireSort("enrols", repaint); A.wireCsv("bassera-enrolments.csv", cols, rows);
       ["st","co","og"].forEach(function(id){ A.keepSelect(id, repaint); });
       A.el("add").addEventListener("click", addEnrol);
       A.actions({ prog:function(e){ A.go("progress", { enrol:e.id }); }, reset: resetProgress, del: delEnrol }, function(k){ return d.enrolById[k]; });
@@ -608,7 +608,7 @@
     function paint(){
       A.out.innerHTML = A.pageHead("Certificates", "Issued automatically at 100% completion on courses that carry one. You can also issue one by hand.", '<button class="btn accent" id="add">+ Issue certificate</button>') +
         A.searchBar("Search code, holder, course…", true) + '<div class="panel">' + A.table("certs", cols, rows(), "No certificates issued yet.") + "</div>";
-      A.wireCommon(paint); A.wireSort("certs", paint); A.wireCsv("basera-certificates.csv", cols, rows);
+      A.wireCommon(paint); A.wireSort("certs", paint); A.wireCsv("bassera-certificates.csv", cols, rows);
       A.el("add").addEventListener("click", issue);
       A.actions({ del: delCert, verify:function(c){ var u = location.href.replace(/admin\.html.*$/, "verify.html?code=" + encodeURIComponent(c.code)); navigator.clipboard && navigator.clipboard.writeText(u); A.toast("Verification link copied: " + u); } }, function(k){ return byCode[k]; });
       changes({ valid: async function(c, sel){
@@ -665,7 +665,7 @@
       var f = '<select id="st"><option value="">All statuses</option>' + LEAD_STATUSES.map(function(s){ return '<option value="' + s.v + '">' + s.l + "</option>"; }).join("") + "</select>";
       A.out.innerHTML = A.pageHead("Leads", "Enquiries from the contact form, plus any you add by hand.", '<button class="btn accent" id="add">+ Add lead</button>') +
         A.searchBar("Search name, company, email, message…", true, f) + '<div class="panel">' + A.table("leads", cols, rows(), "No enquiries yet.") + "</div>";
-      A.wireCommon(repaint); A.wireSort("leads", repaint); A.wireCsv("basera-leads.csv", cols, rows);
+      A.wireCommon(repaint); A.wireSort("leads", repaint); A.wireCsv("bassera-leads.csv", cols, rows);
       A.keepSelect("st", repaint);
       A.el("add").addEventListener("click", addLead);
       A.actions({ view:function(l){ A.showJson("Lead from " + l.name, l); }, del: delLead }, function(k){ return byId[k]; });

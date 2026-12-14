@@ -294,7 +294,9 @@ window.BA = (function(){
     return '<button class="btn sm ' + (cls || "light") + '" data-act="' + act + '" data-key="' + A.esc(key) + '">' + A.esc(label) + "</button>";
   };
   A.csv = function(cols, rows){
-    function cell(v){ v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+    // Text that a spreadsheet would run as a formula (it starts with = + - @) gets a leading apostrophe:
+    // enquiries come from the open contact form, and an export must be safe to open.
+    function cell(v){ var text = typeof v === "string"; v = v == null ? "" : String(v); if (text && /^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
     var use = cols.filter(function(c){ return c.k !== "_act"; });
     var lines = [use.map(function(c){ return cell(c.label); }).join(",")];
     rows.forEach(function(r){ lines.push(use.map(function(c){ return cell(c.val ? c.val(r) : (c.raw ? c.raw(r) : r[c.k])); }).join(",")); });

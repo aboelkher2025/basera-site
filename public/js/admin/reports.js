@@ -151,7 +151,7 @@
       A.out.innerHTML = A.pageHead("Reports", "Computed live from the data behind the other views. Every report exports to CSV.") + cards +
         '<div class="panel"><h3>' + esc(rep.title) + '<span class="spacer"></span><span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">' + built.rows.length + " rows</span></h3>" +
         '<div class="pad" style="padding-bottom:0">' + A.searchBar("Filter rows…", true) + "</div>" + A.table("rep_" + rep.id, built.cols, rows(), "Nothing to report yet.") + "</div>";
-      A.wireCommon(paint); A.wireSort("rep_" + rep.id, paint); A.wireCsv("basera-report-" + rep.id + ".csv", built.cols, rows);
+      A.wireCommon(paint); A.wireSort("rep_" + rep.id, paint); A.wireCsv("bassera-report-" + rep.id + ".csv", built.cols, rows);
       Array.prototype.forEach.call(A.out.querySelectorAll("[data-rep]"), function(b){ b.addEventListener("click", function(){ A.go("reports", { report:b.getAttribute("data-rep") }); }); });
     }
     paint();

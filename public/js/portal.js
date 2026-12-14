@@ -183,6 +183,8 @@
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
       .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
+  // Links typed by staff are written into the page only when they are ordinary web links.
+  function safeUrl(u){ u = String(u == null ? "" : u).trim(); return /^https?:\/\//i.test(u) ? u : ""; }
   function L(row, field){                    // localised column picker
     return row[field + "_" + CUR] || row[field + "_en"] || "";
   }
@@ -786,7 +788,7 @@
       '<div class="kicker">' + esc(k.title || t("sessions")) + '</div>' +
       '<div class="session-row"><b>' + esc(t("next_session")) + '</b><span>' + (next ? esc(fmtDate(next.starts_at)) + (next.title ? " · " + esc(next.title) : "") : esc(t("no_sessions"))) + '</span></div>' +
       (k.location ? '<div class="session-row"><b>' + esc(t("venue")) + '</b><span>' + esc(k.location) + '</span></div>' : "") +
-      (k.meeting_url ? '<a class="btn btn-primary btn-sm" href="' + esc(k.meeting_url) + '" target="_blank" rel="noopener">' + esc(t("join_link")) + '</a>' : "") +
+      (safeUrl(k.meeting_url) ? '<a class="btn btn-primary btn-sm" href="' + esc(safeUrl(k.meeting_url)) + '" target="_blank" rel="noopener">' + esc(t("join_link")) + '</a>' : "") +
     '</div>';
   }
   function fmtDate(s){
@@ -852,11 +854,11 @@
   function renderText(host, lesson, enrollment, lessons, idx, doneSet){
     var isDone = !!doneSet[lesson.id];
     host.innerHTML =
-      (lesson.media_url && lesson.kind === "video"
-        ? '<div style="margin-bottom:20px"><video controls style="width:100%;border-radius:var(--radius)" src="' + esc(lesson.media_url) + '"></video></div>'
+      (safeUrl(lesson.media_url) && lesson.kind === "video"
+        ? '<div style="margin-bottom:20px"><video controls style="width:100%;border-radius:var(--radius)" src="' + esc(safeUrl(lesson.media_url)) + '"></video></div>'
         : "") +
-      (lesson.media_url && lesson.kind === "pdf"
-        ? '<p style="margin-bottom:18px"><a class="btn btn-ghost btn-sm" href="' + esc(lesson.media_url) + '" target="_blank" rel="noopener">PDF ↗</a></p>'
+      (safeUrl(lesson.media_url) && lesson.kind === "pdf"
+        ? '<p style="margin-bottom:18px"><a class="btn btn-ghost btn-sm" href="' + esc(safeUrl(lesson.media_url)) + '" target="_blank" rel="noopener">PDF ↗</a></p>'
         : "") +
       '<div class="lesson-body">' + paras(L(lesson, "body")) + '</div>' +
       '<div style="margin-top:28px">' +

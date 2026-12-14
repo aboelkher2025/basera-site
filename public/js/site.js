@@ -398,17 +398,32 @@
     return r.status === 201 ? null : r.json().catch(() => null);
   }
   // Every form on the site lands in the same enquiries table, written in English for the staff who read it.
-  const sendLead = o => sbPost("leads", { name:o.name, company:o.company || null, email:o.email || "", interest:o.interest, message:(o.lines || []).filter(Boolean).join("\n"), source:"site" });
+  // The lengths match the limits the database enforces on the enquiries table.
+  const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
+  const sendLead = o => sbPost("leads", { name:clip(o.name, 200), company:o.company ? clip(o.company, 200) : null, email:clip(o.email, 320), interest:clip(o.interest, 300), message:clip((o.lines || []).filter(Boolean).join("\n"), 5000), source:"site" });
+  const LIMIT = { name:120, company:160, email:254, phone:24, msg:2000 };
+  // At most five enquiries an hour from one browser: enough for a person, not for a script left running.
+  const mayType = () => { try { const now = Date.now(), log = JSON.parse(localStorage.getItem("basera_sent") || "[]").filter(x => now - x < 36e5); return log.length < 5 ? log : null; } catch(e){ return []; } };
+  const noteSent = log => { try { localStorage.setItem("basera_sent", JSON.stringify(log.concat(Date.now()))); } catch(e){} };
   const val = (form, name) => (form.elements[name] && form.elements[name].value || "").trim();
   // Shared submit handling: validate, send, show the outcome, keep what was typed on failure.
   function wireForm(form, build, after){
     const btn = $("button[type=submit]", form), ok = $(".form-ok", form), err = $(".form-err", form);
+    $$("input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea", form).forEach(el => { if (!el.maxLength || el.maxLength < 0) el.maxLength = LIMIT[el.name] || (el.tagName === "TEXTAREA" ? 2000 : 200); });
+    // A field people never see or reach. Only a script that fills every field writes in it.
+    const trap = document.createElement("input");
+    trap.type = "text"; trap.name = "website"; trap.tabIndex = -1; trap.autocomplete = "off"; trap.className = "trap"; trap.setAttribute("aria-hidden", "true");
+    form.appendChild(trap);
     form.addEventListener("submit", e => {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      ok.classList.remove("show"); err.classList.remove("show"); btn.disabled = true; btn.classList.add("busy");
+      ok.classList.remove("show"); err.classList.remove("show");
+      const log = mayType();
+      if (trap.value) { ok.classList.add("show"); form.reset(); return; }
+      if (!log) { err.classList.add("show"); return; }
+      btn.disabled = true; btn.classList.add("busy");
       sendLead(build())
-        .then(() => { ok.classList.add("show"); form.reset(); if (after) after(); ok.focus(); })
+        .then(() => { noteSent(log); ok.classList.add("show"); form.reset(); if (after) after(); ok.focus(); })
         .catch(() => { err.classList.add("show"); })
         .finally(() => { btn.disabled = false; btn.classList.remove("busy"); });
     });
