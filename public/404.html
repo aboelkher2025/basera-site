@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5izgdFlZGjoi9X0IFWG0ib3tNWtmZcKSzNhp7w5Rhbk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://brlhihishoilxyslwubj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-FQhd0oONOLqwMfUES5rAryDm4qPq/JT59yMHJE64VrM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://brlhihishoilxyslwubj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#5E1B2B">
@@ -12,6 +12,7 @@
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#F6F0E6;color:#1F1A1B;font:16px/1.6 Inter,"Segoe UI",Tahoma,Arial,sans-serif;text-align:center}
 main{max-width:520px;padding:36px 28px;background:#fff;border-radius:3px;box-shadow:0 10px 30px -18px rgba(31,26,27,.5)}
+img{display:block;margin:0 auto 22px;max-width:100%;height:auto}
 b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:72px;line-height:1;color:#5E1B2B}
 h1{margin:10px 0 6px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30px;color:#5E1B2B}
 p{color:#4A4341}
@@ -24,6 +25,7 @@ a:focus-visible{outline:3px solid #9E845C;outline-offset:2px}
 </head>
 <body>
 <main>
+  <img id="logo" alt="Bassera" width="220" height="36">
   <b>404</b>
   <h1>This page does not exist</h1>
   <p>The address may be mistyped, or the page may have moved.</p>
@@ -31,15 +33,29 @@ a:focus-visible{outline:3px solid #9E845C;outline-offset:2px}
   <nav aria-label="Where to go next">
     <a data-to="index.html" href="index.html">Home · الرئيسية</a>
     <a class="alt" data-to="courses.html" href="courses.html">Courses · الدورات</a>
+    <a class="alt" data-to="find.html" href="find.html">Find a course · ابحث عن دورة</a>
     <a class="alt" data-to="contact.html" href="contact.html">Contact · تواصل معنا</a>
   </nav>
 </main>
 <script>
 // This page is served for any missing address, at any depth, so the links are rebuilt from the site root.
+// Before showing the message it tries to work out what was meant: an old or guessed page name,
+// or a course code typed straight into the address bar.
 (function(){
   var root = /\.github\.io$/.test(location.hostname) ? "/" + location.pathname.split("/")[1] + "/" : "/";
+  var last = decodeURIComponent(location.pathname.replace(/\/+$/, "").split("/").pop() || "").toLowerCase().replace(/\.(html?|php|aspx?)$/, "");
+  var MEANT = { "home":"index.html", "search":"courses.html", "catalogue":"courses.html", "catalog":"courses.html", "training":"courses.html",
+    "finder":"find.html", "course-finder":"find.html", "in-house":"proposal.html", "inhouse":"proposal.html", "quote":"proposal.html",
+    "certifications":"categories.html", "fields":"categories.html", "about-us":"about.html", "contact-us":"contact.html",
+    "login":"learn.html", "signin":"learn.html", "sign-in":"learn.html", "portal":"learn.html", "lms":"learn.html",
+    "certificate":"verify.html", "verification":"verify.html", "booking":"register.html", "registration":"register.html",
+    "jobs":"careers.html", "privacy-policy":"privacy.html", "terms-and-conditions":"terms.html", "faqs":"faq.html", "help":"faq.html" };
+  var code = /^([a-z]{2})-?(\d{2})$/.exec(last);
+  var to = MEANT[last] || (code ? "course.html?code=" + code[1].toUpperCase() + "-" + code[2] : "");
+  if (to && !/[?&]from=404/.test(location.search)) { location.replace(root + to + (to.indexOf("?") < 0 ? "?" : "&") + "from=404"); return; }
   var links = document.querySelectorAll("a[data-to]");
   for (var i = 0; i < links.length; i++) links[i].href = root + links[i].getAttribute("data-to");
+  var logo = document.getElementById("logo"); if (logo) logo.src = root + "brand/logo-horizontal-burgundy.svg";
 })();
 </script>
 </body>
