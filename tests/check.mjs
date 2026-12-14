@@ -86,6 +86,12 @@ for (const c of CAT.courses) if (!sm.includes("course.html?code=" + c.code + "<"
 if ((sm.match(/<loc>/g) || []).length !== (sm.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length) fail("seo", "sitemap.xml has urls without a last-modified date");
 if (!/"@type":"Course"/.test(read(path.join(PUB, "js", "site.js")))) fail("seo", "course pages no longer publish structured data");
 
+for (const f of fs.readdirSync(PUB).filter(f => f.endsWith(".html") && !["404.html", "admin.html", "learn.html"].includes(f))) {
+  const k = "md_" + f.replace(".html", "");
+  if (!AR[k]) fail("i18n", f + " has no Arabic description (" + k + ")");
+  else if (AR[k].length < 40 || AR[k].length > 170) fail("i18n", k + " should be 40 to 170 characters, is " + AR[k].length);
+}
+
 // ---- 6. nothing secret, nothing from the old identity
 const SECRET = /(service_role|sb_secret_|sk_live_|sk_test_|-----BEGIN [A-Z ]*PRIVATE KEY|password\s*[:=]\s*["'][^"']{4,})/i;
 for (const f of walk(PUB).concat(walk("supabase"), ["README.md"])) {

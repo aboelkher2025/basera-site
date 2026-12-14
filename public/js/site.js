@@ -78,6 +78,8 @@
   };
   let LANG = "en";
   try { LANG = localStorage.getItem("basera_lang") === "ar" ? "ar" : "en"; } catch(e){}
+  // A link can carry its language (?lang=ar), so a page shared from the Arabic site opens in Arabic.
+  if (qs.get("lang") === "ar" || qs.get("lang") === "en") { LANG = qs.get("lang"); try { localStorage.setItem("basera_lang", LANG); } catch(e){} }
   const t = k => (LANG === "ar" && AR[k] !== undefined) ? AR[k] : (EN[k] !== undefined ? EN[k] : k);
   const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => o[k]);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -103,9 +105,17 @@
   }
   // The English wording of a translated control, for what staff read in the panel.
   const enOf = el => EN_DOM[el.getAttribute("data-i18n")] || el.textContent;
+  // The address bar says which language is showing, so a copied or shared link opens the same way.
+  function addressLang(){
+    try {
+      const u = new URL(location.href);
+      if (LANG === "ar") u.searchParams.set("lang", "ar"); else u.searchParams.delete("lang");
+      if (u.href !== location.href) history.replaceState(null, "", u);
+    } catch(e){}
+  }
   function setLang(lang){
     LANG = lang; try { localStorage.setItem("basera_lang", lang); } catch(e){}
-    applyStatic(); renderChrome(); renderPage();
+    addressLang(); applyStatic(); renderChrome(); renderPage();
   }
 
   // ---------------------------------------------------------------
@@ -865,7 +875,37 @@
         { "@type":"ListItem", position:3, name:x.t, item:url }] });
     }
   }
-  function renderPage(){ fillContacts(); if (pages[PAGE]) pages[PAGE](); try { structured(); } catch(e){} }
+  // What is not on the page but is still read: the description, the share card, the address of
+  // each language version, and the names screen readers announce for regions and icon buttons.
+  const ARIA_AR = { "Breadcrumb":"مسار التنقل", "Main":"القائمة الرئيسية", "Resources":"روابط مساعدة", "Search":"بحث", "Menu":"القائمة", "Pages":"الصفحات", "Previous":"السابق", "Next":"التالي", "Where to go next":"إلى أين بعد ذلك", "View":"طريقة العرض", "Highlights":"أبرز العروض", "Find your training course":"ابحث عن دورتك التدريبية", "Course fields":"مجالات الدورات", "Certifications":"الشهادات المهنية" };
+  const PAGE_FILE = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+  let EN_DESC = null;
+  function applyHead(){
+    $$("[aria-label]").forEach(el => {
+      if (!el.dataset.al) el.dataset.al = el.getAttribute("aria-label");
+      el.setAttribute("aria-label", LANG === "ar" && ARIA_AR[el.dataset.al] ? ARIA_AR[el.dataset.al] : el.dataset.al);
+    });
+    const md = $('meta[name="description"]');
+    if (md) {
+      if (EN_DESC === null) EN_DESC = md.content;
+      md.content = LANG === "ar" && AR["md_" + PAGE_FILE] ? AR["md_" + PAGE_FILE] : EN_DESC;
+      const od = $('meta[property="og:description"]'); if (od) od.content = md.content;
+    }
+    const ot = $('meta[property="og:title"]'); if (ot) ot.content = document.title;
+    const canon = $('link[rel="canonical"]');
+    if (canon) {
+      const u = new URL(canon.href); u.searchParams.delete("lang");
+      const en = u.href; u.searchParams.set("lang", "ar"); const ar = u.href;
+      canon.href = LANG === "ar" ? ar : en;
+      [["en", en], ["ar", ar], ["x-default", en]].forEach(([h, href]) => {
+        let l = $('link[rel="alternate"][hreflang="' + h + '"]');
+        if (!l) { l = document.createElement("link"); l.rel = "alternate"; l.hreflang = h; document.head.appendChild(l); }
+        l.href = href;
+      });
+      const ou = $('meta[property="og:url"]'); if (ou) ou.content = canon.href;
+    }
+  }
+  function renderPage(){ fillContacts(); if (pages[PAGE]) pages[PAGE](); try { applyHead(); structured(); } catch(e){} }
 
   // Links that pointed at sections of the old one-page site, or at the old all-in-one
   // contact form, still land somewhere sensible.
@@ -879,7 +919,7 @@
     location.replace((qs.get("type") === "seat" ? "register.html" : "proposal.html") + (course(qs.get("course")) ? "?course=" + course(qs.get("course")).code : ""));
   }
 
-  applyStatic(); renderChrome(); renderPage();
+  addressLang(); applyStatic(); renderChrome(); renderPage();
   const heroForm = $("#heroSearch");
   if (heroForm) heroForm.addEventListener("submit", e => {
     e.preventDefault();
