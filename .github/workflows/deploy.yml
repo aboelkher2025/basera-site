@@ -1,4 +1,6 @@
 name: Deploy to GitHub Pages
+# One run per push. Runs queue instead of cancelling each other: a cancelled run
+# used to take the uploaded site with it and leave the next one with nothing to publish.
 on:
   push:
     branches: [main]
@@ -9,10 +11,11 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -26,3 +29,15 @@ jobs:
           path: public
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Publish again if the first attempt failed
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Check the live site shows this version
+        run: |
+          stamp=$(grep -o 'v=[0-9]\{8\}[a-z]*' public/index.html | head -1)
+          for i in 1 2 3 4 5 6 7 8 9; do
+            if curl -fsS "https://aboelkher2025.github.io/basera-site/?cb=$GITHUB_RUN_ID$i" | grep -q "$stamp"; then echo "live: $stamp"; exit 0; fi
+            sleep 10
+          done
+          echo "The live site does not show $stamp yet"; exit 1
