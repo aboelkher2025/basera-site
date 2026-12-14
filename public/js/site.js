@@ -402,7 +402,11 @@
   // Backend calls: enquiries, registrations and certificate checks
   // ---------------------------------------------------------------
   async function sbPost(path, body){
-    const r = await fetch(SB_URL + "/rest/v1/" + path, { method:"POST", headers:{ "apikey":SB_KEY, "Authorization":"Bearer " + SB_KEY, "Content-Type":"application/json" }, body:JSON.stringify(body) });
+    // A request that gets no answer in 15 seconds is abandoned, so a form never waits forever.
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+    let r;
+    try { r = await fetch(SB_URL + "/rest/v1/" + path, { signal:stop.signal, method:"POST", headers:{ "apikey":SB_KEY, "Authorization":"Bearer " + SB_KEY, "Content-Type":"application/json" }, body:JSON.stringify(body) }); }
+    finally { clearTimeout(timer); }
     if (!r.ok) throw new Error(r.status);
     return r.status === 201 ? null : r.json().catch(() => null);
   }

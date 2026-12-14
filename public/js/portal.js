@@ -232,7 +232,7 @@
 
   async function refreshSession(){
     if (!session || !session.refresh_token) return false;
-    var r = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+    var r = await fetchT(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
       method: "POST",
       headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: session.refresh_token })
@@ -242,10 +242,18 @@
     return true;
   }
 
+  // Every request is abandoned after 20 seconds, so no screen waits forever on a stalled connection.
+  async function fetchT(url, opts){
+    var stop = new AbortController(), timer = setTimeout(function(){ stop.abort(); }, 20000);
+    try { return await fetch(url, Object.assign({ signal: stop.signal }, opts || {})); }
+    catch (e) { var off = new TypeError("Failed to fetch"); off.offline = true; throw off; }
+    finally { clearTimeout(timer); }
+  }
+
   // REST call with one automatic retry after a token refresh.
   async function rest(path, opts, retried){
     opts = opts || {};
-    var r = await fetch(SB_URL + "/rest/v1/" + path, {
+    var r = await fetchT(SB_URL + "/rest/v1/" + path, {
       method: opts.method || "GET",
       headers: Object.assign(authHeaders(), opts.headers || {}),
       body: opts.body ? JSON.stringify(opts.body) : undefined
@@ -265,7 +273,7 @@
   }
 
   async function auth(endpoint, body){
-    var r = await fetch(SB_URL + "/auth/v1/" + endpoint, {
+    var r = await fetchT(SB_URL + "/auth/v1/" + endpoint, {
       method: "POST",
       headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -552,7 +560,7 @@
       if (el("f_pass2") && el("f_pass2").value !== pass) return authMsg(t("err_pass_match"), "bad");
       var btn = el("authBtn"); btn.disabled = true;
       try {
-        var r = await fetch(SB_URL + "/auth/v1/user", {
+        var r = await fetchT(SB_URL + "/auth/v1/user", {
           method: "PUT", headers: authHeaders(), body: JSON.stringify({ password: pass })
         });
         var data = await r.json().catch(function(){ return {}; });
@@ -1161,7 +1169,7 @@
       if (a !== b) { fieldErr("npass2", t("err_pass_match")); el("f_npass2").focus(); return; }
       var btn = el("pwBtn"); btn.disabled = true;
       try {
-        var r = await fetch(SB_URL + "/auth/v1/user", {
+        var r = await fetchT(SB_URL + "/auth/v1/user", {
           method: "PUT", headers: authHeaders(), body: JSON.stringify({ password: a })
         });
         var data = await r.json().catch(function(){ return {}; });
@@ -1204,8 +1212,11 @@
       else show('<div class="empty"><h3>' + esc(t("not_found")) + '</h3></div>');
     } catch (err) {
       if (String(err.message) !== "signed out") {
-        show('<div class="empty"><h3>' + esc(t("err_generic")) + '</h3>' +
-             '<p style="font-size:.82rem;margin-top:8px">' + esc(err.message) + '</p></div>');
+        // The technical detail goes to the console; the learner gets a sentence and a way to retry.
+        if (window.console) console.error(err);
+        show('<div class="empty"><h3>' + esc(err.offline ? t("err_offline") : t("err_generic")) + '</h3>' +
+             '<p style="margin-top:14px"><button class="btn btn-primary" type="button" id="againBtn">' + esc(t("q_retry")) + '</button></p></div>');
+        var again = el("againBtn"); if (again) again.addEventListener("click", function(){ busy(); render(); });
       }
     }
   }

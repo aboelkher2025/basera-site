@@ -112,7 +112,7 @@ window.BA = (function(){
   }
   async function refreshSession(){
     if (!A.session || !A.session.refresh_token) return false;
-    var r = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+    var r = await fetchT(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
       method:"POST", headers:{ "apikey":SB_KEY, "Content-Type":"application/json" },
       body: JSON.stringify({ refresh_token: A.session.refresh_token })
     });
@@ -120,6 +120,14 @@ window.BA = (function(){
     saveSession(await r.json());
     return true;
   }
+  // Every request is abandoned after 20 seconds and a lost connection is reported in plain words.
+  async function fetchT(url, opts){
+    var stop = new AbortController(), timer = setTimeout(function(){ stop.abort(); }, 20000);
+    try { return await fetch(url, Object.assign({ signal: stop.signal }, opts || {})); }
+    catch (e) { throw new Error("Could not reach the server. Check your connection and try again."); }
+    finally { clearTimeout(timer); }
+  }
+
   // The database refuses values that break its rules. Say which rule, in plain words.
   var RULES = {
     progress_range:"Progress must be between 0 and 100.", score_range:"A score must be between 0 and 100.",
@@ -146,7 +154,7 @@ window.BA = (function(){
 
   A.rest = async function(path, opts, retried){
     opts = opts || {};
-    var r = await fetch(SB_URL + "/rest/v1/" + path, {
+    var r = await fetchT(SB_URL + "/rest/v1/" + path, {
       method: opts.method || "GET",
       headers: Object.assign(authHeaders(), opts.headers || {}),
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
@@ -178,7 +186,7 @@ window.BA = (function(){
 
   // Edge function call with the user's token.
   A.fn = async function(name, body){
-    var r = await fetch(SB_URL + "/functions/v1/" + name, {
+    var r = await fetchT(SB_URL + "/functions/v1/" + name, {
       method:"POST", headers: authHeaders(), body: JSON.stringify(body || {})
     });
     var data = await r.json().catch(function(){ return {}; });
@@ -189,7 +197,7 @@ window.BA = (function(){
     return data;
   };
   async function authCall(endpoint, body){
-    var r = await fetch(SB_URL + "/auth/v1/" + endpoint, {
+    var r = await fetchT(SB_URL + "/auth/v1/" + endpoint, {
       method:"POST", headers:{ "apikey":SB_KEY, "Content-Type":"application/json" }, body: JSON.stringify(body)
     });
     var data = await r.json().catch(function(){ return {}; });
