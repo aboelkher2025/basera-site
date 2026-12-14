@@ -702,6 +702,33 @@ a.crow:hover{background:var(--tint)}
   .foot-bar .wrap{padding-inline-end:64px}
   .hero-adv{padding-block:6px}
 }
+
+/* ---------- Target sizes ----------
+   Anything a pointer can hit is at least 24px tall; on a phone, where a thumb does the work, 44px. */
+.hero-adv{padding-block:4px}
+.main>a.pill{line-height:21px}
+.foot-bar a,.foot-other a{display:inline-block;padding-block:4px}
+.assoc-page a small{font-size:12px}
+@media (max-width:760px){
+  .btn,.form .btn,.finder-form .btn,.verify .btn,.search-btn,.lang-btn,.util-lms,.tabs button,.help>button{min-height:44px}
+  .share a{height:44px}
+  .fieldnav a{min-height:44px}
+  .group>h2 a{display:block;padding-block:10px}
+  label:has(>input[type=radio]),label:has(>input[type=checkbox]){min-height:44px}
+  input[type=radio]{width:22px;height:22px}
+  .search-btn,.lang-btn{min-width:44px;justify-content:center}
+  .menu-btn,.totop{width:44px;height:44px}
+  .form input,.form select,.steps-form input,.steps-form select,.filters select,.filters input[type=search],.searchbar input[type=search],.searchbar select,.finder-form select,.finder-form input[type=search],.verify input,.hero-search input{min-height:44px}
+  .check input{width:22px;height:22px}
+  .check{gap:10px}
+  .check a{display:inline-block;padding-block:10px}
+  .hero-adv{padding-block:14px;margin-top:2px}
+  .foot-bar a{padding-block:13px}
+  .foot-cols a,.foot-other a{padding-block:12px}
+  .foot-logo{display:inline-block;padding-block:6px}
+  .dots button{padding:18px 9px}
+  .logo{display:flex;align-items:center;min-height:44px}
+}
 @media (prefers-reduced-motion:reduce){
   html,.slides,.quotes-track{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important}
