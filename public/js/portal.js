@@ -28,6 +28,12 @@
       no_account:"No account yet?", have_account:"Already have an account?",
       err_creds:"Email or password is not correct.",
       err_generic:"Something went wrong. Please try again.",
+      err_exists:"An account with this email already exists. Sign in, or reset your password.",
+      err_unconfirmed:"This email is not confirmed yet. Open the confirmation message we sent you, then sign in.",
+      err_rate:"Too many attempts. Please wait a few minutes and try again.",
+      err_offline:"We could not reach the server. Check your connection and try again.",
+      forgot:"Forgot your password?", rs_title:"Reset your password", rs_sub:"Enter your work email and we will send you a link to choose a new password.",
+      rs_send:"Send the link", rs_sent:"If this email has an account, a reset link is on its way. It can take a few minutes; check the junk folder too.", rs_back:"Back to sign in",
       err_fields:"Please fill in every required field.",
       err_pass_short:"Password must be at least 8 characters.",
       check_email:"Account created. Check your email to confirm it, then sign in.",
@@ -99,6 +105,12 @@
       no_account:"ليس لديك حساب؟", have_account:"لديك حساب بالفعل؟",
       err_creds:"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       err_generic:"حدث خطأ. حاول مرة أخرى.",
+      err_exists:"يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول أو أعد تعيين كلمة المرور.",
+      err_unconfirmed:"لم يتم تأكيد هذا البريد بعد. افتح رسالة التأكيد التي أرسلناها ثم سجّل الدخول.",
+      err_rate:"محاولات كثيرة. يرجى الانتظار بضع دقائق ثم المحاولة مجدداً.",
+      err_offline:"تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مجدداً.",
+      forgot:"نسيت كلمة المرور؟", rs_title:"إعادة تعيين كلمة المرور", rs_sub:"أدخل بريد العمل وسنرسل لك رابطاً لاختيار كلمة مرور جديدة.",
+      rs_send:"إرسال الرابط", rs_sent:"إن كان لهذا البريد حساب فسيصله رابط إعادة التعيين. قد يستغرق ذلك دقائق؛ تحقق من مجلد الرسائل غير المرغوبة أيضاً.", rs_back:"العودة لتسجيل الدخول",
       err_fields:"يرجى تعبئة جميع الحقول المطلوبة.",
       err_pass_short:"كلمة المرور يجب أن تكون ٨ أحرف على الأقل.",
       check_email:"تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.",
@@ -405,6 +417,7 @@
             esc(isUp ? t("do_signup") : t("do_signin")) +
           '</button>' +
         '</form>' +
+        (isUp ? "" : '<p style="text-align:center;margin-top:14px;font-size:.9rem"><a href="#/reset" style="color:var(--saffron);text-decoration:underline">' + esc(t("forgot")) + '</a></p>') +
         '<p style="text-align:center;margin-top:16px;font-size:.9rem;color:var(--ink-2)">' +
           esc(isUp ? t("have_account") : t("no_account")) + ' ' +
           '<a href="#/' + (isUp ? "signin" : "signup") + '" style="color:var(--petrol);font-weight:500;text-decoration:underline">' +
@@ -417,6 +430,46 @@
     el("authForm").addEventListener("submit", function(ev){
       ev.preventDefault();
       submitAuth(isUp);
+    });
+  }
+
+  // Ask for a password-reset link. The answer is the same whether or not the address has an
+  // account, so the form cannot be used to find out who is registered.
+  function viewReset(){
+    show(
+      '<div class="form">' +
+        '<div class="page-head" style="text-align:center">' +
+          '<div class="kicker">' + esc(t("si_kicker")) + '</div>' +
+          '<h1>' + esc(t("rs_title")) + '</h1>' +
+          '<p>' + esc(t("rs_sub")) + '</p>' +
+        '</div>' +
+        '<div id="authMsg"></div>' +
+        '<form id="authForm" data-kind="reset" novalidate>' +
+          field("email", t("f_email"), "email", "", true, "email") +
+          '<button class="btn btn-primary" style="width:100%;margin-top:6px" type="submit" id="authBtn">' + esc(t("rs_send")) + '</button>' +
+        '</form>' +
+        '<p style="text-align:center;margin-top:16px;font-size:.9rem"><a href="#/signin" style="color:var(--petrol);font-weight:500;text-decoration:underline">' + esc(t("rs_back")) + '</a></p>' +
+      '</div>'
+    );
+    el("authForm").addEventListener("submit", async function(ev){
+      ev.preventDefault();
+      clearErrors();
+      var email = (el("f_email").value || "").trim(), btn = el("authBtn");
+      if (!email) { fieldErr("email", t("err_fields")); el("f_email").focus(); return; }
+      if (!validEmail(email)) { fieldErr("email", t("err_email")); el("f_email").focus(); return; }
+      btn.disabled = true;
+      var original = btn.textContent;
+      btn.innerHTML = '<span class="spin"></span>';
+      try {
+        await auth("recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { email: email });
+        authMsg(t("rs_sent"), "ok");
+        el("authForm").reset();
+      } catch (err) {
+        // Only a rate limit or a lost connection is reported; anything else reads as sent.
+        var m = authError(err);
+        if (m === t("err_rate") || m === t("err_offline")) authMsg(m, "bad"); else authMsg(t("rs_sent"), "ok");
+      }
+      btn.disabled = false; btn.textContent = original;
     });
   }
 
@@ -461,6 +514,15 @@
   }
   function validEmail(s){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s); }
 
+  function authError(err){
+    var msg = String((err && err.message) || ""), status = err && err.status;
+    if (err instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(msg)) return t("err_offline");
+    if (status === 429 || /rate limit|too many/i.test(msg)) return t("err_rate");
+    if (/already registered|already exists/i.test(msg)) return t("err_exists");
+    if (/not confirmed/i.test(msg)) return t("err_unconfirmed");
+    if (/invalid|credential|grant/i.test(msg)) return t("err_creds");
+    return t("err_generic");
+  }
   function authMsg(text, kind){
     el("authMsg").innerHTML = '<div class="note ' + (kind || "") + '">' + esc(text) + '</div>';
   }
@@ -571,7 +633,7 @@
     } catch (err) {
       btn.disabled = false; btn.textContent = original;
       var msg = String(err.message || "");
-      authMsg(/invalid|credential|grant/i.test(msg) ? t("err_creds") : (msg || t("err_generic")), "bad");
+      authMsg(authError(err), "bad");
     }
   }
 
@@ -1121,11 +1183,12 @@
     var route = parts[0] || "";
 
     if (!signedIn()) {
+      if (route === "reset") return viewReset();
       if (route !== "signup") route = "signin";
       return route === "signup" ? viewAuth("signup") : viewAuth("signin");
     }
     if (route === "setpassword") return viewSetPassword();
-    if (route === "signin" || route === "signup" || route === "") {
+    if (route === "signin" || route === "signup" || route === "reset" || route === "") {
       location.hash = "#/dashboard";
       return;
     }
