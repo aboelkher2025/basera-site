@@ -788,7 +788,50 @@
     if (ph && CFG.contactPhone) { ph.textContent = CFG.contactPhone; ph.href = "tel:" + (CFG.contactPhoneHref || CFG.contactPhone.replace(/\s+/g, "")); }
     const ad = $("#contactAddress"); if (ad && loc(CFG.address)) ad.textContent = loc(CFG.address);
   }
-  function renderPage(){ fillContacts(); if (pages[PAGE]) pages[PAGE](); }
+  // ---------- What search engines read ----------
+  // Structured data is written from the same catalogue and text the page shows, so the two cannot drift.
+  const SITE = "https://aboelkher2025.github.io/basera-site/";
+  const ORG = { "@type":"EducationalOrganization", "@id":SITE + "#org", name:"Bassera", alternateName:"\u0628\u0635\u064a\u0631\u0629", url:SITE, logo:SITE + "icon-512.png",
+    slogan:"Insight before impact", address:{ "@type":"PostalAddress", addressLocality:"Riyadh", addressCountry:"SA" }, areaServed:"SA" };
+  function ld(id, obj){
+    let s = document.getElementById(id);
+    if (!obj) { if (s) s.remove(); return; }
+    if (!s) { s = document.createElement("script"); s.type = "application/ld+json"; s.id = id; document.head.appendChild(s); }
+    s.textContent = JSON.stringify(Object.assign({ "@context":"https://schema.org" }, obj));
+  }
+  function describe(text){
+    const d = clip(String(text || "").replace(/\s+/g, " ").trim(), 160);
+    if (!d) return;
+    ['meta[name="description"]', 'meta[property="og:description"]'].forEach(q => { const m = document.querySelector(q); if (m) m.content = d; });
+    const ot = document.querySelector('meta[property="og:title"]'); if (ot) ot.content = document.title;
+  }
+  function noindex(on){
+    let m = document.querySelector('meta[name="robots"]');
+    if (on && !m) { m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m); }
+    if (!on && m) m.remove();
+  }
+  function structured(){
+    if (PAGE === "home") ld("ld-org", Object.assign({}, ORG, { description:document.querySelector('meta[name="description"]').content }));
+    if (PAGE === "faq") {
+      const qa = $$(".qa").map(q => ({ "@type":"Question", name:$("h3 span:last-child", q).textContent.trim(), acceptedAnswer:{ "@type":"Answer", text:$("p", q).textContent.trim() } }));
+      ld("ld-faq", qa.length ? { "@type":"FAQPage", inLanguage:LANG, mainEntity:qa } : null);
+    }
+    if (PAGE === "course") {
+      const c = course(qs.get("code"));
+      noindex(!c);
+      if (!c) { ld("ld-course", null); ld("ld-crumbs", null); return; }
+      const x = c[LANG], f = fieldOf(c), url = SITE + "course.html?code=" + c.code;
+      describe(x.t + ". " + x.who + ". " + (x.can || []).slice(0, 2).join(". ") + ".");
+      ld("ld-course", Object.assign({ "@type":"Course", "@id":url, url, name:x.t, description:x.who, courseCode:c.code, inLanguage:["en", "ar"],
+        provider:{ "@type":"EducationalOrganization", "@id":SITE + "#org", name:"Bassera", url:SITE }, teaches:x.can, about:f ? fname(f) : undefined },
+        typeof c.p === "number" ? { offers:{ "@type":"Offer", price:c.p, priceCurrency:"SAR", category:"Paid", url } } : {}));
+      ld("ld-crumbs", { "@type":"BreadcrumbList", itemListElement:[
+        { "@type":"ListItem", position:1, name:t("bc_home"), item:SITE },
+        { "@type":"ListItem", position:2, name:f ? fname(f) : t("l_all"), item:SITE + "courses.html" + (f ? "?field=" + f.code : "") },
+        { "@type":"ListItem", position:3, name:x.t, item:url }] });
+    }
+  }
+  function renderPage(){ fillContacts(); if (pages[PAGE]) pages[PAGE](); try { structured(); } catch(e){} }
 
   // Links that pointed at sections of the old one-page site, or at the old all-in-one
   // contact form, still land somewhere sensible.

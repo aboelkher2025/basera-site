@@ -83,6 +83,9 @@ const sm = fs.existsSync(path.join(PUB, "sitemap.xml")) ? read(path.join(PUB, "s
 for (const p of pages) if (!PRIVATE.has(p) && !sm.includes("/" + (p === "index.html" ? "<" : p + "<")) && !sm.includes("/" + p + "<")) { if (p !== "index.html" && p !== "course.html") fail("seo", "sitemap.xml lacks " + p); }
 for (const c of CAT.courses) if (!sm.includes("course.html?code=" + c.code + "<")) fail("seo", "sitemap.xml lacks course " + c.code);
 
+if ((sm.match(/<loc>/g) || []).length !== (sm.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length) fail("seo", "sitemap.xml has urls without a last-modified date");
+if (!/"@type":"Course"/.test(read(path.join(PUB, "js", "site.js")))) fail("seo", "course pages no longer publish structured data");
+
 // ---- 6. nothing secret, nothing from the old identity
 const SECRET = /(service_role|sb_secret_|sk_live_|sk_test_|-----BEGIN [A-Z ]*PRIVATE KEY|password\s*[:=]\s*["'][^"']{4,})/i;
 for (const f of walk(PUB).concat(walk("supabase"), ["README.md"])) {
