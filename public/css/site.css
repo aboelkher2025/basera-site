@@ -33,7 +33,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 ul,ol{list-style:none}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.util :focus-visible,.hero :focus-visible,.foot-bar :focus-visible,.tile.alt:focus-visible,.promise :focus-visible,.share :focus-visible{outline-color:var(--sand)}
+.hero .hero-search :focus-visible,.hero .slide :focus-visible{outline-color:var(--navy)}
+::placeholder{color:var(--ink-3);opacity:1}
 h1,h2,h3{font-weight:600;line-height:1.25}
 h1,h2{font-family:var(--serif);font-weight:600;color:var(--navy)}
 [dir="rtl"] h1,[dir="rtl"] h2{font-family:Amiri,"Times New Roman",serif;font-weight:700}

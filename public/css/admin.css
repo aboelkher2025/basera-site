@@ -246,3 +246,8 @@ td.cell{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowra
 }
 
 [dir="rtl"]{font-synthesis-weight:none}
+
+/* Keyboard focus and placeholder text that can be seen on every surface. */
+:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+.top :focus-visible{outline-color:var(--on-dark)}
+::placeholder{color:var(--ink-3);opacity:1}

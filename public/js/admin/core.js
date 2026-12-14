@@ -74,6 +74,7 @@ window.BA = (function(){
   A.toast = function(msg, bad){
     var t = document.createElement("div");
     t.className = "toast" + (bad ? " bad" : "");
+    t.setAttribute("role", bad ? "alert" : "status");      // read out by screen readers
     t.textContent = msg;
     document.body.appendChild(t);
     setTimeout(function(){ t.remove(); }, bad ? 5000 : 2200);
