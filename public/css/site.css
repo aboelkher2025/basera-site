@@ -1112,6 +1112,20 @@ main .banner{animation:rise-in .6s var(--ease-out) .05s both}
 [dir="rtl"] .tile:hover .tile-ico{transform:translate3d(0,-2px,0) scale(1.06) rotate(4deg)}
 [dir="rtl"] .tile:hover::after{transform:scale(1.35) rotate(-25deg)}
 
+/* Safety nets. Whatever a rule above forgot, a reader who asks for less motion gets none that
+   runs on; a reader in a forced-colours (high contrast) mode still sees gradient figures, button
+   edges and the reading line; and the keyboard ring stays visible on the dark bands. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
+}
+@media (forced-colors:active){
+  .num b{background:none;color:CanvasText;-webkit-text-fill-color:CanvasText}
+  .btn,.tabs button,.arrow,.totop,.help>button,.qa.acc h3 .code,.step-no,.pill,.dots button{border:1px solid ButtonText}
+  .head::after,.foot::before{background:Highlight}
+  .hero::after,.foot::after,.promise::after,.banner::after{display:none}
+}
+.banner :focus-visible,.stepbox>h2 :focus-visible,.crow-head :focus-visible{outline-color:var(--sand)}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}

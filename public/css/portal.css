@@ -299,3 +299,4 @@ main.wrap{padding-block:40px 72px}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 @media print{ header::after{display:none} .stat .n{color:#000;background:none} }
+@media (forced-colors:active){ .stat .n{background:none;color:CanvasText;-webkit-text-fill-color:CanvasText} .btn{border:1px solid ButtonText} header::after{background:Highlight} }
