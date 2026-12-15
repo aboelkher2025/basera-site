@@ -856,6 +856,26 @@ a.crow:hover{background:var(--tint)}
   .value-points li:hover .value-ico{transform:scale(1.1) rotate(-6deg)}
 }
 
+/* Buttons press in when clicked and rise a little under the pointer. The one primary action on a
+   page is Sun, the palette's emphasis colour, with a sheen that crosses it on hover. */
+:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+.btn{position:relative;overflow:hidden;transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast),transform var(--t-fast) var(--ease-out),box-shadow var(--t) var(--ease-out)}
+.btn:active{transform:scale(.97)}
+.btn-primary,.hero-actions .btn:first-child{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 10px 22px -12px rgba(var(--accent-rgb),.9)}
+.btn-primary:hover,.hero-actions .btn:first-child:hover{background:var(--accent-2);border-color:var(--accent-2);color:var(--accent-ink)}
+.btn-primary::before,.hero-actions .btn:first-child::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translate3d(-120%,0,0)}
+.btn-primary.busy::after{border-color:rgba(var(--deep-rgb),.25);border-top-color:var(--accent-ink)}
+@media (hover:hover){
+  .btn:hover{transform:translate3d(0,-1px,0);box-shadow:0 10px 20px -12px rgba(var(--brand-rgb),.7)}
+  .btn-primary:hover,.hero-actions .btn:first-child:hover{box-shadow:0 12px 24px -12px rgba(var(--accent-rgb),1)}
+  .btn-primary:hover::before,.hero-actions .btn:first-child:hover::before{transform:translate3d(120%,0,0);transition:transform .7s var(--ease-out)}
+}
+.btn[disabled],.btn.busy{transform:none;box-shadow:none}
+
+/* Links inside text: the underline sits a little lower and firms up under the pointer. */
+.prose a,.note a,.defs dd a,.check a,.linkish,.panel-head a,.section-head a,.quotes-more a{text-underline-offset:3px;text-decoration-thickness:1.5px;text-decoration-color:rgba(var(--focus-rgb),.5);transition:text-decoration-color var(--t-fast),text-underline-offset var(--t-fast)}
+.prose a:hover,.note a:hover,.defs dd a:hover,.check a:hover,.linkish:hover,.panel-head a:hover,.section-head a:hover,.quotes-more a:hover{text-decoration-color:currentColor;text-underline-offset:5px}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
