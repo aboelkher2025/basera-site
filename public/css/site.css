@@ -831,6 +831,31 @@ a.crow:hover{background:var(--tint)}
 /* Figures: equal-width digits so a number does not jitter while it counts up. */
 .num b{font-variant-numeric:tabular-nums lining-nums}
 
+/* Things you can click answer the pointer: they lift, their shadow deepens, their arrow moves on.
+   Only where a real pointer hovers, so a tap on a phone does not leave a card stuck in the air. */
+.tile,.cat,.ccard,.assoc-page a,.num,.value-points li,.download,.person-card{transition:transform var(--t) var(--ease-out),box-shadow var(--t) var(--ease-out),border-color var(--t) var(--ease-out)}
+.tile::after{transition:transform var(--t-slow) var(--ease-out)}
+.tile-ico,.value-ico{transition:transform var(--t) var(--ease-out)}
+.more .arr,.btn .arr{transition:transform var(--t-fast) var(--ease-out)}
+.ccard{border-width:1px;border-color:var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-card)}
+.ccard:nth-child(odd){border-color:var(--line)}
+.assoc-page a{box-shadow:var(--shadow-card);border-radius:var(--r-lg)}
+.cat{border:1px solid transparent}
+@media (hover:hover){
+  .tile:hover{transform:translate3d(0,-6px,0);box-shadow:var(--shadow-pop)}
+  .tile:hover::after{transform:scale(1.35) rotate(25deg)}
+  .tile:hover .tile-ico{transform:translate3d(0,-2px,0) scale(1.06) rotate(-4deg)}
+  .tile:hover .more{text-decoration:none}
+  .tile:hover .more .arr,.more:hover .arr,.btn:hover .arr{transform:translate3d(4px,0,0)}
+  [dir="rtl"] .tile:hover .more .arr,[dir="rtl"] .more:hover .arr,[dir="rtl"] .btn:hover .arr{transform:translate3d(-4px,0,0) scaleX(-1)}
+  .cat:hover,.ccard:hover,.assoc-page a:hover{transform:translate3d(0,-4px,0);box-shadow:var(--shadow-pop);border-color:var(--action)}
+  .ccard:nth-child(odd):hover{border-color:var(--action)}
+  .num:hover,.person-card:hover{transform:translate3d(0,-3px,0);box-shadow:var(--shadow-pop)}
+  .value-points li:hover{transform:translate3d(4px,0,0)}
+  [dir="rtl"] .value-points li:hover{transform:translate3d(-4px,0,0)}
+  .value-points li:hover .value-ico{transform:scale(1.1) rotate(-6deg)}
+}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
