@@ -742,9 +742,88 @@ a.crow:hover{background:var(--tint)}
   *,*::before,*::after{transition-duration:.01ms!important}
 }
 
+/* ---------- Themes ----------
+   Each theme is the same set of names with other values. Dawn is :root. The picker
+   (bottom corner, shown with ?palette=1) sets data-theme on <html>. tests/unit.mjs
+   checks every theme for readable contrast. */
+html[data-theme="oasis"]{
+  --navy:#0B4F45; --navy-2:#0F6659; --blue:#0E9F85; --hero:#083B34; --deep:#062A26;
+  --cyan:#0A7D69; --cyan-2:#086654; --cyan-3:#0A7D69; --link:#086654;
+  --sky:#DDF3EC; --sky-2:#B9E6D8; --tint:#DDF3EC; --pale:#F8FCFA;
+  --ground:#F1F8F5; --sand:#B9E6D8;
+  --ink:#0C1F1C; --ink-2:#35504A; --ink-3:#567069;
+  --line:#CFE6DE; --line-2:#7FA89C;
+  --red:#086654; --pill:#FFB020;
+  --action:#0A7D69; --action-2:#086654;
+  --accent:#FFB020; --accent-2:#FFC14D; --accent-ink:#1F1600; --glow:#FFD166; --rose:#F26B3A;
+  --on-dark:#DDF3EC;
+  --deep-rgb:6,42,38; --brand-rgb:11,79,69; --ground-rgb:241,248,245; --focus-rgb:14,159,133; --mute-rgb:127,168,156;
+  --grad-dawn:linear-gradient(115deg,#062A26 0%,#0B4F45 40%,#0E8F78 66%,#C9A227 88%,#FFB020 100%);
+}
+html[data-theme="orchid"]{
+  --navy:#3B1466; --navy-2:#52208A; --blue:#7C3AED; --hero:#2A0E4D; --deep:#1A0833;
+  --cyan:#7C3AED; --cyan-2:#6527D3; --cyan-3:#7C3AED; --link:#6527D3;
+  --sky:#EFE7FF; --sky-2:#DCCBFF; --tint:#EFE7FF; --pale:#FCFAFF;
+  --ground:#F7F4FD; --sand:#DCCBFF;
+  --ink:#1A0F2E; --ink-2:#463A63; --ink-3:#695D87;
+  --line:#E2D8F5; --line-2:#A08FCB;
+  --red:#6527D3; --pill:#FF6B9A;
+  --action:#7C3AED; --action-2:#6527D3;
+  --accent:#FF6B9A; --accent-2:#FF8BB0; --accent-ink:#2A0E1E; --glow:#FFD166; --rose:#E0457B;
+  --on-dark:#EFE7FF;
+  --deep-rgb:26,8,51; --brand-rgb:59,20,102; --ground-rgb:247,244,253; --focus-rgb:124,58,237; --mute-rgb:160,143,203;
+  --grad-dawn:linear-gradient(115deg,#1A0833 0%,#3B1466 38%,#7C3AED 66%,#E0457B 86%,#FFB238 100%);
+}
+html[data-theme="ember"]{
+  --navy:#152238; --navy-2:#22344F; --blue:#E2570B; --hero:#101B2D; --deep:#0B1320;
+  --cyan:#C2410C; --cyan-2:#B03A0A; --cyan-3:#C2410C; --link:#B03A0A;
+  --sky:#FFEBDD; --sky-2:#FFD3B5; --tint:#FFEBDD; --pale:#FFFBF8;
+  --ground:#FBF6F1; --sand:#FFD3B5;
+  --ink:#121A27; --ink-2:#414B5C; --ink-3:#646E80;
+  --line:#EADFD3; --line-2:#B39C86;
+  --red:#B03A0A; --pill:#FFB703;
+  --action:#C2410C; --action-2:#9A3412;
+  --accent:#FFB703; --accent-2:#FFC733; --accent-ink:#1F1500; --glow:#FFD166; --rose:#E63946;
+  --on-dark:#F3E9DF;
+  --deep-rgb:11,19,32; --brand-rgb:21,34,56; --ground-rgb:251,246,241; --focus-rgb:226,87,11; --mute-rgb:179,156,134;
+  --grad-dawn:linear-gradient(115deg,#0B1320 0%,#152238 40%,#6B2A1F 66%,#E2570B 88%,#FFB703 100%);
+}
+html[data-theme="classic"]{                                                               /* the brand kit: Burgundy, Sand, Ivory, Ink */
+  --navy:#5E1B2B; --navy-2:#7A2A3C; --blue:#5E1B2B; --hero:#5E1B2B; --deep:#1F1A1B;
+  --cyan:#7D6440; --cyan-2:#7D6440; --cyan-3:#5E1B2B; --link:#5E1B2B;
+  --sky:#EDE3D2; --sky-2:#D9C3A0; --tint:#EDE3D2; --pale:#FBF8F2;
+  --ground:#F6F0E6; --ivory:#F6F0E6; --sand:#D9C3A0;
+  --ink:#1F1A1B; --ink-2:#4A4341; --ink-3:#6B6460;
+  --line:#E4D8C4; --line-2:#9E845C;
+  --red:#5E1B2B; --pill:#D9C3A0;
+  --action:#5E1B2B; --action-2:#7A2A3C;
+  --accent:#D9C3A0; --accent-2:#E4D3B8; --accent-ink:#1F1A1B; --glow:#D9C3A0; --rose:#7A2A3C;
+  --on-dark:#E8E6E3;
+  --deep-rgb:31,26,27; --brand-rgb:94,27,43; --ground-rgb:246,240,230; --focus-rgb:158,132,92; --mute-rgb:158,132,92;
+  --grad-dawn:linear-gradient(115deg,#1F1A1B 0%,#5E1B2B 55%,#7A2A3C 80%,#9E845C 100%);
+}
+
+/* The palette picker. */
+.palette{position:fixed;inset-inline-start:18px;bottom:22px;z-index:46}
+.palette>button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper);color:var(--navy);border:1px solid var(--line);box-shadow:0 8px 22px -10px rgba(var(--deep-rgb),.6)}
+.palette>button:hover{border-color:var(--action);color:var(--action)}
+.palette>button svg{width:21px;height:21px}
+.palette-card{position:absolute;inset-inline-start:0;bottom:calc(100% + 10px);display:grid;gap:4px;width:210px;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-pop)}
+.palette-card b{font-size:13px;color:var(--ink-2);padding:0 6px 4px}
+.palette-card button{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 6px;border-radius:6px;font-weight:600;color:var(--ink);text-align:start}
+.palette-card button:hover{background:var(--tint)}
+.palette-card button[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--action)}
+.sw{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw-dawn{background:linear-gradient(135deg,#1B2580 0 50%,#FF8A1F 50%)}
+.sw-oasis{background:linear-gradient(135deg,#0B4F45 0 50%,#FFB020 50%)}
+.sw-orchid{background:linear-gradient(135deg,#3B1466 0 50%,#FF6B9A 50%)}
+.sw-ember{background:linear-gradient(135deg,#152238 0 50%,#E2570B 50%)}
+.sw-classic{background:linear-gradient(135deg,#5E1B2B 0 50%,#D9C3A0 50%)}
+@media (max-width:760px){ .palette{bottom:84px} }
+
 /* ---------- Printing a course outline ---------- */
 @media print{
-  .util,.head,.foot,.help,.totop,.share,.cta-bar,.actions,.tabs,.crumbs,.preview-bar,.course-grid aside,.quick{display:none!important}
+  .util,.head,.foot,.help,.palette,.totop,.share,.cta-bar,.actions,.tabs,.crumbs,.preview-bar,.course-grid aside,.quick{display:none!important}
   body{background:#fff}
   .tabpanel[hidden]{display:block!important}
   .course-grid{display:block}

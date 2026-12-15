@@ -39,7 +39,7 @@
     ft_cr:"Commercial registration", ft_vat:"VAT registration number", ft_other:"Other links",
     ft_privacy:"Privacy policy", ft_terms:"Terms and conditions", ft_rights:"© 2026 Bassera. All rights reserved.",
     ft_marks:"Trademarks of awarding bodies belong to their owners. Bassera offers exam preparation and is not the awarding body.",
-    top:"Back to top", help_btn:"Have a question?", help_wa:"WhatsApp", help_p:"A person answers, usually within two working days.",
+    top:"Back to top", pal_btn:"Colours", pal_title:"Colour palette", pal_dawn:"Dawn", pal_oasis:"Oasis", pal_orchid:"Orchid", pal_ember:"Ember", pal_classic:"Burgundy", help_btn:"Have a question?", help_wa:"WhatsApp", help_p:"A person answers, usually within two working days.",
     pv_note:"Preview: the marked sections show sample content. They stay hidden on the live site until js/content.js is filled in.", pv_leave:"Leave preview", pv_tag:"Sample",
     h_code:"Code", h_course:"Course", h_dur:"Duration", h_level:"Level", h_price:"Open seat from",
     l_all:"All courses", l_all_p:"59 courses in ten core fields. Each profile says who the course is for, what participants will be able to do afterwards, what it covers, how long it runs and what it costs.",
@@ -81,6 +81,23 @@
   try { LANG = localStorage.getItem("basera_lang") === "ar" ? "ar" : "en"; } catch(e){}
   // A link can carry its language (?lang=ar), so a page shared from the Arabic site opens in Arabic.
   if (qs.get("lang") === "ar" || qs.get("lang") === "en") { LANG = qs.get("lang"); try { localStorage.setItem("basera_lang", LANG); } catch(e){} }
+  // Colour theme. Dawn is the default; the others are alternates to compare. A link can carry one (?theme=oasis),
+  // and ?palette=1 shows the picker in the corner (?palette=0 hides it again).
+  const THEMES = ["dawn", "oasis", "orchid", "ember", "classic"];
+  const THEME_BAR = { dawn:"#101750", oasis:"#083B34", orchid:"#2A0E4D", ember:"#101B2D", classic:"#5E1B2B" };
+  let THEME = "dawn", PICKER = false;
+  try { const s = localStorage.getItem("basera_theme"); if (THEMES.includes(s)) THEME = s; PICKER = localStorage.getItem("basera_palette") === "1"; } catch(e){}
+  if (THEMES.includes(qs.get("theme"))) { THEME = qs.get("theme"); try { localStorage.setItem("basera_theme", THEME); } catch(e){} }
+  if (qs.get("palette") === "1" || qs.get("palette") === "0") { PICKER = qs.get("palette") === "1"; try { localStorage.setItem("basera_palette", PICKER ? "1" : "0"); } catch(e){} }
+  function paintTheme(){
+    const h = document.documentElement;
+    if (THEME === "dawn") h.removeAttribute("data-theme"); else h.setAttribute("data-theme", THEME);
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME_BAR[THEME];
+    document.querySelectorAll("img[data-logo]").forEach(i => { i.src = "brand/logo-horizontal-" + THEME + ".svg"; });
+    document.querySelectorAll("[data-theme-pick]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themePick === THEME));
+  }
+  function setTheme(name){ if (!THEMES.includes(name)) return; THEME = name; try { localStorage.setItem("basera_theme", name); } catch(e){} paintTheme(); }
+  paintTheme();
   const t = k => (LANG === "ar" && AR[k] !== undefined) ? AR[k] : (EN[k] !== undefined ? EN[k] : k);
   const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => o[k]);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -257,7 +274,8 @@
     linkedin: glyph('<path d="M6.500 8.800H3.400V20h3.100zM5 7.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600zM20.600 20h-3.100v-5.500c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900V20h-3.100V8.800h3v1.500c.4-.8 1.400-1.700 3-1.700 3.200 0 3.800 2.100 3.800 4.800z"/>'),
     youtube: glyph('<path d="M21.600 7.200a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.800 2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.800zM10 15V9l5.200 3z"/>'),
     instagram: svg('<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/>'),
-    logo:'<img src="brand/logo-horizontal-dawn.svg" width="440" height="72" alt="Bassera">'
+    palette: svg('<path d="M12 3a9 9 0 1 0 0 18c1.100 0 2-.900 2-2 0-.500-.200-1-.500-1.300-.300-.400-.500-.800-.500-1.300 0-1.100.900-2 2-2h2.300A4.700 4.700 0 0 0 22 9.700C22 6 17.500 3 12 3z"/><path d="M7.500 11.500h.01M10.500 7.500h.01M15 7.500h.01"/>'),
+    get logo(){ return '<img data-logo src="brand/logo-horizontal-' + THEME + '.svg" width="440" height="72" alt="Bassera">'; }
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
@@ -341,6 +359,9 @@
         '<a class="tw" href="https://twitter.com/intent/tweet?url=' + url + "&text=" + title + '" target="_blank" rel="noopener" aria-label="X">' + ICON.x + "</a>" +
         '<a class="li" href="https://www.linkedin.com/sharing/share-offsite/?url=' + url + '" target="_blank" rel="noopener" aria-label="LinkedIn">' + ICON.linkedin + "</a></div>" +
       '<a class="totop" id="totop" href="#main" aria-label="' + esc(t("top")) + '">' + ICON.up + "</a>" +
+      (PICKER ? '<div class="palette" id="palette"><button type="button" id="paletteBtn" aria-expanded="false" aria-controls="paletteCard" aria-label="' + esc(t("pal_btn")) + '">' + ICON.palette + "</button>" +
+        '<div class="palette-card" id="paletteCard" hidden><b>' + esc(t("pal_title")) + "</b>" +
+        THEMES.map(n => '<button type="button" data-theme-pick="' + n + '" aria-pressed="' + (n === THEME) + '"><i class="sw sw-' + n + '"></i>' + esc(t("pal_" + n)) + "</button>").join("") + "</div></div>" : "") +
       '<div class="help" id="help"><button type="button" id="helpBtn" aria-expanded="false" aria-controls="helpCard">' + ICON.help + "<span>" + esc(t("help_btn")) + "</span></button>" +
         '<div class="help-card" id="helpCard" hidden><p>' + esc(t("help_p")) + "</p><ul>" +
         (CFG.contactPhone ? '<li><a href="tel:' + esc(CFG.contactPhoneHref || CFG.contactPhone) + '" dir="ltr">' + esc(CFG.contactPhone) + "</a></li>" : "") +
@@ -371,6 +392,11 @@
     $("#menuBtn").addEventListener("click", () => setDrawer(!$("#mainNav").classList.contains("open")));
     $("#searchBtn").addEventListener("click", () => setSearch($("#searchBar").hidden));
     $("#helpBtn").addEventListener("click", () => setHelp($("#helpCard").hidden));
+    if ($("#paletteBtn")) {
+      const pb = $("#paletteBtn"), pc = $("#paletteCard");
+      pb.addEventListener("click", () => { pc.hidden = !pc.hidden; pb.setAttribute("aria-expanded", !pc.hidden); });
+      $$("[data-theme-pick]", pc).forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themePick)));
+    }
     $$(".has-menu button").forEach(b => b.addEventListener("click", () => {
       const open = b.getAttribute("aria-expanded") !== "true";
       closeMenus(b); b.setAttribute("aria-expanded", open);
