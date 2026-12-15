@@ -9,7 +9,8 @@ trainer, client_admin, learner, partner). It is never deployed.
 every script parses, every page has its basics (title, description, one h1, canonical, share image),
 every local link and asset exists, every text key has Arabic, the catalogue is complete in both
 languages, the sitemap lists every page and course, and that no secret or old brand spelling is in
-the published files. The deploy workflow runs it first and does not publish when it fails.
+the published files, and that every inline script matches the hash in its page's
+Content-Security-Policy. The deploy workflow runs it first and does not publish when it fails.
 
 ## Logic tests
 
@@ -20,6 +21,10 @@ error wording and table paging. It also fails if the portal ever again marks a q
 progress row itself. Each function is read
 out of the shipped source file, so the test exercises the code the site runs. Both test
 files run before every deploy; a failure stops the deploy.
+
+Design guards in the same file: every palette in `css/site.css`, and the portal tokens in
+`css/tokens.css`, must keep their text pairings at WCAG AA contrast; count-up figures must land on
+their value; and keyframes may only animate transform and opacity.
 
 ## Regression on the live site
 

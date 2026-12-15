@@ -24,8 +24,9 @@ public/                 everything that is deployed (GitHub Pages serves this fo
   learn.html            learner portal
   admin.html            control panel (staff)
   downloads/            the Course Profile PDF the catalogue was built from
-  css/tokens.css        the one palette, type family and radius set every page shares
-  css/site.css          public site
+  css/tokens.css        palette, type family and radius set of the portal and the control panel
+  brand/                logos (one dark and one light per palette), symbol, share image
+  css/site.css          public site: its own palette (:root), the four alternative palettes, and all motion
   css/portal.css        learner portal
   css/admin.css         control panel  (+ admin-nav.css for the role-aware top nav)
   js/config.js          contact details and portal URL - edit here, not in markup
@@ -53,6 +54,46 @@ docs/qa-report.md       an earlier QA pass
 docs/lms-research.md    what an LMS is made of, the gap analysis, and the roadmap this build follows
 .github/workflows/      deploys public/ to GitHub Pages on push and on manual dispatch
 ```
+
+## Design
+
+**Palette.** The default palette is *Dawn*: indigo for structure, azure for links and actions, a
+cool near-white ground, sun orange for the one primary action on a screen, rose as the second
+colour of the glow. It lives as CSS variables in `css/site.css` (`:root`) for the public site and
+in `css/tokens.css` for the portal and the control panel. The variable names are older than the
+palette (`--navy`, `--petrol`, `--saffron` and so on): read the comment beside each.
+
+**Alternatives.** `css/site.css` ends with four more palettes that reuse the same variable names:
+`oasis` (green), `orchid` (violet), `ember` (slate and orange) and `classic` (the burgundy and
+ivory of the original brand kit).
+
+| Address | What it does |
+| --- | --- |
+| `?theme=oasis` (or `orchid`, `ember`, `classic`, `dawn`) | Shows that palette and remembers it in this browser |
+| `?palette=1` | Shows a small palette picker at the bottom corner, for comparing them on any page |
+| `?palette=0` | Hides the picker again |
+
+A visitor who has never used those addresses gets Dawn. To make another palette the default for
+everyone, change `let THEME = "dawn"` in `js/site.js`, and copy that palette's values into
+`css/tokens.css` so the portal and the panel follow. Each palette has its own logo files in
+`brand/` (`logo-horizontal-<name>.svg`, and `-light` for dark bands).
+
+**Motion.** Timing and easing are variables too (`--t-fast`, `--t`, `--t-slow`, `--ease`,
+`--ease-out`). What moves: the dawn glow behind the hero, banners and footer; sections that rise
+in as they are scrolled to; figures that count up; the carousel dot that fills until the next
+slide; the header that tightens on scroll with a reading line; menus, drawer, tabs, the FAQ
+accordion and form messages; and a fade between pages where the browser supports it. Rules that
+keep it cheap and polite:
+
+- keyframes only move or fade (transform, opacity), so the page is never laid out again mid-animation;
+- a glow that drifts for ever is paused while its band is off screen;
+- with "reduce motion" switched on in the operating system, none of it runs;
+- in a forced-colours (high contrast) mode, gradient figures and buttons fall back to system colours.
+
+**Guards.** `tests/unit.mjs` fails if any palette (or the portal tokens) drops a text pairing below
+WCAG AA contrast, or if a keyframe animates anything but transform and opacity. `tests/check.mjs`
+fails if an inline script no longer matches the hash in its page's Content-Security-Policy
+(`404.html` is the one page with an inline script).
 
 ## Run locally
 
