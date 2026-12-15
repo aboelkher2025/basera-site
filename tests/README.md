@@ -13,7 +13,34 @@ the published files. The deploy workflow runs it first and does not publish when
 
 ## Logic tests
 
-`node tests/unit.mjs` runs the catalogue search, the link and text safety helpers of the
-portal, and the CSV export and error wording of the control panel. Each function is read
+`node tests/unit.mjs` runs the catalogue search (including Arabic spelling variants), the
+enquiry text builder, the link and text safety helpers of the portal, how the portal reads the
+server's quiz result, link decoding in the portal and the panel, and the panel's CSV export,
+error wording and table paging. It also fails if the portal ever again marks a quiz or writes a
+progress row itself. Each function is read
 out of the shipped source file, so the test exercises the code the site runs. Both test
 files run before every deploy; a failure stops the deploy.
+
+## Regression on the live site
+
+Run after a change that touches many pages. None of it needs an account, and none of it writes to
+the database.
+
+1. Every public page, in English and Arabic (`?lang=ar`), at 1280 and 375 pixels wide: no sideways
+   scroll, no broken image, one `h1`, header and footer present, one cache stamp on every asset,
+   the right language and direction on `<html>`, a canonical address that carries the language, and
+   `noindex` only on pages that still say "being prepared". On the phone width, buttons and inputs
+   at least 44 pixels high. (21 pages, 84 views.)
+2. The three forms (contact, register, proposal) with `fetch` replaced by a stub: an empty submit
+   shows an error under each required field and sends nothing; a filled form sends exactly one
+   `POST /rest/v1/leads` and shows the success line. A script that fills every field, including the
+   hidden one, sends nothing.
+3. The certificate check with a code that does not exist: "No certificate found".
+4. `learn.html` and `admin.html` open on their sign-in screens with no console error.
+5. The panel harness for each account type: the menu shows only that type's pages and a forbidden
+   address falls back to the first allowed page.
+6. In the database: every table has row-level security, and `supabase/migrations/` has one file per
+   applied version.
+
+Signed-in flows on the real backend are not covered by any of this. They were checked with
+database dry-runs that roll back, with the harness, and with a fake session over a stubbed network.
