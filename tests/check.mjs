@@ -112,6 +112,18 @@ for (const f of walk(PUB).concat(walk("supabase"), ["README.md"])) {
 const big = walk(PUB).map(f => [f, fs.statSync(f).size]).filter(([f, s]) => s > 400 * 1024 && !f.includes("downloads"));
 for (const [f, s] of big) fail("weight", f + " is " + Math.round(s / 1024) + " KB");
 
+// ---- 7b. an inline script runs only if its hash is in the page's policy: the two must match
+{
+  const { createHash } = await import("node:crypto");
+  for (const p of pages) {
+    const allowed = new Set([...html[p].matchAll(/'sha256-([^']+)'/g)].map(m => m[1]));
+    for (const m of html[p].matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      const h = createHash("sha256").update(m[1], "utf8").digest("base64");
+      if (!allowed.has(h)) fail("policy", p + " has an inline script whose hash is not in its Content-Security-Policy (expected 'sha256-" + h + "')");
+    }
+  }
+}
+
 // ---- 8. things only the owner can supply: reported, never a failure
 if (/TODO/.test(read(path.join(PUB, "js", "config.js")))) notes.push("config.js still has placeholder contact details (the email address and the phone number shown on every page)");
 for (const p of WAITING) notes.push(p + " has no content yet (content.js): hidden from menus, search engines and the sitemap");

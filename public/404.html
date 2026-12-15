@@ -3,24 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-FQhd0oONOLqwMfUES5rAryDm4qPq/JT59yMHJE64VrM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://brlhihishoilxyslwubj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-AQIq7olkcU/2cxb5hml4ZEBG32UaMIjtJrpcn6a2hEE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://brlhihishoilxyslwubj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#101750">
 <title>Page not found | Bassera</title>
 <style>
 *{box-sizing:border-box;margin:0}
-body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#F6F0E6;color:#1F1A1B;font:16px/1.6 Inter,"Segoe UI",Tahoma,Arial,sans-serif;text-align:center}
-main{max-width:520px;padding:36px 28px;background:#fff;border-radius:3px;box-shadow:0 10px 30px -18px rgba(31,26,27,.5)}
+body{position:relative;min-height:100vh;display:grid;place-items:center;padding:24px;overflow:hidden;background:#101750;color:#0F1535;font:16px/1.6 Inter,"Segoe UI",Tahoma,Arial,sans-serif;text-align:center}
+body::before{content:"";position:absolute;inset:auto 0 -18% 0;height:70%;pointer-events:none;background:radial-gradient(62% 70% at 50% 100%,rgba(255,138,31,.95) 0,rgba(240,70,138,.7) 34%,rgba(45,91,255,.5) 62%,transparent 90%);animation:rise 11s ease-in-out infinite alternate}
+main{position:relative;max-width:520px;padding:36px 28px;background:#fff;border-radius:16px;box-shadow:0 30px 60px -30px rgba(10,16,51,.9);animation:in .6s cubic-bezier(.16,1,.3,1) both}
 img{display:block;margin:0 auto 22px;max-width:100%;height:auto}
-b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:72px;line-height:1;color:#5E1B2B}
-h1{margin:10px 0 6px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30px;color:#5E1B2B}
-p{color:#4A4341}
+b{display:block;width:fit-content;margin:0 auto;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:84px;line-height:1;background:linear-gradient(100deg,#1B2580,#2D5BFF 45%,#F0468A 75%,#FF8A1F);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:10px 0 6px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30px;color:#1B2580}
+p{color:#3A4270}
 p+p{margin-top:4px}
 nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
-a{display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;border-radius:3px;border:1px solid #5E1B2B;background:#5E1B2B;color:#fff;font-weight:600;text-decoration:none}
-a.alt{background:#fff;color:#5E1B2B}
-a:focus-visible{outline:3px solid #9E845C;outline-offset:2px}
+a{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:999px;border:1px solid #2D5BFF;background:#2D5BFF;color:#fff;font-weight:600;text-decoration:none;transition:transform .18s cubic-bezier(.16,1,.3,1),background .18s,box-shadow .18s}
+a.alt{background:#fff;color:#2347DB;border-color:#C9D4FF}
+a:hover{transform:translateY(-2px);box-shadow:0 12px 22px -14px rgba(27,37,128,.9)}
+a.alt:hover{background:#E7ECFF}
+a:active{transform:scale(.97)}
+a:focus-visible{outline:3px solid #2D5BFF;outline-offset:2px}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+@keyframes rise{from{transform:translateY(8%) scaleX(.94);opacity:.8}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){body::before,main{animation:none}a{transition:none}}
+@media print{body{background:#fff}body::before{display:none}b{color:#1B2580;background:none}}
 </style>
 </head>
 <body>
