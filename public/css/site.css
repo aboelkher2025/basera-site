@@ -1096,6 +1096,22 @@ main .banner{animation:rise-in .6s var(--ease-out) .05s both}
   main>.crumbs,main .crumbs,main .banner{animation:none}
 }
 
+/* Arabic. Letters must stay joined, so no tracking; Amiri sits taller than Cormorant, so headings
+   get more leading; and a gradient number is only as wide as its digits, so it reads the same
+   from either side. */
+.num b{width:fit-content}
+[dir="rtl"] .hero h1,[dir="rtl"] .hero-adv,[dir="rtl"] h1,[dir="rtl"] h2{letter-spacing:0}
+[dir="rtl"] .hero h1{line-height:1.3;padding-bottom:16px}
+[dir="rtl"] .slide h2{line-height:1.3}
+[dir="rtl"] .banner h1{line-height:1.4}
+:where([dir="rtl"]) h1,:where([dir="rtl"]) h2{line-height:1.4}   /* :where keeps this as weak as the base rule, so component headings keep their own leading */
+[dir="rtl"] .tile h2,[dir="rtl"] .panel>h2,[dir="rtl"] .panel-head h2{line-height:1.5}
+[dir="rtl"] .num b{line-height:1.25}
+[dir="rtl"] .btn{font-size:14px}
+[dir="rtl"] .value-points li:hover .value-ico{transform:scale(1.1) rotate(6deg)}
+[dir="rtl"] .tile:hover .tile-ico{transform:translate3d(0,-2px,0) scale(1.06) rotate(4deg)}
+[dir="rtl"] .tile:hover::after{transform:scale(1.35) rotate(-25deg)}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
