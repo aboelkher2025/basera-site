@@ -1079,6 +1079,23 @@ a.crow:hover{background:var(--tint)}
 @media (max-width:1100px){ .totop{bottom:108px} }
 @media (prefers-reduced-motion:reduce){ .help-card:not([hidden]),.palette-card:not([hidden]){animation:none} }
 
+/* Moving between pages. Where the browser supports it, the old page fades as the new one rises,
+   and the header holds still instead of flashing. Inside a page, the trail and the title banner
+   arrive first. */
+@view-transition{navigation:auto}
+.head{view-transition-name:site-head}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translate3d(0,14px,0)}}
+::view-transition-old(root){animation:vt-out .16s ease both}
+::view-transition-new(root){animation:vt-in .34s cubic-bezier(.16,1,.3,1) both}
+::view-transition-group(site-head){animation-duration:.2s}
+main>.crumbs,main .crumbs{animation:rise-in .5s var(--ease-out) both}
+main .banner{animation:rise-in .6s var(--ease-out) .05s both}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  main>.crumbs,main .crumbs,main .banner{animation:none}
+}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
