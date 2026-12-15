@@ -876,6 +876,41 @@ a.crow:hover{background:var(--tint)}
 .prose a,.note a,.defs dd a,.check a,.linkish,.panel-head a,.section-head a,.quotes-more a{text-underline-offset:3px;text-decoration-thickness:1.5px;text-decoration-color:rgba(var(--focus-rgb),.5);transition:text-decoration-color var(--t-fast),text-underline-offset var(--t-fast)}
 .prose a:hover,.note a:hover,.defs dd a:hover,.check a:hover,.linkish:hover,.panel-head a:hover,.section-head a:hover,.quotes-more a:hover{text-decoration-color:currentColor;text-underline-offset:5px}
 
+/* Header. Once the page has moved it slims down, turns to frosted glass and shows how far down
+   the page you are; the space it gives up is held by a margin so the page does not jump. Menus
+   and the search panel ease open, and the marker on the newest link pings. */
+.head{transition:box-shadow var(--t),background var(--t),margin-bottom var(--t) var(--ease)}
+.head>.wrap{transition:min-height var(--t) var(--ease)}
+.logo img{transition:transform var(--t) var(--ease);transform-origin:0 50%}
+[dir="rtl"] .logo img{transform-origin:100% 50%}
+.head.scrolled{background:color-mix(in srgb,var(--ivory) 84%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);box-shadow:0 1px 0 var(--line),0 16px 30px -22px rgba(var(--brand-rgb),.75)}
+@media (min-width:1101px){
+  .head.scrolled>.wrap{min-height:64px}
+  .head.scrolled{margin-bottom:23px}
+  .head.scrolled .logo img{transform:scale(.86)}
+}
+@supports (animation-timeline:scroll()){
+  .head::after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(90deg,var(--action),var(--rose),var(--accent));transform-origin:0 50%;transform:scaleX(0);animation:page-progress linear both;animation-timeline:scroll(root)}
+  [dir="rtl"] .head::after{transform-origin:100% 50%;background:linear-gradient(270deg,var(--action),var(--rose),var(--accent))}
+  @keyframes page-progress{to{transform:scaleX(1)}}
+}
+.main>a,.has-menu>button,.lang-btn,.search-btn{transition:background var(--t-fast),color var(--t-fast),border-color var(--t-fast)}
+.has-menu>button svg{transition:transform var(--t-fast) var(--ease)}
+.has-menu>button[aria-expanded=true] svg{transform:rotate(180deg)}
+@keyframes menu-in{from{opacity:0;transform:translate3d(0,-8px,0) scale(.985)}}
+.has-menu>button[aria-expanded=true]+.menu{transform-origin:50% 0;animation:menu-in var(--t) var(--ease-out)}
+.searchbar:not([hidden]){animation:menu-in var(--t) var(--ease-out)}
+.menu a{transition:background var(--t-fast),color var(--t-fast),padding-inline-start var(--t-fast) var(--ease-out)}
+@media (hover:hover){ .menu a:hover{padding-inline-start:19px} }
+.main>a.pill{position:relative}
+.main>a.pill::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--pill);pointer-events:none;animation:ping 2.6s var(--ease-out) infinite}
+@keyframes ping{from{transform:scale(1);opacity:.75} 70%,to{transform:scale(1.45,1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .main>a.pill::after{animation:none;opacity:0}
+  .has-menu>button[aria-expanded=true]+.menu,.searchbar:not([hidden]){animation:none}
+}
+@media print{ .head::after{display:none} }
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}

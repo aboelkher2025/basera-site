@@ -418,7 +418,7 @@
     });
     onScroll();
   }
-  function onScroll(){ const b = $("#totop"); if (b) b.classList.toggle("show", scrollY > 600); }
+  function onScroll(){ const b = $("#totop"); if (b) b.classList.toggle("show", scrollY > 600); const h = $(".head"); if (h) h.classList.toggle("scrolled", scrollY > 80); }
   addEventListener("scroll", onScroll, { passive:true });
   document.addEventListener("click", e => {
     if (!e.target.closest(".has-menu")) closeMenus();
