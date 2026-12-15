@@ -1008,6 +1008,39 @@ a.crow:hover{background:var(--tint)}
   .form [aria-invalid=true],.steps-form [aria-invalid=true],.field-err,.form-ok.show,.form-err.show,.verify-result.ok,.verify-result.no,.form-ok.show::before,.form-err.show::before,.verify-result.ok::before,.verify-result.no::before{animation:none}
 }
 
+/* FAQ. With the script running each question is a button; its answer opens by growing a grid row,
+   so the height animates without measuring anything. Without the script, and in print, every
+   answer is simply shown. */
+.qa-all{display:flex;margin-inline-start:auto;margin-bottom:6px}
+.qa.acc{padding:0;border-bottom:1px solid var(--line)}
+.qa.acc h3{display:block;padding:0;background:none;color:inherit;border-radius:0}
+.qa.acc h3 button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 6px;text-align:start;font-weight:600;font-size:15px;line-height:22px;color:var(--ink);transition:color var(--t-fast)}
+.qa.acc h3 button:hover,.qa.acc.open h3 button{color:var(--link)}
+.qa.acc h3 .code{flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;background:var(--tint);color:var(--navy);font-size:12.5px;line-height:1;transition:background var(--t-fast),color var(--t-fast),transform var(--t) var(--ease-out)}
+.qa.acc h3 .code::after{content:none}
+.qa.acc.open h3 .code{background:var(--action);color:#fff;transform:rotate(360deg)}
+.qa.acc h3 button::after{content:"";flex:none;margin-inline-start:auto;width:9px;height:9px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:translate3d(0,-3px,0) rotate(45deg);transition:transform var(--t) var(--ease-out)}
+[dir="rtl"] .qa.acc h3 button::after{transform:translate3d(0,-3px,0) rotate(-45deg)}
+.qa.acc.open h3 button::after{transform:translate3d(0,2px,0) rotate(-135deg)}
+[dir="rtl"] .qa.acc.open h3 button::after{transform:translate3d(0,2px,0) rotate(135deg)}
+.qa-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t) var(--ease-out)}
+.qa.acc.open .qa-a{grid-template-rows:1fr}
+.qa.acc .qa-a>p{min-height:0;overflow:hidden;margin:0;padding-inline:46px 6px;visibility:hidden;transition:visibility 0s linear var(--t)}
+.qa.acc .qa-a>p::after{content:"";display:block;height:16px}
+.qa.acc.open .qa-a>p{visibility:visible;transition-delay:0s}
+@media print{ .qa-a{grid-template-rows:1fr!important} .qa.acc .qa-a>p{visibility:visible!important} .qa-all{display:none} }
+
+/* Certifications carousel: round arrows that step aside under the pointer. */
+.assoc-box{border-radius:var(--r-lg)}
+.arrow{width:34px;height:34px;top:calc(50% - 17px);border-radius:50%;box-shadow:var(--shadow-card);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast)}
+.arrow.prev{inset-inline-start:-8px}.arrow.next{inset-inline-end:-8px}
+@media (hover:hover){
+  .arrow:hover{background:var(--action-2)}
+  .arrow.prev:hover{transform:translate3d(-3px,0,0)} .arrow.next:hover{transform:translate3d(3px,0,0)}
+  [dir="rtl"] .arrow.prev:hover{transform:translate3d(3px,0,0)} [dir="rtl"] .arrow.next:hover{transform:translate3d(-3px,0,0)}
+}
+@media (max-width:760px){ .arrow.prev{inset-inline-start:0}.arrow.next{inset-inline-end:0} }
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}

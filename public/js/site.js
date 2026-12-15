@@ -39,7 +39,7 @@
     ft_cr:"Commercial registration", ft_vat:"VAT registration number", ft_other:"Other links",
     ft_privacy:"Privacy policy", ft_terms:"Terms and conditions", ft_rights:"© 2026 Bassera. All rights reserved.",
     ft_marks:"Trademarks of awarding bodies belong to their owners. Bassera offers exam preparation and is not the awarding body.",
-    top:"Back to top", pal_btn:"Colours", pal_title:"Colour palette", pal_dawn:"Dawn", pal_oasis:"Oasis", pal_orchid:"Orchid", pal_ember:"Ember", pal_classic:"Burgundy", help_btn:"Have a question?", help_wa:"WhatsApp", help_p:"A person answers, usually within two working days.",
+    top:"Back to top", fq_open:"Open all answers", fq_close:"Close all answers", pal_btn:"Colours", pal_title:"Colour palette", pal_dawn:"Dawn", pal_oasis:"Oasis", pal_orchid:"Orchid", pal_ember:"Ember", pal_classic:"Burgundy", help_btn:"Have a question?", help_wa:"WhatsApp", help_p:"A person answers, usually within two working days.",
     pv_note:"Preview: the marked sections show sample content. They stay hidden on the live site until js/content.js is filled in.", pv_leave:"Leave preview", pv_tag:"Sample",
     h_code:"Code", h_course:"Course", h_dur:"Duration", h_level:"Level", h_price:"Open seat from",
     l_all:"All courses", l_all_p:"59 courses in ten core fields. Each profile says who the course is for, what participants will be able to do afterwards, what it covers, how long it runs and what it costs.",
@@ -958,7 +958,31 @@
       const ou = $('meta[property="og:url"]'); if (ou) ou.content = canon.href;
     }
   }
-  function renderPage(){ fillContacts(); if (pages[PAGE]) pages[PAGE](); try { applyHead(); structured(); } catch(e){} }
+  // The FAQ page is written out in full in the HTML. Here its questions become buttons that open
+  // and close their answers; the first one starts open, and one control opens or closes them all.
+  function accordion(){
+    const box = $("main .faq"); if (!box) return;
+    $$(".qa", box).forEach((qa, i) => {
+      if (qa.classList.contains("acc")) return;
+      const h = $("h3", qa), p = $("p", qa); if (!h || !p) return;
+      const b = document.createElement("button"), wrap = document.createElement("div");
+      b.type = "button"; while (h.firstChild) b.appendChild(h.firstChild); h.appendChild(b);
+      wrap.className = "qa-a"; wrap.id = "qa-a" + i; p.parentNode.insertBefore(wrap, p); wrap.appendChild(p);
+      b.setAttribute("aria-controls", wrap.id);
+      const set = open => { qa.classList.toggle("open", open); b.setAttribute("aria-expanded", open); sync(); };
+      qa._set = set; b.addEventListener("click", () => set(!qa.classList.contains("open")));
+      qa.classList.add("acc"); qa.classList.toggle("open", i === 0); b.setAttribute("aria-expanded", i === 0);
+    });
+    let all = $("#qaAll", box);
+    if (!all) {
+      all = document.createElement("button"); all.type = "button"; all.id = "qaAll"; all.className = "btn btn-line qa-all";
+      box.insertBefore(all, box.firstChild);
+      all.addEventListener("click", () => { const open = !$$(".qa.acc", box).every(q => q.classList.contains("open")); $$(".qa.acc", box).forEach(q => q._set(open)); });
+    }
+    function sync(){ const a = $("#qaAll", box); if (a) a.textContent = t($$(".qa.acc", box).every(q => q.classList.contains("open")) ? "fq_close" : "fq_open"); }
+    sync();
+  }
+  function renderPage(){ fillContacts(); if (pages[PAGE]) pages[PAGE](); if (PAGE === "faq") accordion(); try { applyHead(); structured(); } catch(e){} }
 
   // Links that pointed at sections of the old one-page site, or at the old all-in-one
   // contact form, still land somewhere sensible.
