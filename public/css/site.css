@@ -23,8 +23,8 @@
   --on-dark:#E4E8FF;                                                                      /* body text on Night and Indigo */
   --accent-rgb:255,138,31; --rose-rgb:240,70,138; --deep-rgb:10,16,51; --brand-rgb:27,37,128; --ground-rgb:244,246,253; --focus-rgb:45,91,255; --mute-rgb:139,150,201;
   --grad-dawn:linear-gradient(115deg,#0A1033 0%,#16207A 38%,#3A2FA8 62%,#B83A8E 84%,#FF8A1F 100%);
-  --r:3px;
-  --shadow-card:0 7px 8px rgba(var(--deep-rgb),.05); --shadow-pop:0 14px 40px -14px rgba(var(--deep-rgb),.45);
+  --r:8px; --r-lg:16px;
+  --shadow-card:0 1px 2px rgba(var(--deep-rgb),.05),0 12px 28px -18px rgba(var(--brand-rgb),.35); --shadow-pop:0 2px 6px rgba(var(--deep-rgb),.08),0 26px 56px -22px rgba(var(--brand-rgb),.5);
   --sans:Inter,"IBM Plex Sans Arabic",Arial,sans-serif;
   --data:Inter,"IBM Plex Sans Arabic",Arial,sans-serif;
   --serif:"Cormorant Garamond",Amiri,Georgia,"Times New Roman",serif;
@@ -742,6 +742,38 @@ a.crow:hover{background:var(--tint)}
   *,*::before,*::after{transition-duration:.01ms!important}
 }
 
+/* ---------- Shape and depth ----------
+   Two radii (--r for controls, --r-lg for surfaces), pill buttons, and shadows tinted with
+   the brand colour instead of grey. Tiles carry a gradient of the palette. */
+.panel,.banner,.hero-search,.slider,.tile,.num,.quote,.cat,.finder-form,.cta-band,.download,.person-card,.stepbox>.form,.search-results,.menu,.note,.value-points li{border-radius:var(--r-lg)}
+.btn{border-radius:999px;font-size:13.5px}
+@media (min-width:761px){ .btn{min-height:36px;padding:6px 16px 7px} }
+.search-btn,.lang-btn{border-radius:999px}
+.search-btn{padding-inline:12px}
+@media (min-width:1101px){ .hero-grid{grid-template-columns:minmax(0,520px) minmax(0,1fr)} }
+.hero h1{font-size:56px;line-height:60px;letter-spacing:-.01em}
+.hero-lead{font-size:17px}
+.hero-search{padding:14px;box-shadow:var(--shadow-pop)}
+.hero-search input{border-radius:var(--r) 0 0 var(--r)}
+.hero-search button{border-radius:0 var(--r) var(--r) 0}
+[dir="rtl"] .hero-search input{border-radius:0 var(--r) var(--r) 0}
+[dir="rtl"] .hero-search button{border-radius:var(--r) 0 0 var(--r)}
+.hero-actions{gap:8px}
+.slider{box-shadow:var(--shadow-pop)}
+.tile{background:linear-gradient(140deg,var(--tint) 0%,var(--sand) 100%);box-shadow:var(--shadow-card)}
+.tile.alt{background:linear-gradient(140deg,var(--navy) 0%,var(--action) 130%)}
+.tile-ico{border-radius:14px;box-shadow:0 8px 18px -10px rgba(var(--deep-rgb),.45)}
+.tile h2{font-size:17px;line-height:22px}
+.num{border:1px solid var(--line)}
+.num b{background:linear-gradient(100deg,var(--action),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+.value-ico{border-radius:10px;box-shadow:0 8px 18px -10px rgba(var(--deep-rgb),.4)}
+.head{box-shadow:0 1px 0 var(--line),0 6px 18px -14px rgba(var(--brand-rgb),.5)}
+@media (max-width:760px){
+  .hero h1{font-size:38px;line-height:42px}
+  .hero-lead{font-size:16px}
+}
+@media print{ .num b{color:#000;background:none} }
+
 /* ---------- Motion ----------
    One rule for all of it: only transform and opacity move, so the browser can animate on
    the compositor, and everything here stops under prefers-reduced-motion. */
@@ -769,6 +801,7 @@ a.crow:hover{background:var(--tint)}
              radial-gradient(34% 54% at 6% 0%,rgba(var(--focus-rgb),.45),transparent 72%);
   animation:dawn-drift 30s var(--ease) infinite alternate;will-change:transform}
 
+@media (max-width:760px){ .hero{padding:26px 0 64px} }
 @media (prefers-reduced-motion:reduce){
   .hero::after,.hero::before,.promise::after,.banner::after{animation:none}
 }
