@@ -980,6 +980,34 @@ a.crow:hover{background:var(--tint)}
 @media (prefers-reduced-motion:reduce){ .tabpanel:not([hidden]){animation:none} }
 @media print{ .actions{position:static} }
 
+/* Forms. A field warms up under the pointer and glows when it has the cursor; a field that fails
+   its check shakes once; the message after sending arrives with a tick or a cross. The step
+   headings of the longer forms use the palette gradient, with a number chip that stands out. */
+.field,.searchbar input[type=search],.searchbar select,.filters input[type=search],.filters select,.form input,.form select,.form textarea,.finder-form select,.finder-form input[type=search],.verify input{transition:border-color var(--t-fast),box-shadow var(--t-fast),background var(--t-fast)}
+.form input:not([type=checkbox]):not([type=radio]),.form select,.form textarea{min-height:42px}
+@media (hover:hover){
+  .field:hover,.searchbar input[type=search]:hover,.searchbar select:hover,.filters input[type=search]:hover,.filters select:hover,.form input:hover,.form select:hover,.form textarea:hover,.finder-form select:hover,.finder-form input[type=search]:hover,.verify input:hover{border-color:var(--action)}
+}
+.searchbar input:focus,.searchbar select:focus,.filters input:focus,.filters select:focus,.form input:focus,.form select:focus,.form textarea:focus,.finder-form select:focus,.finder-form input:focus,.verify input:focus,.hero-search input:focus{border-color:var(--action);box-shadow:0 0 0 4px rgba(var(--focus-rgb),.2)}
+.form label:not(.check):focus-within{color:var(--link)}
+.form label:not(.check){transition:color var(--t-fast)}
+@keyframes shake{20%{transform:translate3d(-5px,0,0)} 40%{transform:translate3d(4px,0,0)} 60%{transform:translate3d(-3px,0,0)} 80%{transform:translate3d(2px,0,0)}}
+.form [aria-invalid=true],.steps-form [aria-invalid=true]{animation:shake .38s var(--ease)}
+.field-err{animation:list-in .25s var(--ease-out) both}
+.form-ok,.form-err{border-radius:var(--r-lg);padding:14px 16px}
+.form-ok.show,.form-err.show,.verify-result.ok,.verify-result.no{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;animation:pop-in .45s var(--ease-out) both}
+.form-ok.show::before,.form-err.show::before,.verify-result.ok::before,.verify-result.no::before{content:"\2713";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:600;font-size:15px;line-height:1;animation:tick-in .5s var(--ease-out) .15s both}
+.form-err.show::before,.verify-result.no::before{content:"!";background:var(--bad)}
+.verify-result.ok>*,.verify-result.no>*{grid-column:2}
+.verify-result{border-radius:var(--r-lg)}
+@keyframes tick-in{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.steps-form .stepbox{border-color:var(--line);border-radius:var(--r-lg)}
+.stepbox>h2{background:linear-gradient(100deg,var(--navy),var(--action) 150%)}
+.step-no{border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+@media (prefers-reduced-motion:reduce){
+  .form [aria-invalid=true],.steps-form [aria-invalid=true],.field-err,.form-ok.show,.form-err.show,.verify-result.ok,.verify-result.no,.form-ok.show::before,.form-err.show::before,.verify-result.ok::before,.verify-result.no::before{animation:none}
+}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
