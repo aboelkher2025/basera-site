@@ -999,6 +999,7 @@ a.crow:hover{background:var(--tint)}
 .form-ok.show::before,.form-err.show::before,.verify-result.ok::before,.verify-result.no::before{content:"\2713";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:600;font-size:15px;line-height:1;animation:tick-in .5s var(--ease-out) .15s both}
 .form-err.show::before,.verify-result.no::before{content:"!";background:var(--bad)}
 .verify-result.ok>*,.verify-result.no>*{grid-column:2}
+.verify-result.ok::before{grid-row:1 / span 2;align-self:start}   /* the holder's details are bare text after the heading: the tick spans both rows so that text lands beside it */
 .verify-result{border-radius:var(--r-lg)}
 @keyframes tick-in{from{transform:scale(0) rotate(-40deg);opacity:0}}
 .steps-form .stepbox{border-color:var(--line);border-radius:var(--r-lg)}
