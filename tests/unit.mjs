@@ -60,9 +60,9 @@ eq("clip tolerates nothing", S.clip(null, 3), "");
 
 // ---- learner portal (portal.js) ----
 const portal = src("portal.js");
-const P = vm.runInNewContext(cut(portal, "  function esc(s){", "  function L(row, field)") + cut(portal, "  function initials(name){", "  function el(id)") +
+const P = vm.runInNewContext(cut(portal, "  function dec(s){", "\n") + "\n" + cut(portal, "  function esc(s){", "  function L(row, field)") + cut(portal, "  function initials(name){", "  function el(id)") +
   cut(portal, "  function validEmail(s){", "\n") + "\n" +
-  cut(portal, "  function quizVerdict(res, fallbackPass){", "\n  }\n") + "\n  }\n({ esc, safeUrl, initials, validEmail, quizVerdict })", {});
+  cut(portal, "  function quizVerdict(res, fallbackPass){", "\n  }\n") + "\n  }\n({ esc, safeUrl, initials, validEmail, quizVerdict, dec })", {});
 eq("https link is kept", P.safeUrl(" https://meet.example.com/x "), "https://meet.example.com/x");
 eq("script link is dropped", P.safeUrl("javascript:alert(1)"), "");
 eq("data link is dropped", P.safeUrl("data:text/html,<script>"), "");
@@ -106,6 +106,12 @@ eq("other errors are left alone", A.explain({ message:"x" }), "");
   eq("an endless table stops at the ceiling", calls.length, 25);
   eq("and says so", B.D.cut, ["endless"]);
 }
+
+// ---- links with broken escapes ----
+eq("a good escape is decoded", P.dec("HR%2D05"), "HR-05");
+eq("a broken escape is kept as typed, not thrown", P.dec("%E0%A4%A"), "%E0%A4%A");
+eq("the portal router no longer decodes unguarded", /map\(decodeURIComponent\)/.test(portal), false);
+eq("the admin router no longer decodes unguarded", /A\.params\[decodeURIComponent/.test(core), false);
 
 // ---- quiz results come from the server ----
 eq("a pass is painted from the server's reply", P.quizVerdict({ score: 100, passed: true, pass_mark: 70, correct: [1, 0] }, 70),

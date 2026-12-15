@@ -46,6 +46,8 @@ window.BA = (function(){
   // Small helpers
   // ------------------------------------------------------------
   A.el  = function(id){ return document.getElementById(id); };
+  // A link with a broken %-escape must open the default page, not an error screen.
+  A.dec = function(s){ try { return decodeURIComponent(s); } catch(e){ return s; } };
   A.esc = function(s){
     return String(s == null ? "" : s)
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
@@ -627,7 +629,7 @@ window.BA = (function(){
     var h = (location.hash || "").replace(/^#\/?/, "");
     var parts = h.split("?"), id = parts[0];
     A.params = {};
-    (parts[1] || "").split("&").forEach(function(kv){ if (!kv) return; var p = kv.split("="); A.params[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ""); });
+    (parts[1] || "").split("&").forEach(function(kv){ if (!kv) return; var p = kv.split("="); A.params[A.dec(p[0])] = A.dec(p.slice(1).join("=")); });
     // Only ever resolve to a section this account may open, so a stale or
     // hand-typed hash falls back to their first page instead of erroring.
     var allowed = A.allowedRoutes();

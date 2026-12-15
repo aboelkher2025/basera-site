@@ -190,6 +190,8 @@
   // ============================================================
   // Small helpers
   // ============================================================
+  // A link with a broken %-escape must open the default page, not an error screen.
+  function dec(s){ try { return decodeURIComponent(s); } catch(e){ return s; } }
   function esc(s){
     return String(s == null ? "" : s)
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
@@ -588,7 +590,7 @@
     if (h.indexOf("access_token=") === -1) return false;
     var p = {};
     h.replace(/^#/, "").split("&").forEach(function(kv){
-      var i = kv.indexOf("="); if (i > 0) p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+      var i = kv.indexOf("="); if (i > 0) p[dec(kv.slice(0, i))] = dec(kv.slice(i + 1));
     });
     if (!p.access_token) return false;
     saveSession({ access_token: p.access_token, refresh_token: p.refresh_token || null, token_type: p.token_type || "bearer", expires_in: Number(p.expires_in) || 3600 });
@@ -1197,7 +1199,7 @@
   // Router
   // ============================================================
   async function render(){
-    var parts = (location.hash || "").replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+    var parts = (location.hash || "").replace(/^#\/?/, "").split("/").map(dec);
     var route = parts[0] || "";
 
     if (!signedIn()) {
