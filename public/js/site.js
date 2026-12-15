@@ -539,15 +539,20 @@
     const rtl = () => document.documentElement.dir === "rtl";
     const at = () => Math.round(Math.abs(track.scrollLeft) / (track.clientWidth || 1));
     const go = i => track.scrollTo({ left:(rtl() ? -1 : 1) * i * track.clientWidth });
-    const mark = () => $$("button", dots).forEach((b, i) => b.setAttribute("aria-current", i === at()));
+    const mark = () => { const k = at();
+      $$("button", dots).forEach((b, i) => { if (b.getAttribute("aria-current") !== String(i === k)) b.setAttribute("aria-current", i === k); });
+      Array.from(track.children).forEach((sl, i) => sl.classList.toggle("on", i === k)); };
     dots.innerHTML = n > 1 ? Array.from({ length:n }, (x, i) => '<button type="button" aria-label="' + (i + 1) + " / " + n + '"></button>').join("") : "";
     $$("button", dots).forEach((b, i) => b.addEventListener("click", () => go(i)));
+    root.setAttribute("data-live", "");
     track.scrollLeft = 0; mark();
-    clearInterval(root._timer);
-    if (auto && n > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-      root._timer = setInterval(() => { if (!root.matches(":hover, :focus-within") && !document.hidden) go((at() + 1) % n); }, auto);
+    // Auto-advance is driven by the progress animation on the current dot (CSS, dot-fill): when it
+    // ends the next slide comes in. CSS pauses it on hover and focus and drops it under reduced
+    // motion, so the bar the visitor sees and the timing can never disagree.
+    if (auto && n > 1) { root.setAttribute("data-auto", ""); root.style.setProperty("--auto", auto + "ms"); }
     if (root._wired) return;
     root._wired = true;
+    dots.addEventListener("animationend", e => { if (e.animationName === "dot-fill" && root.hasAttribute("data-auto")) go((at() + 1) % track.children.length); });
     track.addEventListener("scroll", mark, { passive:true });
   }
 

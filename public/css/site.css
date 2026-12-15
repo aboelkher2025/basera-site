@@ -802,6 +802,32 @@ a.crow:hover{background:var(--tint)}
   animation:dawn-drift 30s var(--ease) infinite alternate;will-change:transform}
 
 @media (max-width:760px){ .hero{padding:26px 0 64px} }
+/* The home hero arrives in order: headline, line, search, actions, then the carousel. */
+@keyframes rise-in{from{opacity:0;transform:translate3d(0,22px,0)} to{opacity:1;transform:none}}
+@keyframes pop-in{from{opacity:0;transform:translate3d(0,28px,0) scale(.97)} to{opacity:1;transform:none}}
+.hero h1,.hero-lead,.hero-search,.hero-actions{animation:rise-in .8s var(--ease-out) both}
+.hero-lead{animation-delay:.1s}
+.hero-search{animation-delay:.2s}
+.hero-actions{animation-delay:.3s}
+.hero .slider{animation:pop-in .9s var(--ease-out) .25s both}
+
+/* Carousel: the current dot stretches into a bar; on the hero it fills while the slide is showing
+   and the next slide comes in when it is full. The text of a slide rises in as the slide arrives. */
+.dots button{transition:width var(--t) var(--ease)}
+.dots button[aria-current=true]{width:26px;border-radius:14px}
+.slider[data-auto] .dots button[aria-current=true]{background:linear-gradient(var(--cyan-3),var(--cyan-3)) no-repeat content-box,rgba(var(--mute-rgb),.6) content-box;background-size:0% 100%,auto;animation:dot-fill var(--auto,6s) linear both}
+[dir="rtl"] .slider[data-auto] .dots button[aria-current=true]{background-position:right,0 0}
+.slider[data-auto]:hover .dots button,.slider[data-auto]:focus-within .dots button{animation-play-state:paused}
+@keyframes dot-fill{to{background-size:100% 100%,auto}}
+.slider[data-live] .slide>div:first-child>*{opacity:0;transform:translate3d(0,16px,0);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+.slider[data-live] .slide.on>div:first-child>*{opacity:1;transform:none}
+.slider[data-live] .slide.on>div:first-child>*:nth-child(2){transition-delay:.08s}
+.slider[data-live] .slide.on>div:first-child>*:nth-child(3){transition-delay:.16s}
+@media (prefers-reduced-motion:reduce){
+  .hero h1,.hero-lead,.hero-search,.hero-actions,.hero .slider{animation:none}
+  .slider[data-auto] .dots button[aria-current=true]{animation:none;background:var(--cyan-3);background-clip:content-box}
+}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
