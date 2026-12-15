@@ -124,6 +124,16 @@ eq("a lesson with no questions counts as done", P.quizVerdict({ done: true }, 70
 eq("the portal no longer writes progress rows itself", /rest\("lesson_progress",/.test(portal), false);
 eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
 
+// ---- motion (site.js) ----
+{
+  const countTo = vm.runInNewContext(cut(site, "  function countTo(to, p){", "\n") + "\ncountTo", {});
+  eq("count-up starts at zero", countTo(59, 0), 0);
+  eq("count-up ends on the figure", countTo(59, 1), 59);
+  eq("count-up never overshoots", [0.2, 0.5, 0.9, 1.4].every(p => countTo(59, p) <= 59 && countTo(59, p) >= 0), true);
+  eq("count-up only climbs", [0.1, 0.3, 0.6, 0.8, 1].map(p => countTo(240, p)).every((v, i, a) => !i || v >= a[i - 1]), true);
+  eq("reveal and count-up stand down under reduced motion", /function reveal\(\)\{[\s\S]{0,80}if \(CALM\.matches/.test(site.replace("countUps();", "")) && /function countUps\(\)\{\s*if \(CALM\.matches/.test(site), true);
+}
+
 // ---- colour: every palette keeps its text readable (WCAG AA, 4.5:1; 7:1 for body text) ----
 {
   const css = fs.readFileSync(new URL("../public/css/site.css", import.meta.url), "utf8");

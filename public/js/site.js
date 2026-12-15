@@ -980,7 +980,7 @@
   const RV = "main .panel, main .tile, main .num, main .value-points li, main .cat, main .ccard, main .quote, main .steps li, main .assoc-page a, main .download, main .person-card, main .numbers-head, main .section-head, main .cta-band, .foot-cols>div";
   let rvWatch = null, rvQueued = false;
   function reveal(){
-    rvQueued = false;
+    rvQueued = false; countUps();
     if (CALM.matches || typeof IntersectionObserver === "undefined") return;
     if (!rvWatch) rvWatch = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
@@ -994,6 +994,25 @@
       if (el.parentNode.closest(".rv")) return;                          // its container is already animating
       const k = count.get(el.parentNode) || 0; count.set(el.parentNode, k + 1);
       el.style.setProperty("--i", Math.min(k, 5)); el.classList.add("rv"); rvWatch.observe(el);
+    });
+  }
+  // Whole-number figures count up from zero the first time they are scrolled to. countTo is the
+  // easing on its own (pure, tested): where the count stands after a share p of the time.
+  function countTo(to, p){ return Math.round(to * (1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3))); }
+  let numWatch = null;
+  function countUps(){
+    if (CALM.matches || typeof IntersectionObserver === "undefined") return;
+    if (!numWatch) numWatch = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target, to = +el.dataset.to, t0 = performance.now(), dur = 900 + Math.min(to, 60) * 12;
+      numWatch.unobserve(el);
+      const step = now => { const p = (now - t0) / dur; el.firstChild.nodeValue = countTo(to, p); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold:0.6 });
+    $$("main .num b").forEach(b => {
+      const v = b.textContent.trim();
+      if (b._n || !/^\d{1,6}$/.test(v) || !b.firstChild) return;
+      b._n = true; b.dataset.to = v; b.setAttribute("aria-label", v); numWatch.observe(b);
     });
   }
   function queueReveal(){ if (!rvQueued) { rvQueued = true; requestAnimationFrame(reveal); } }

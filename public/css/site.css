@@ -828,6 +828,9 @@ a.crow:hover{background:var(--tint)}
   .slider[data-auto] .dots button[aria-current=true]{animation:none;background:var(--cyan-3);background-clip:content-box}
 }
 
+/* Figures: equal-width digits so a number does not jitter while it counts up. */
+.num b{font-variant-numeric:tabular-nums lining-nums}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
