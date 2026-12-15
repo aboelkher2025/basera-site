@@ -94,6 +94,7 @@
     if (THEME === "dawn") h.removeAttribute("data-theme"); else h.setAttribute("data-theme", THEME);
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEME_BAR[THEME];
     document.querySelectorAll("img[data-logo]").forEach(i => { i.src = "brand/logo-horizontal-" + THEME + ".svg"; });
+    document.querySelectorAll("img[data-logo-light]").forEach(i => { i.src = "brand/logo-horizontal-" + THEME + "-light.svg"; });
     document.querySelectorAll("[data-theme-pick]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themePick === THEME));
   }
   function setTheme(name){ if (!THEMES.includes(name)) return; THEME = name; try { localStorage.setItem("basera_theme", name); } catch(e){} paintTheme(); }
@@ -275,7 +276,8 @@
     youtube: glyph('<path d="M21.600 7.200a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.800 2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.800zM10 15V9l5.200 3z"/>'),
     instagram: svg('<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/>'),
     palette: svg('<path d="M12 3a9 9 0 1 0 0 18c1.100 0 2-.900 2-2 0-.500-.200-1-.500-1.300-.300-.400-.500-.800-.500-1.300 0-1.100.900-2 2-2h2.300A4.700 4.700 0 0 0 22 9.700C22 6 17.500 3 12 3z"/><path d="M7.500 11.500h.01M10.500 7.500h.01M15 7.500h.01"/>'),
-    get logo(){ return '<img data-logo src="brand/logo-horizontal-' + THEME + '.svg" width="440" height="72" alt="Bassera">'; }
+    get logo(){ return '<img data-logo src="brand/logo-horizontal-' + THEME + '.svg" width="440" height="72" alt="Bassera">'; },
+    get logoLight(){ return '<img data-logo-light src="brand/logo-horizontal-' + THEME + '-light.svg" width="440" height="72" alt="Bassera">'; }
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
@@ -334,7 +336,7 @@
     const url = encodeURIComponent(location.href.split("#")[0].replace(/[?&]preview=\d/, "")), title = encodeURIComponent(document.title);
     if (foot) foot.innerHTML =
       '<footer class="foot"><div class="wrap">' +
-        '<a class="foot-logo" href="index.html">' + ICON.logo + "</a>" +
+        '<a class="foot-logo" href="index.html">' + ICON.logoLight + "</a>" +
         '<h2 class="foot-head"><span class="foot-ico">' + ICON.globe + "</span>" + esc(t("ft_head")) + "</h2>" +
         '<div class="foot-cols"><div><h3>' + esc(t("ft_riyadh")) + "</h3><ul>" +
           line(ICON.pin, esc(loc(CFG.address) || t("ft_city"))) +

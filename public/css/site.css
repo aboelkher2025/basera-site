@@ -1041,6 +1041,44 @@ a.crow:hover{background:var(--tint)}
 }
 @media (max-width:760px){ .arrow.prev{inset-inline-start:0}.arrow.next{inset-inline-end:0} }
 
+/* Footer. The page ends where it began, in the night colour, with a line of dawn across the top. */
+.foot{position:relative;isolation:isolate;overflow:hidden;border-top:0;background:var(--deep);color:var(--on-dark)}
+.foot::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,var(--action),var(--rose),var(--accent),var(--rose),var(--action))}
+.foot::after{content:"";position:absolute;z-index:-1;inset:-140px -10% auto;height:280px;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(var(--accent-rgb),.32),rgba(var(--rose-rgb),.2) 45%,transparent 72%);animation:dawn-drift 26s var(--ease) infinite alternate}
+.foot-head{color:#fff}
+.foot-ico{background:var(--action)}
+.foot-cols h3{color:#fff}
+.foot-cols li svg{color:var(--sand)}
+.foot-cols a,.foot-other a{transition:color var(--t-fast)}
+.foot-cols a:hover,.foot-other a:hover{color:#fff}
+.tax b,.foot-other b{color:var(--sand)}
+.foot-other{border-top-color:rgba(255,255,255,.14)}
+.foot-other a+a::before{color:rgba(255,255,255,.4)}
+.foot-bar{background:rgba(0,0,0,.28)}
+.foot :focus-visible{outline-color:var(--sand)}
+@media (prefers-reduced-motion:reduce){ .foot::after{animation:none} }
+@media print{ .foot{background:#fff;color:#000} }
+
+/* Floating controls: round, and they move a little when you reach for them. */
+.totop{width:44px;height:44px;border-radius:50%;inset-inline-end:24px;bottom:80px;background:var(--action);box-shadow:var(--shadow-pop);transform:translate3d(0,12px,0) scale(.8);transition:opacity var(--t),transform var(--t) var(--ease-out),background var(--t-fast)}
+.totop.show{transform:none}
+.help>button{background:linear-gradient(120deg,var(--navy),var(--action) 140%);transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t)}
+.help>button:hover{background:linear-gradient(120deg,var(--navy),var(--action) 100%)}
+.help-card{border-radius:var(--r-lg)}
+.help-card:not([hidden]),.palette-card:not([hidden]){transform-origin:100% 100%;animation:pop-in var(--t) var(--ease-out)}
+[dir="rtl"] .help-card:not([hidden]){transform-origin:0 100%}
+.palette-card:not([hidden]){transform-origin:0 100%}
+.share a{transition:background var(--t-fast),transform var(--t-fast) var(--ease-out)}
+.share svg{transition:transform var(--t-fast) var(--ease-out)}
+@media (hover:hover){
+  .totop.show:hover{transform:translate3d(0,-3px,0);background:var(--action-2)}
+  .help>button:hover{transform:translate3d(0,-2px,0);box-shadow:0 14px 26px -12px rgba(var(--brand-rgb),.9)}
+  .share a:hover{background:var(--action)}
+  .share a:hover svg{transform:scale(1.2)}
+}
+@media (max-width:1100px){ .totop{bottom:108px} }
+@media (prefers-reduced-motion:reduce){ .help-card:not([hidden]),.palette-card:not([hidden]){animation:none} }
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
