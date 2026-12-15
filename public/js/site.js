@@ -966,7 +966,36 @@
     location.replace((qs.get("type") === "seat" ? "register.html" : "proposal.html") + (course(qs.get("course")) ? "?course=" + course(qs.get("course")).code : ""));
   }
 
+  // ---------------------------------------------------------------
+  // Motion. Blocks below the fold rise into place the first time they are scrolled to.
+  // Nothing is ever hidden unless this script is running, the browser can observe scrolling,
+  // and the visitor has not asked for reduced motion. What is already on screen is left alone.
+  // ---------------------------------------------------------------
+  const CALM = matchMedia("(prefers-reduced-motion: reduce)");
+  const RV = "main .panel, main .tile, main .num, main .value-points li, main .cat, main .ccard, main .quote, main .steps li, main .assoc-page a, main .download, main .person-card, main .numbers-head, main .section-head, main .cta-band, .foot-cols>div";
+  let rvWatch = null, rvQueued = false;
+  function reveal(){
+    rvQueued = false;
+    if (CALM.matches || typeof IntersectionObserver === "undefined") return;
+    if (!rvWatch) rvWatch = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target; rvWatch.unobserve(el); el.classList.add("in");
+      setTimeout(() => { el.classList.toggle("rv", false); el.classList.toggle("in", false); }, 1500);   // hand the element back to its own hover transitions
+    }), { rootMargin:"0px 0px -6% 0px" });
+    const edge = innerHeight * 0.92, count = new Map();
+    $$(RV).forEach(el => {
+      if (el._rv) return; el._rv = true;
+      if (el.getBoundingClientRect().top < edge) return;                 // on screen already, or not laid out (a hidden tab)
+      if (el.parentNode.closest(".rv")) return;                          // its container is already animating
+      const k = count.get(el.parentNode) || 0; count.set(el.parentNode, k + 1);
+      el.style.setProperty("--i", Math.min(k, 5)); el.classList.add("rv"); rvWatch.observe(el);
+    });
+  }
+  function queueReveal(){ if (!rvQueued) { rvQueued = true; requestAnimationFrame(reveal); } }
+
   addressLang(); applyStatic(); renderChrome(); renderPage();
+  queueReveal();
+  if (typeof MutationObserver !== "undefined") new MutationObserver(queueReveal).observe(document.body, { childList:true, subtree:true });
   const heroForm = $("#heroSearch");
   if (heroForm) heroForm.addEventListener("submit", e => {
     e.preventDefault();

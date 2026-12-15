@@ -802,6 +802,11 @@ a.crow:hover{background:var(--tint)}
   animation:dawn-drift 30s var(--ease) infinite alternate;will-change:transform}
 
 @media (max-width:760px){ .hero{padding:26px 0 64px} }
+/* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
+.rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
+.rv.in{opacity:1;transform:none}
+@media print{ .rv{opacity:1!important;transform:none!important} }
+
 @media (prefers-reduced-motion:reduce){
   .hero::after,.hero::before,.promise::after,.banner::after{animation:none}
 }
