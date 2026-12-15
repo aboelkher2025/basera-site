@@ -257,7 +257,7 @@
     linkedin: glyph('<path d="M6.500 8.800H3.400V20h3.100zM5 7.300a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600zM20.600 20h-3.100v-5.500c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900V20h-3.100V8.800h3v1.500c.4-.8 1.400-1.700 3-1.700 3.200 0 3.800 2.100 3.800 4.800z"/>'),
     youtube: glyph('<path d="M21.600 7.200a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.800 2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.800zM10 15V9l5.200 3z"/>'),
     instagram: svg('<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/>'),
-    logo:'<img src="brand/logo-horizontal-burgundy.svg" width="440" height="72" alt="Bassera">'
+    logo:'<img src="brand/logo-horizontal-dawn.svg" width="440" height="72" alt="Bassera">'
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];

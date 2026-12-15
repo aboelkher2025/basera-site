@@ -124,5 +124,24 @@ eq("a lesson with no questions counts as done", P.quizVerdict({ done: true }, 70
 eq("the portal no longer writes progress rows itself", /rest\("lesson_progress",/.test(portal), false);
 eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
 
+// ---- colour: every palette keeps its text readable (WCAG AA, 4.5:1; 7:1 for body text) ----
+{
+  const css = fs.readFileSync(new URL("../public/css/site.css", import.meta.url), "utf8");
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const vars = block => Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*(#[0-9A-Fa-f]{6})\b/g)].map(m => [m[1], m[2]]));
+  const base = vars(css.slice(css.indexOf(":root{"), css.indexOf("}", css.indexOf(":root{"))));
+  const themes = { dawn: base };
+  for (const m of css.matchAll(/html\[data-theme="([a-z]+)"\]\{([^}]*)\}/g)) themes[m[1]] = Object.assign({}, base, vars(m[2]));
+  const PAIRS = [["ink", "ground", 7], ["ink", "paper", 7], ["ink-2", "ground", 4.5], ["ink-3", "ground", 4.5], ["ink-3", "paper", 4.5],
+    ["navy", "ground", 4.5], ["navy", "sand", 4.5], ["navy", "tint", 4.5], ["link", "ground", 4.5], ["link", "paper", 4.5], ["cyan-2", "ground", 4.5],
+    ["#FFFFFF", "action", 4.5], ["#FFFFFF", "action-2", 4.5], ["#FFFFFF", "navy", 4.5], ["#FFFFFF", "navy-2", 4.5], ["#FFFFFF", "cyan", 4.5], ["#FFFFFF", "cyan-3", 4.5],
+    ["#FFFFFF", "hero", 7], ["on-dark", "deep", 7], ["on-dark", "hero", 7], ["sand", "hero", 4.5], ["accent-ink", "accent", 4.5], ["accent-ink", "accent-2", 4.5], ["accent-ink", "pill", 4.5], ["glow", "hero", 4.5]];
+  for (const [name, t] of Object.entries(themes)) {
+    const weak = PAIRS.map(([a, b, min]) => { const A = a[0] === "#" ? a : t[a], B = t[b]; if (!A || !B) return a + "/" + b + " missing"; const r = ratio(A, B); return r < min ? a + " on " + b + " " + r.toFixed(2) + " < " + min : null; }).filter(Boolean);
+    eq("palette " + name + " is readable", weak, []);
+  }
+}
+
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
 process.exit(failed ? 1 : 0);
