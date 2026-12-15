@@ -379,6 +379,7 @@
     const nav = $("#mainNav"), btn = $("#menuBtn");
     nav.classList.toggle("open", open); btn.classList.toggle("open", open); btn.setAttribute("aria-expanded", open);
     document.body.classList.toggle("menu-open", open);
+    document.documentElement.classList.toggle("menu-open", open);   // the page itself must stop scrolling: locking only <body> un-sticks the header
     if (!open) closeMenus();
   }
   function setSearch(open){

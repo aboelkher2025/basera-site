@@ -595,7 +595,7 @@ a.crow:hover{background:var(--tint)}
   .head>.wrap{min-height:72px}
   .main{display:none;position:absolute;top:100%;inset-inline:0;z-index:55;flex-direction:column;align-items:stretch;gap:0;height:100dvh;padding:6px 15px 190px;margin:0;overflow:auto;background:var(--paper);border-top:1px solid var(--line)}
   .main.open{display:flex}
-  body.menu-open{overflow:hidden}
+  html.menu-open{overflow:hidden}   /* on <html>, not <body>: html clips overflow-x, so a lock on body would make body the scroller and un-stick the header */
   .main>a,.has-menu>button{width:100%;justify-content:space-between;padding:13px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:16px}
   .main>a.on,.has-menu>button.on{background:none;color:var(--navy)}
   .main>a.pill{align-self:flex-start;width:auto;margin:10px 4px;padding:2px 10px;border-radius:20px;border:0;font-size:13px}
@@ -910,6 +910,24 @@ a.crow:hover{background:var(--tint)}
   .has-menu>button[aria-expanded=true]+.menu,.searchbar:not([hidden]){animation:none}
 }
 @media print{ .head::after{display:none} }
+
+/* The drawer (tablet and phone) drops in under the header and its rows follow one after another. */
+@keyframes drawer-in{from{opacity:0;transform:translate3d(0,-14px,0)}}
+@media (max-width:1100px){
+  .main.open{animation:drawer-in var(--t) var(--ease-out)}
+  .main.open>*{animation:rise-in .45s var(--ease-out) both}
+  .main.open>*:nth-child(2){animation-delay:.04s}
+  .main.open>*:nth-child(3){animation-delay:.08s}
+  .main.open>*:nth-child(4){animation-delay:.12s}
+  .main.open>*:nth-child(5){animation-delay:.16s}
+  .main.open>*:nth-child(6){animation-delay:.2s}
+  .main.open>*:nth-child(n+7){animation-delay:.24s}
+  .has-menu>button[aria-expanded=true]+.menu{animation:rise-in var(--t) var(--ease-out)}
+  .menu a:hover{padding-inline-start:8px}
+  .main>.nav-lms{border-radius:999px}
+  html.menu-open .head{background:var(--ivory);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){ .main.open,.main.open>*{animation:none} }
 
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
