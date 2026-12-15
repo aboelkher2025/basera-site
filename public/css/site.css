@@ -21,7 +21,7 @@
   --action:#2D5BFF; --action-2:#1F47E0;                                                   /* buttons and their hover */
   --accent:#FF8A1F; --accent-2:#FFA54A; --accent-ink:#1A1033; --glow:#FFC53D; --rose:#F0468A;   /* Sun, Sun hover, text on Sun, Glow, Rose */
   --on-dark:#E4E8FF;                                                                      /* body text on Night and Indigo */
-  --deep-rgb:10,16,51; --brand-rgb:27,37,128; --ground-rgb:244,246,253; --focus-rgb:45,91,255; --mute-rgb:139,150,201;
+  --accent-rgb:255,138,31; --rose-rgb:240,70,138; --deep-rgb:10,16,51; --brand-rgb:27,37,128; --ground-rgb:244,246,253; --focus-rgb:45,91,255; --mute-rgb:139,150,201;
   --grad-dawn:linear-gradient(115deg,#0A1033 0%,#16207A 38%,#3A2FA8 62%,#B83A8E 84%,#FF8A1F 100%);
   --r:3px;
   --shadow-card:0 7px 8px rgba(var(--deep-rgb),.05); --shadow-pop:0 14px 40px -14px rgba(var(--deep-rgb),.45);
@@ -742,6 +742,37 @@ a.crow:hover{background:var(--tint)}
   *,*::before,*::after{transition-duration:.01ms!important}
 }
 
+/* ---------- Motion ----------
+   One rule for all of it: only transform and opacity move, so the browser can animate on
+   the compositor, and everything here stops under prefers-reduced-motion. */
+:root{ --ease:cubic-bezier(.22,.61,.36,1); --ease-out:cubic-bezier(.16,1,.3,1); --t-fast:.18s; --t:.32s; --t-slow:.7s }
+
+/* The hero is the one loud place: a dawn on the horizon. A band of light (sun, then rose, then
+   azure) sits under the bottom edge and slowly rises and sways. */
+.hero{isolation:isolate;padding:44px 0 76px;background:radial-gradient(48% 70% at 6% 0%,rgba(var(--focus-rgb),.42),transparent 72%),var(--hero)}
+.hero::after{content:"";position:absolute;z-index:-1;inset:auto -15% -12% -15%;height:78%;pointer-events:none;
+  background:radial-gradient(50% 70% at 50% 100%,rgba(var(--accent-rgb),.95) 0,rgba(var(--accent-rgb),.78) 36%,rgba(var(--rose-rgb),.55) 55%,rgba(var(--focus-rgb),.3) 74%,transparent 90%);
+  transform-origin:50% 100%;animation:dawn-rise 11s ease-in-out infinite alternate;will-change:transform}
+@keyframes dawn-rise{
+  from{transform:translate3d(-7%,7%,0) scale(1)}
+  to{transform:translate3d(7%,0,0) scale(1.12)}
+}
+@keyframes dawn-drift{
+  from{transform:translate3d(-3%,3%,0) rotate(-3deg) scale(1)}
+  to{transform:translate3d(5%,-5%,0) rotate(8deg) scale(1.14)}
+}
+.hero::before{animation:rings-breathe 14s ease-in-out infinite alternate}
+@keyframes rings-breathe{from{opacity:.35;transform:scale(1)} to{opacity:.6;transform:scale(1.04)}}
+.promise,.banner{position:relative;isolation:isolate;overflow:hidden}
+.promise::after,.banner::after{content:"";position:absolute;z-index:-1;inset:-60% -20%;pointer-events:none;
+  background:radial-gradient(30% 50% at 88% 80%,rgba(var(--accent-rgb),.42),transparent 70%),
+             radial-gradient(34% 54% at 6% 0%,rgba(var(--focus-rgb),.45),transparent 72%);
+  animation:dawn-drift 30s var(--ease) infinite alternate;will-change:transform}
+
+@media (prefers-reduced-motion:reduce){
+  .hero::after,.hero::before,.promise::after,.banner::after{animation:none}
+}
+
 /* ---------- Themes ----------
    Each theme is the same set of names with other values. Dawn is :root. The picker
    (bottom corner, shown with ?palette=1) sets data-theme on <html>. tests/unit.mjs
@@ -757,7 +788,7 @@ html[data-theme="oasis"]{
   --action:#0A7D69; --action-2:#086654;
   --accent:#FFB020; --accent-2:#FFC14D; --accent-ink:#1F1600; --glow:#FFD166; --rose:#F26B3A;
   --on-dark:#DDF3EC;
-  --deep-rgb:6,42,38; --brand-rgb:11,79,69; --ground-rgb:241,248,245; --focus-rgb:14,159,133; --mute-rgb:127,168,156;
+  --accent-rgb:255,176,32; --rose-rgb:242,107,58; --deep-rgb:6,42,38; --brand-rgb:11,79,69; --ground-rgb:241,248,245; --focus-rgb:14,159,133; --mute-rgb:127,168,156;
   --grad-dawn:linear-gradient(115deg,#062A26 0%,#0B4F45 40%,#0E8F78 66%,#C9A227 88%,#FFB020 100%);
 }
 html[data-theme="orchid"]{
@@ -771,7 +802,7 @@ html[data-theme="orchid"]{
   --action:#7C3AED; --action-2:#6527D3;
   --accent:#FF6B9A; --accent-2:#FF8BB0; --accent-ink:#2A0E1E; --glow:#FFD166; --rose:#E0457B;
   --on-dark:#EFE7FF;
-  --deep-rgb:26,8,51; --brand-rgb:59,20,102; --ground-rgb:247,244,253; --focus-rgb:124,58,237; --mute-rgb:160,143,203;
+  --accent-rgb:255,107,154; --rose-rgb:224,69,123; --deep-rgb:26,8,51; --brand-rgb:59,20,102; --ground-rgb:247,244,253; --focus-rgb:124,58,237; --mute-rgb:160,143,203;
   --grad-dawn:linear-gradient(115deg,#1A0833 0%,#3B1466 38%,#7C3AED 66%,#E0457B 86%,#FFB238 100%);
 }
 html[data-theme="ember"]{
@@ -785,7 +816,7 @@ html[data-theme="ember"]{
   --action:#C2410C; --action-2:#9A3412;
   --accent:#FFB703; --accent-2:#FFC733; --accent-ink:#1F1500; --glow:#FFD166; --rose:#E63946;
   --on-dark:#F3E9DF;
-  --deep-rgb:11,19,32; --brand-rgb:21,34,56; --ground-rgb:251,246,241; --focus-rgb:226,87,11; --mute-rgb:179,156,134;
+  --accent-rgb:255,183,3; --rose-rgb:230,57,70; --deep-rgb:11,19,32; --brand-rgb:21,34,56; --ground-rgb:251,246,241; --focus-rgb:226,87,11; --mute-rgb:179,156,134;
   --grad-dawn:linear-gradient(115deg,#0B1320 0%,#152238 40%,#6B2A1F 66%,#E2570B 88%,#FFB703 100%);
 }
 html[data-theme="classic"]{                                                               /* the brand kit: Burgundy, Sand, Ivory, Ink */
@@ -799,7 +830,7 @@ html[data-theme="classic"]{                                                     
   --action:#5E1B2B; --action-2:#7A2A3C;
   --accent:#D9C3A0; --accent-2:#E4D3B8; --accent-ink:#1F1A1B; --glow:#D9C3A0; --rose:#7A2A3C;
   --on-dark:#E8E6E3;
-  --deep-rgb:31,26,27; --brand-rgb:94,27,43; --ground-rgb:246,240,230; --focus-rgb:158,132,92; --mute-rgb:158,132,92;
+  --accent-rgb:217,195,160; --rose-rgb:122,42,60; --deep-rgb:31,26,27; --brand-rgb:94,27,43; --ground-rgb:246,240,230; --focus-rgb:158,132,92; --mute-rgb:158,132,92;
   --grad-dawn:linear-gradient(115deg,#1F1A1B 0%,#5E1B2B 55%,#7A2A3C 80%,#9E845C 100%);
 }
 
