@@ -31,7 +31,7 @@
   header .bar{position:relative}
   .bar{display:flex;align-items:center;gap:20px;height:64px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.05rem}
-  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--saffron);flex:none;box-shadow:0 0 0 4px rgba(158,132,92,.18)}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--saffron);flex:none;box-shadow:0 0 0 4px rgba(45,91,255,.18)}
   .bar nav{display:flex;gap:18px;margin-inline-start:auto;font-size:.93rem}
   .bar nav a{opacity:.82;padding:6px 0;border-bottom:2px solid transparent;transition:opacity .2s var(--ease)}
   .bar nav a:hover{opacity:1}
@@ -142,8 +142,8 @@
     padding:12px 14px;border-radius:var(--radius);font-size:.88rem;
     border:1px solid var(--line);background:var(--mint);margin-bottom:16px;
   }
-  .note.bad{background:#FBEDE9;border-color:rgba(180,70,47,.3);color:var(--bad)}
-  .note.ok{background:#E9F3EE;border-color:rgba(46,125,87,.3);color:var(--ok)}
+  .note.bad{background:#FBEDE9;border-color:rgba(179,38,30,.3);color:var(--bad)}
+  .note.ok{background:#E9F3EE;border-color:rgba(30,123,75,.3);color:var(--ok)}
   .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px}
   .tabs button{
     padding:9px 16px;font-size:.92rem;font-weight:500;color:var(--ink-2);
@@ -186,7 +186,7 @@
   }
   .cert::after{
     content:"";position:absolute;inset-inline-end:-30px;top:-30px;
-    width:120px;height:120px;border-radius:50%;background:rgba(158,132,92,.18);
+    width:120px;height:120px;border-radius:50%;background:rgba(45,91,255,.18);
   }
   .cert .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.05rem;font-weight:600;color:var(--petrol);letter-spacing:.04em}
   .cert h3{font-size:1.15rem;font-weight:600;margin:6px 0 2px}
@@ -220,7 +220,7 @@
   /* ---------- Catalogue search ---------- */
   .cat-search{margin:0 0 22px;max-width:460px}
   .cat-search input{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:#fff}
-  .cat-search input:focus{border-color:var(--petrol);outline:none;box-shadow:0 0 0 4px rgba(12,143,163,.12)}
+  .cat-search input:focus{border-color:var(--petrol);outline:none;box-shadow:0 0 0 4px rgba(45,91,255,.12)}
 
   /* ---------- Outline, sessions, announcements, paths ---------- */
   .toc-group{display:flex;justify-content:space-between;padding:10px 16px;background:var(--mint);font-size:.8rem;font-weight:600;color:var(--petrol);border-top:1px solid var(--line)}
@@ -269,3 +269,33 @@
 .brand img{display:block;width:auto;height:36px}
 
 [dir="rtl"]{font-synthesis-weight:none}
+
+/* Dawn. The bar is the night sky with a line of dawn under it; buttons are pills that press;
+   cards lift; a progress bar fills in the dawn colours and a figure takes the indigo-to-azure
+   gradient. Everything here stands down when the reader asks for reduced motion. */
+header{background:linear-gradient(100deg,var(--petrol-3),var(--petrol) 75%);border-bottom:0}
+header::after{content:"";position:absolute;inset-inline:0;bottom:-2px;height:2px;background:var(--dawn)}
+/* main also carries .wrap, whose padding shorthand used to cancel the page's top and bottom space */
+main.wrap{padding-block:40px 72px}
+@media (max-width:680px){ main.wrap{padding-block:22px 56px} }
+.btn{border-radius:999px}
+.btn:active{transform:scale(.97)}
+.btn-primary{box-shadow:0 10px 22px -14px rgba(45,91,255,.95)}
+.card{box-shadow:0 1px 2px rgba(27,37,128,.06)}
+@media (hover:hover){
+  .btn-primary:hover,.btn-dark:hover{transform:translateY(-1px)}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+}
+.prog i{background:linear-gradient(90deg,var(--saffron),var(--rose) 62%,var(--sun))}
+.prog.done i{background:var(--ok)}
+.stat{background:linear-gradient(135deg,var(--mint),var(--paper))}
+.stat .n{width:fit-content;background:linear-gradient(100deg,var(--petrol),var(--saffron));-webkit-background-clip:text;background-clip:text;color:transparent}
+.field input,.field select{transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+.field input:hover,.field select:hover{border-color:var(--saffron)}
+.field input:focus,.field select:focus{border-color:var(--saffron);box-shadow:0 0 0 4px rgba(45,91,255,.18)}
+.form{animation:rise .5s var(--ease-out) both}
+.tabs button{transition:color .18s var(--ease),border-color .18s var(--ease)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media print{ header::after{display:none} .stat .n{color:#000;background:none} }

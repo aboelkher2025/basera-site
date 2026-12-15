@@ -151,6 +151,13 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
     const weak = PAIRS.map(([a, b, min]) => { const A = a[0] === "#" ? a : t[a], B = t[b]; if (!A || !B) return a + "/" + b + " missing"; const r = ratio(A, B); return r < min ? a + " on " + b + " " + r.toFixed(2) + " < " + min : null; }).filter(Boolean);
     eq("palette " + name + " is readable", weak, []);
   }
+  // the portal and the control panel share css/tokens.css
+  const tok = vars(fs.readFileSync(new URL("../public/css/tokens.css", import.meta.url), "utf8"));
+  const TP = [["ink", "ground", 7], ["ink", "paper", 7], ["ink-2", "ground", 4.5], ["ink-2", "mint", 4.5], ["ink-3", "ground", 4.5], ["ink-3", "paper", 4.5],
+    ["petrol", "mint", 4.5], ["petrol", "ground", 4.5], ["petrol-2", "mint", 4.5], ["teal", "ground", 4.5], ["teal", "paper", 4.5], ["saffron", "paper", 4.5],
+    ["#FFFFFF", "saffron", 4.5], ["#FFFFFF", "saffron-2", 4.5], ["#FFFFFF", "petrol", 7], ["#FFFFFF", "petrol-3", 7], ["on-dark", "petrol", 4.5], ["on-dark", "petrol-3", 4.5],
+    ["ok", "paper", 4.5], ["bad", "paper", 4.5], ["warn", "paper", 4.5]];
+  eq("portal and panel tokens are readable", TP.map(([a, b, min]) => { const A = a[0] === "#" ? a : tok[a], B = tok[b]; if (!A || !B) return a + "/" + b + " missing"; const r = ratio(A, B); return r < min ? a + " on " + b + " " + r.toFixed(2) + " < " + min : null; }).filter(Boolean), []);
 }
 
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
