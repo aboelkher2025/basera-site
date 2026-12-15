@@ -879,6 +879,8 @@
       const qa = $$(".qa").map(q => ({ "@type":"Question", name:$("h3 span:last-child", q).textContent.trim(), acceptedAnswer:{ "@type":"Answer", text:$("p", q).textContent.trim() } }));
       ld("ld-faq", qa.length ? { "@type":"FAQPage", inLanguage:LANG, mainEntity:qa } : null);
     }
+    // A page that still only says "being prepared" stays out of search results until it has content.
+    if (PAGE === "team" || PAGE === "clients" || PAGE === "testimonials") noindex(!!document.querySelector("main .panel.empty"));
     if (PAGE === "course") {
       const c = course(qs.get("code"));
       noindex(!c);

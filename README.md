@@ -45,8 +45,11 @@ supabase/               the backend, synced to the project by Supabase's GitHub 
   config.toml
   migrations/           full history, one file per applied version, byte-identical to what ran
   functions/admin-users account create / delete / password, service role held server-side
+tests/check.mjs         static checks over every page, the catalogue, the Arabic text and the sitemap
+tests/unit.mjs          logic tests that run the shipped functions (search, forms, quiz results, exports, paging)
 tests/panel-harness.html  the panel on a mock backend, for QA without credentials
-docs/qa-report.md       the latest QA pass
+docs/gap-analysis.md    the 25-cycle gap analysis: what was found, what was changed, what is still open
+docs/qa-report.md       an earlier QA pass
 docs/lms-research.md    what an LMS is made of, the gap analysis, and the roadmap this build follows
 .github/workflows/      deploys public/ to GitHub Pages on push and on manual dispatch
 ```
@@ -61,16 +64,26 @@ python3 -m http.server 8099
 
 The panel harness is at `/tests/panel-harness.html?role=super_admin`.
 
+## Tests
+
+```
+node tests/check.mjs && node tests/unit.mjs
+```
+
+Both need only Node, no packages. The deploy workflow runs them first and publishes nothing if
+either fails. `tests/README.md` lists what each one covers.
+
 ## Deploy
 
-**Front end.** Push to `main`. The workflow uploads `public/`. If a push-triggered run sits in
-`queued` without a runner, trigger it by hand - `gh workflow run "Deploy to GitHub Pages"` or
-the Actions tab - which has always started immediately.
+**Front end.** Push to `main`. The workflow runs the tests, uploads `public/`, deploys (one
+deploy at a time, with one retry) and then checks that the live home page shows the new cache
+stamp. If a run fails, re-run it from the Actions tab or with
+`gh workflow run "Deploy to GitHub Pages"`.
 
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261216u`, used everywhere).
+`20261216v`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.
@@ -108,7 +121,14 @@ and attendance. The Database page still gives staff raw access to every table.
 | Learner | `learner` | Enrol, learn, earn certificates. |
 | Partner | `partner` | External partner account. |
 
-**The first account ever created becomes `super_admin`.** Every page in the panel declares
+**Every new account starts as a learner**, whatever it sends at sign-up. To make the first
+owner, run this once in the Supabase SQL editor, with the real address:
+
+```sql
+update public.profiles set role = 'super_admin' where email = '<address>';
+```
+
+After that, a super admin promotes others from Users & access. Every page in the panel declares
 which types may open it; the top nav shows only those, and a forbidden address is rewritten
 to the account's first page. The database enforces the same rules through row-level security
 and a guard trigger: only a super admin can grant or remove admin roles, and the last super
@@ -121,8 +141,14 @@ key), so row-level security decides what comes back. No page holds a service key
 thing the browser cannot do - create or delete an auth user - goes through the `admin-users`
 Edge Function, which re-checks the caller's role on every call.
 
-Progress, completion and certificate issue are not computed in the browser: completing a
-lesson writes one `lesson_progress` row and the `recompute_progress` trigger does the rest.
+Progress, completion, quiz marks and certificate issue are decided by the database, not the
+browser. The portal calls `submit_lesson(enrolment, lesson, answers)`; the function checks that
+the enrolment belongs to the caller and the lesson to the course, marks a quiz against the
+answer key (pass mark 70), and writes the `lesson_progress` row. The `recompute_progress`
+trigger then updates the enrolment and issues the certificate. A learner cannot write
+`lesson_progress` directly, and a self-enrolment always starts at zero in a published course.
+Still true: the quiz answer key travels to the browser inside the lesson, so a quiz is a
+learning check, not a proctored exam (see `docs/gap-analysis.md`).
 
 Invitation and password-reset links land on `learn.html`, which reads the tokens from the
 URL fragment and shows a set-password screen. For those emails to point at the right place,
@@ -131,7 +157,16 @@ URL.
 
 ## Before going live
 
-- Real contact details in `public/js/config.js` (the current values are placeholders).
+- Real contact details in `public/js/config.js`. The email address and phone number shown on
+  every page are placeholders; the address, CR number, VAT number, WhatsApp and social links are
+  empty and therefore not shown.
+- Team, clients and testimonials in `public/js/content.js`. Until a list has entries its page says
+  "being prepared" and is kept out of the menus, the sitemap and search engines. When you fill
+  one, add its page back to `public/sitemap.xml` (the tests tell you).
+- In the Supabase dashboard: set Authentication → URL configuration (Site URL and the redirect
+  allow-list) to the portal address so password-reset links return to it, and switch on leaked
+  password protection.
+- The open items in `docs/gap-analysis.md`.
 - Have `privacy.html` and `terms.html` reviewed by counsel; they are plain-language drafts.
 - The "Completion by department" panel on the site is labelled as a sample report; replace it
   with a real one when there is data to show.

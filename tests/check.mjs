@@ -21,6 +21,10 @@ for (const f of ["config", "catalogue", "content", "i18n"]) {
   try { new Function("window", read(path.join(PUB, "js", f + ".js")))(win); } catch (e) { fail("data", f + ".js does not load: " + e.message); }
 }
 const CAT = win.BASERA_CATALOGUE || { fields:[], courses:[] }, AR = win.BASERA_AR || {}, CFG = win.BASERA_CONFIG || {};
+// Pages that show only "being prepared" until content.js has entries for them. They stay out of the sitemap until then.
+const CONTENT = win.BASERA_CONTENT || {}, some = v => Array.isArray(v) && v.length > 0;
+const WAITING = new Set([["team.html", some((CONTENT.team || {}).management) || some((CONTENT.team || {}).trainers)],
+  ["clients.html", some(CONTENT.clients)], ["testimonials.html", some(CONTENT.testimonials)]].filter(x => !x[1]).map(x => x[0]));
 
 // ---- 2. page basics
 const stamps = new Set();
@@ -80,7 +84,8 @@ for (const c of CAT.courses) {
 
 // ---- 5. sitemap covers every public page and every course
 const sm = fs.existsSync(path.join(PUB, "sitemap.xml")) ? read(path.join(PUB, "sitemap.xml")) : "";
-for (const p of pages) if (!PRIVATE.has(p) && !sm.includes("/" + (p === "index.html" ? "<" : p + "<")) && !sm.includes("/" + p + "<")) { if (p !== "index.html" && p !== "course.html") fail("seo", "sitemap.xml lacks " + p); }
+for (const p of WAITING) if (sm.includes("/" + p + "<")) fail("seo", "sitemap.xml lists " + p + ", which has no content yet");
+for (const p of pages) if (!PRIVATE.has(p) && !WAITING.has(p) && !sm.includes("/" + (p === "index.html" ? "<" : p + "<")) && !sm.includes("/" + p + "<")) { if (p !== "index.html" && p !== "course.html") fail("seo", "sitemap.xml lacks " + p); }
 for (const c of CAT.courses) if (!sm.includes("course.html?code=" + c.code + "<")) fail("seo", "sitemap.xml lacks course " + c.code);
 
 if ((sm.match(/<loc>/g) || []).length !== (sm.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length) fail("seo", "sitemap.xml has urls without a last-modified date");
@@ -108,7 +113,8 @@ const big = walk(PUB).map(f => [f, fs.statSync(f).size]).filter(([f, s]) => s > 
 for (const [f, s] of big) fail("weight", f + " is " + Math.round(s / 1024) + " KB");
 
 // ---- 8. things only the owner can supply: reported, never a failure
-if (/TODO/.test(read(path.join(PUB, "js", "config.js")))) notes.push("config.js still has placeholder contact details");
+if (/TODO/.test(read(path.join(PUB, "js", "config.js")))) notes.push("config.js still has placeholder contact details (the email address and the phone number shown on every page)");
+for (const p of WAITING) notes.push(p + " has no content yet (content.js): hidden from menus, search engines and the sitemap");
 for (const k of ["whatsapp", "crNumber", "vatNumber"]) if (!CFG[k]) notes.push("config.js: " + k + " is empty");
 
 console.log("pages " + pages.length + ", courses " + CAT.courses.length + ", Arabic keys " + Object.keys(AR).length + ", scripts " + scripts.length);
