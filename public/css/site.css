@@ -903,7 +903,7 @@ a.crow:hover{background:var(--tint)}
 .menu a{transition:background var(--t-fast),color var(--t-fast),padding-inline-start var(--t-fast) var(--ease-out)}
 @media (hover:hover){ .menu a:hover{padding-inline-start:19px} }
 .main>a.pill{position:relative}
-.main>a.pill::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--pill);pointer-events:none;animation:ping 2.6s var(--ease-out) infinite}
+.main>a.pill::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--pill);pointer-events:none;animation:ping 2.6s var(--ease-out) 3 both}   /* three pulses on arrival, then still */
 @keyframes ping{from{transform:scale(1);opacity:.75} 70%,to{transform:scale(1.45,1.9);opacity:0}}
 @media (prefers-reduced-motion:reduce){
   .main>a.pill::after{animation:none;opacity:0}
@@ -1125,6 +1125,11 @@ main .banner{animation:rise-in .6s var(--ease-out) .05s both}
   .hero::after,.foot::after,.promise::after,.banner::after{display:none}
 }
 .banner :focus-visible,.stepbox>h2 :focus-visible,.crow-head :focus-visible{outline-color:var(--sand)}
+
+/* Cost. Every keyframe above moves or fades (transform, opacity), which the compositor does
+   without laying the page out again; the one exception is the 26px carousel dot. A glow that
+   drifts for ever is paused while its band is off screen (site.js sets data-off). */
+[data-off]::before,[data-off]::after{animation-play-state:paused}
 
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}

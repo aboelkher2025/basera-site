@@ -277,7 +277,7 @@
     instagram: svg('<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/>'),
     palette: svg('<path d="M12 3a9 9 0 1 0 0 18c1.100 0 2-.900 2-2 0-.500-.200-1-.500-1.300-.300-.400-.500-.800-.500-1.300 0-1.100.900-2 2-2h2.300A4.700 4.700 0 0 0 22 9.700C22 6 17.500 3 12 3z"/><path d="M7.500 11.500h.01M10.500 7.500h.01M15 7.500h.01"/>'),
     get logo(){ return '<img data-logo src="brand/logo-horizontal-' + THEME + '.svg" width="440" height="72" alt="Bassera">'; },
-    get logoLight(){ return '<img data-logo-light src="brand/logo-horizontal-' + THEME + '-light.svg" width="440" height="72" alt="Bassera">'; }
+    get logoLight(){ return '<img data-logo-light src="brand/logo-horizontal-' + THEME + '-light.svg" width="440" height="72" alt="Bassera" loading="lazy" decoding="async">'; }
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
@@ -1007,7 +1007,7 @@
   const RV = "main .panel, main .tile, main .num, main .value-points li, main .cat, main .ccard, main .quote, main .steps li, main .assoc-page a, main .download, main .person-card, main .numbers-head, main .section-head, main .cta-band, .foot-cols>div";
   let rvWatch = null, rvQueued = false;
   function reveal(){
-    rvQueued = false; countUps();
+    rvQueued = false; countUps(); idleGlows();
     if (CALM.matches || typeof IntersectionObserver === "undefined") return;
     if (!rvWatch) rvWatch = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
@@ -1041,6 +1041,14 @@
       if (b._n || !/^\d{1,6}$/.test(v) || !b.firstChild) return;
       b._n = true; b.dataset.to = v; b.setAttribute("aria-label", v); numWatch.observe(b);
     });
+  }
+  // The glows behind the hero, the banners and the footer drift for ever, so they are paused
+  // whenever their band is off screen (css: [data-off]).
+  let glowWatch = null;
+  function idleGlows(){
+    if (typeof IntersectionObserver === "undefined") return;
+    if (!glowWatch) glowWatch = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute("data-off", !e.isIntersecting)), { rootMargin:"80px" });
+    $$(".hero, .foot, .promise, .banner").forEach(el => { if (!el._glow) { el._glow = true; glowWatch.observe(el); } });
   }
   function queueReveal(){ if (!rvQueued) { rvQueued = true; requestAnimationFrame(reveal); } }
 

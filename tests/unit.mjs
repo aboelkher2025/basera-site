@@ -151,6 +151,10 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
     const weak = PAIRS.map(([a, b, min]) => { const A = a[0] === "#" ? a : t[a], B = t[b]; if (!A || !B) return a + "/" + b + " missing"; const r = ratio(A, B); return r < min ? a + " on " + b + " " + r.toFixed(2) + " < " + min : null; }).filter(Boolean);
     eq("palette " + name + " is readable", weak, []);
   }
+  // motion stays cheap: keyframes may only move or fade (the carousel dot is the one exception)
+  const costly = [...css.matchAll(/@keyframes\s+([a-z-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].flatMap(k =>
+    [...k[2].matchAll(/([a-z-]+)\s*:/g)].map(p => p[1]).filter(p => p !== "transform" && p !== "opacity").map(p => k[1] + " animates " + p)).filter(x => x !== "dot-fill animates background-size");
+  eq("keyframes only move or fade", costly, []);
   // the portal and the control panel share css/tokens.css
   const tok = vars(fs.readFileSync(new URL("../public/css/tokens.css", import.meta.url), "utf8"));
   const TP = [["ink", "ground", 7], ["ink", "paper", 7], ["ink-2", "ground", 4.5], ["ink-2", "mint", 4.5], ["ink-3", "ground", 4.5], ["ink-3", "paper", 4.5],
