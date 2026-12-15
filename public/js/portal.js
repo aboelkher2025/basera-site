@@ -350,14 +350,22 @@
       body: { user_id: session.user.id, course_id: courseId }
     });
   }
-  // Composite primary key (enrollment_id, lesson_id) — upsert so a
-  // retaken quiz updates the score instead of failing on conflict.
-  function markComplete(enrollmentId, lessonId, score){
-    return rest("lesson_progress", {
+  // The server records progress. It checks that the enrolment is yours and the
+  // lesson belongs to the course, and it marks a quiz itself against the answer
+  // key, so a score cannot be written from the browser.
+  function submitLesson(enrollmentId, lessonId, answers){
+    return rest("rpc/submit_lesson", {
       method: "POST",
-      headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
-      body: { enrollment_id: enrollmentId, lesson_id: lessonId, score: (score == null ? null : score) }
+      body: { p_enrollment: enrollmentId, p_lesson: lessonId, p_answers: answers == null ? null : answers }
     });
+  }
+  // The server's reply to a quiz, made safe to paint.
+  function quizVerdict(res, fallbackPass){
+    res = res || {};
+    var need = typeof res.pass_mark === "number" ? res.pass_mark : fallbackPass;
+    if (res.done === true && typeof res.score !== "number") return { score: 100, passed: true, need: need, key: [] };
+    var score = typeof res.score === "number" ? Math.max(0, Math.min(100, Math.round(res.score))) : 0;
+    return { score: score, passed: res.passed === true, need: need, key: Array.isArray(res.correct) ? res.correct : [] };
   }
 
   // ============================================================
@@ -944,7 +952,7 @@
         b.disabled = true;
         b.innerHTML = '<span class="spin"></span>';
         try {
-          await markComplete(enrollment.id, lesson.id, null);
+          await submitLesson(enrollment.id, lesson.id, null);
           render();                       // re-read so ticks and % refresh
         } catch (err) {
           b.disabled = false;
@@ -993,11 +1001,25 @@
         return;
       }
 
-      var right = 0;
+      // The server marks the quiz and records a pass.
+      var b = el("quizBtn"), res;
+      b.disabled = true;
+      b.innerHTML = '<span class="spin"></span>';
+      try {
+        res = await submitLesson(enrollment.id, lesson.id, answers);
+      } catch (err) {
+        b.disabled = false;
+        b.textContent = t("q_check");
+        el("quizMsg").innerHTML = '<div class="note bad">' +
+          esc(err && (err.offline || err instanceof TypeError) ? t("err_offline") : t("err_generic")) + '</div>';
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      var v = quizVerdict(res, PASS_MARK);
+
       qs.forEach(function(q, qi){
         var block = host.querySelector('[data-q="' + qi + '"]');
-        var correct = q.answer;
-        if (answers[qi] === correct) right++;
+        var correct = v.key[qi];
         block.querySelectorAll(".opt").forEach(function(o){
           var oi = parseInt(o.dataset.opt, 10);
           o.classList.remove("right","wrong");
@@ -1006,30 +1028,18 @@
         });
       });
 
-      var score = Math.round((right / qs.length) * 100);
-      var passed = score >= PASS_MARK;
-
       el("quizMsg").innerHTML =
-        '<div class="note ' + (passed ? "ok" : "bad") + '">' +
-          '<b>' + esc(t("q_score")) + " " + score + '%</b>' +
-          (passed ? " — " + esc(t("q_pass")) + "." : " — " + esc(t("q_need").replace("{n}", PASS_MARK))) +
+        '<div class="note ' + (v.passed ? "ok" : "bad") + '">' +
+          '<b>' + esc(t("q_score")) + " " + v.score + '%</b>' +
+          (v.passed ? " — " + esc(t("q_pass")) + "." : " — " + esc(t("q_need").replace("{n}", v.need))) +
         '</div>';
       window.scrollTo({ top: 0, behavior: "smooth" });
 
-      if (passed) {
-        var b = el("quizBtn");
-        b.disabled = true;
-        b.innerHTML = '<span class="spin"></span>';
-        try {
-          await markComplete(enrollment.id, lesson.id, score);
-          setTimeout(render, 700);        // let the reader see the result first
-        } catch (err) {
-          b.disabled = false;
-          b.textContent = t("q_check");
-          alert(t("err_generic"));
-        }
+      if (v.passed) {
+        setTimeout(render, 700);          // let the reader see the result first
       } else {
-        el("quizBtn").textContent = t("q_retry");
+        b.disabled = false;
+        b.textContent = t("q_retry");
       }
     });
   }

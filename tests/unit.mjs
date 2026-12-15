@@ -61,7 +61,8 @@ eq("clip tolerates nothing", S.clip(null, 3), "");
 // ---- learner portal (portal.js) ----
 const portal = src("portal.js");
 const P = vm.runInNewContext(cut(portal, "  function esc(s){", "  function L(row, field)") + cut(portal, "  function initials(name){", "  function el(id)") +
-  cut(portal, "  function validEmail(s){", "\n") + "\n({ esc, safeUrl, initials, validEmail })", {});
+  cut(portal, "  function validEmail(s){", "\n") + "\n" +
+  cut(portal, "  function quizVerdict(res, fallbackPass){", "\n  }\n") + "\n  }\n({ esc, safeUrl, initials, validEmail, quizVerdict })", {});
 eq("https link is kept", P.safeUrl(" https://meet.example.com/x "), "https://meet.example.com/x");
 eq("script link is dropped", P.safeUrl("javascript:alert(1)"), "");
 eq("data link is dropped", P.safeUrl("data:text/html,<script>"), "");
@@ -105,6 +106,17 @@ eq("other errors are left alone", A.explain({ message:"x" }), "");
   eq("an endless table stops at the ceiling", calls.length, 25);
   eq("and says so", B.D.cut, ["endless"]);
 }
+
+// ---- quiz results come from the server ----
+eq("a pass is painted from the server's reply", P.quizVerdict({ score: 100, passed: true, pass_mark: 70, correct: [1, 0] }, 70),
+  { score: 100, passed: true, need: 70, key: [1, 0] });
+eq("a fail keeps the server's pass mark", P.quizVerdict({ score: 50, passed: false, pass_mark: 80, correct: [1, 0] }, 70).need, 80);
+eq("a reply without a verdict is never a pass", P.quizVerdict({ score: 100 }, 70).passed, false);
+eq("an empty reply is a fail at zero", P.quizVerdict(null, 70), { score: 0, passed: false, need: 70, key: [] });
+eq("a score outside 0-100 is clamped", P.quizVerdict({ score: 250, passed: true }, 70).score, 100);
+eq("a lesson with no questions counts as done", P.quizVerdict({ done: true }, 70).passed, true);
+eq("the portal no longer writes progress rows itself", /rest\("lesson_progress",/.test(portal), false);
+eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
 
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
 process.exit(failed ? 1 : 0);
