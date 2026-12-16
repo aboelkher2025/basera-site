@@ -225,6 +225,16 @@
     else localStorage.removeItem(SESSION_KEY);
   }
   function signedIn(){ return !!(session && session.access_token); }
+  // Whose account this is, read from the access token. A session that came from an invitation
+  // or a reset link has a token but no user object, and a company lead, a trainer or staff may
+  // read other people's rows, so every "my" request names this id.
+  function uid(){
+    try {
+      var part = String(session.access_token).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return String(JSON.parse(atob(part + "===".slice((part.length + 3) % 4))).sub || "");
+    } catch (e) { return String((session && session.user && session.user.id) || ""); }
+  }
+  function own(column){ return "&" + column + "=eq." + encodeURIComponent(uid()); }
 
   function authHeaders(){
     var h = { "apikey": SB_KEY, "Content-Type": "application/json" };
@@ -306,7 +316,7 @@
 
   function getProfile(){
     if (cache.profile) return Promise.resolve(cache.profile);
-    return rest("profiles?select=id,full_name,email,role,org_id,department,lang&limit=1")
+    return rest("profiles?select=id,full_name,email,role,org_id,department,lang" + own("id") + "&limit=1")
       .then(function(rows){ cache.profile = (rows && rows[0]) || null; return cache.profile; });
   }
   function getCourses(){
@@ -315,7 +325,7 @@
       .then(function(rows){ cache.courses = rows || []; return cache.courses; });
   }
   function getEnrollments(){
-    return rest("enrollments?select=id,course_id,cohort_id,org_id,status,progress_pct,score,enrolled_at,completed_at&order=enrolled_at.desc");
+    return rest("enrollments?select=id,course_id,cohort_id,org_id,status,progress_pct,score,enrolled_at,completed_at" + own("user_id") + "&order=enrolled_at.desc");
   }
   function getLessons(courseId){
     return rest("lessons?select=id,course_id,title_en,title_ar,kind,body_en,body_ar,media_url,duration_min,quiz,sort_order&course_id=eq." +
@@ -343,13 +353,13 @@
     ]);
   }
   function getCertificates(){
-    return rest("certificates?select=code,holder_name,course_id,issued_on,score,is_valid,valid_until&order=issued_on.desc");
+    return rest("certificates?select=code,holder_name,course_id,issued_on,score,is_valid,valid_until" + own("user_id") + "&order=issued_on.desc");
   }
   function enrol(courseId){
     return rest("enrollments", {
       method: "POST",
       headers: { "Prefer": "return=representation" },
-      body: { user_id: session.user.id, course_id: courseId }
+      body: { user_id: uid(), course_id: courseId }
     });
   }
   // The server records progress. It checks that the enrolment is yours and the
@@ -1148,7 +1158,7 @@
       try {
         var lang = el("f_lang").value === "ar" ? "ar" : "en";
         var changedLang = lang !== CUR;
-        await rest("profiles?id=eq." + encodeURIComponent(p.id), {
+        await rest("profiles?id=eq." + encodeURIComponent(uid()), {
           method: "PATCH",
           headers: { "Prefer": "return=representation" },
           body: {

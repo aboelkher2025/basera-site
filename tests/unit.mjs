@@ -76,6 +76,23 @@ eq("email without a dot refused", P.validEmail("a@b"), false);
 eq("email with a space refused", P.validEmail("a b@c.com"), false);
 
 // ---- control panel (admin/core.js) ----
+// The portal asks for its own rows by id. Without that, an account that may read other people's
+// rows (company lead, trainer, staff) was shown someone else's profile and courses as its own.
+{
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const run = session => vm.runInNewContext(
+    "var session = " + JSON.stringify(session) + ";\n" + cut(portal, "  function uid(){", "\n  function own(column)") + "\n" +
+    cut(portal, "  function own(column){", "\n") + "\n({ uid, own })", { atob: s => Buffer.from(s, "base64").toString("binary") });
+  const linkSession = { access_token: "h." + b64({ sub: "11111111-2222-3333-4444-555555555555", role: "authenticated" }) + ".s" };
+  eq("the portal reads its id from a link session with no user object", run(linkSession).uid(), "11111111-2222-3333-4444-555555555555");
+  eq("the portal id falls back to the stored user", run({ access_token: "broken", user: { id: "u-9" } }).uid(), "u-9");
+  eq("a session without an id gives an empty id, not an error", run({ access_token: "broken" }).uid(), "");
+  eq("own-row filter", run(linkSession).own("user_id"), "&user_id=eq.11111111-2222-3333-4444-555555555555");
+  for (const [what, re] of [["profile", /rest\("profiles\?select=[^"]*" \+ own\("id"\)/], ["enrolments", /rest\("enrollments\?select=[^"]*" \+ own\("user_id"\)/], ["certificates", /rest\("certificates\?select=[^"]*" \+ own\("user_id"\)/]])
+    eq("the portal asks only for its own " + what, re.test(portal), true);
+  eq("the portal never takes the id from session.user alone", /user_id: session\.user\.id/.test(portal), false);
+}
+
 const core = src("admin/core.js");
 const A = {};
 vm.runInNewContext(cut(core, "  var RULES = {", "  A.rest = ") + cut(core, "  A.csv = function", "  A.download = "), { A });
