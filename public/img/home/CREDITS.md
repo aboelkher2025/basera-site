@@ -12,6 +12,7 @@ by putting new files here and naming them in `public/js/config.js`.
 | slide-4.webp | https://images.unsplash.com/photo-1784637729389-f24e1d2a8b22 |
 | slide-5.webp | https://unsplash.com/photos/gMsnXqILjp4 |
 | person.webp | https://images.unsplash.com/photo-1741675121621-df90e3195f9d (backdrop removed) |
+| hero.webp | https://images.unsplash.com/photo-1694018359679-49465b4c0d61 (Kingdom Centre, Riyadh, at dusk) |
 | share.jpg | the same photograph as slide-1, cropped for link previews |
 
 The people shown are models in stock photographs, not Bassera staff, trainers or clients.

@@ -164,5 +164,19 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
   eq("portal and panel tokens are readable", TP.map(([a, b, min]) => { const A = a[0] === "#" ? a : tok[a], B = tok[b]; if (!A || !B) return a + "/" + b + " missing"; const r = ratio(A, B); return r < min ? a + " on " + b + " " + r.toFixed(2) + " < " + min : null; }).filter(Boolean), []);
 }
 
+// ---- the quick answers in the help card say what the FAQ page says, and each field card has its photograph
+{
+  const site = src("site.js"), faq = fs.readFileSync(path.join(PUB, "faq.html"), "utf8");
+  const picks = JSON.parse(cut(site, "const HELP_Q = ", ";").slice("const HELP_Q = ".length));
+  const inSite = k => { const m = site.match(new RegExp("\\b" + k + ':"((?:[^"\\\\]|\\\\.)*)"')); return m ? JSON.parse('"' + m[1] + '"') : null; };
+  const inFaq = k => { const m = faq.match(new RegExp('data-i18n="' + k + '">([^<]*)<')); return m ? m[1] : null; };
+  const keys = picks.flatMap(n => ["q" + n, "a" + n]);
+  eq("quick answers are offered", picks.length >= 3, true);
+  eq("quick answers match the FAQ page", keys.filter(k => !inFaq(k) || inSite(k) !== inFaq(k)), []);
+  const codes = [...src("catalogue.js").matchAll(/code:\s*"([A-Z]{2})"/g)].map(m => m[1]);
+  eq("ten fields are read from the catalogue", codes.length, 10);
+  eq("every field has a card photograph", codes.filter(c => !fs.existsSync(path.join(PUB, "img", "fields", c.toLowerCase() + ".webp"))), []);
+}
+
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
 process.exit(failed ? 1 : 0);

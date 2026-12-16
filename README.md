@@ -10,7 +10,7 @@ Live: https://aboelkher2025.github.io/basera-site/
 
 ```
 public/                 everything that is deployed (GitHub Pages serves this folder)
-  index.html            home: course search, the ten-field index, ways to train, value proposition, numbers, certifications, testimonials
+  index.html            home: opening photograph with the headline, the ten fields as photo cards, ways to train, value proposition, numbers, certifications, testimonials
   categories.html       the ten fields as tiles
   courses.html          catalogue: 59 courses by field or by name (?field=HR, ?level=F, ?cert=1, ?q=, ?view=name)
   course.html           one course (?code=HR-05): tabs for overview, outline, certification, schedule and fees
@@ -78,8 +78,24 @@ everyone, change `let THEME = "dawn"` in `js/site.js`, and copy that palette's v
 `css/tokens.css` so the portal and the panel follow. Each palette has its own logo files in
 `brand/` (`logo-horizontal-<name>.svg`, and `-light` for dark bands).
 
+**Page structure.** The header is one line: logo, four menus, search, language, learner sign-in
+and an outlined Contact button. On the home page it sits clear over the opening photograph until
+the page is scrolled or a panel opens (`paintHead` in `js/site.js`, class `over`). The home page
+opens with one full-screen photograph, the headline at the bottom, three facts and one button.
+Sections are rounded sheets that slide over each other (`.strip`, with `--lap` as the overlap);
+the brochure band and the footer do the same on every page. The ten fields are photo cards in a
+row that scrolls, snaps and drags (`#fieldRail`); each card's picture is
+`img/fields/<field code>.webp`, 640 by 800. A course page opens with a facts strip (duration,
+level, language, format, city, next date, price). The brochure band above the footer takes a name
+and an email, records the request in the leads list and starts the PDF download; it is left off
+the pages that are already a form and the legal pages (`NO_BROCHURE`). The help button offers a
+few ready-made questions (`HELP_Q`), answered with the words of the FAQ page.
+
+**Photographs.** Stock photographs from Unsplash under its free licence, listed with their
+sources in `img/home/CREDITS.md` and `img/fields/CREDITS.md`. They are stand-ins for Bassera's own.
+
 **Motion.** Timing and easing are variables too (`--t-fast`, `--t`, `--t-slow`, `--ease`,
-`--ease-out`). What moves: the dawn glow behind the hero, banners and footer; sections that rise
+`--ease-out`). What moves: the opening photograph, which drifts slowly; the glow behind banners and footer; sections that rise
 in as they are scrolled to; figures that count up; the carousel dot that fills until the next
 slide; the header that tightens on scroll with a reading line; menus, drawer, tabs, the FAQ
 accordion and form messages; and a fade between pages where the browser supports it. Rules that
@@ -124,7 +140,7 @@ stamp. If a run fails, re-run it from the Actions tab or with
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261218d`, used everywhere).
+`20261218h`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.

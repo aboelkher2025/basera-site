@@ -24,7 +24,8 @@ files run before every deploy; a failure stops the deploy.
 
 Design guards in the same file: every palette in `css/site.css`, and the portal tokens in
 `css/tokens.css`, must keep their text pairings at WCAG AA contrast; count-up figures must land on
-their value; and keyframes may only animate transform and opacity.
+their value; and keyframes may only animate transform and opacity. The quick answers in the help
+card must match the words of `faq.html`, and every field must have its card photograph.
 
 ## Regression on the live site
 

@@ -19,6 +19,9 @@
   // text lives in the markup and is captured the first time it is replaced.
   // ---------------------------------------------------------------
   const EN = {
+    hf3_v:"Arabic or English", br_h:"The 2027 course profile", br_p:"All 59 courses in one PDF, with the duration, level and open-seat price of each. Leave your details and the download starts straight away.", br_ok:"Thank you. Your download has started.", br_open:"Open the PDF", hq_title:"Quick answers", hq_all:"All questions and answers", hq_back:"Other questions", cf_format:"Format", cf_format_v:"Classroom or live online", cf_city:"City", cf_next:"Next date", cf_ask:"On request",
+    // The quick answers in the help card: the same words as faq.html (tests/unit.mjs compares them).
+    q1:"How do I book a course?", a1:"Individuals choose a course in the catalogue and use Register now on its page. Small companies buy seats in a shared cohort. Companies start with a diagnosis, a skills-gap analysis that produces the programme plan. In every case the contact form reaches a person.", q2:"How is training delivered?", a2:"In the classroom, live online or blended. In-house courses run for one company, open courses are for individuals, and shared cohorts bring small companies together.", q4:"How are prices set?", a4:"Prices are in Saudi riyals, before VAT. Open-seat prices are per person. In-house prices are per training day for one group and are confirmed after the diagnosis. The prices shown are indicative for 2027.", q9:"How long are the courses?", a9:"From one day to five. Exam-preparation courses follow the qualification route, and the PMP course is 35 contact hours. Each course page gives the duration.", q11:"Do you tailor courses for one company?", a11:"Yes. After the diagnosis we adapt the course to your policies, systems and vocabulary, and durations may be adjusted to the group.",
     brand:"Bassera", brand_sub:"Training and consulting", skip:"Skip to content",
     util_tag:"The 2027 course profile is out: 59 courses in ten fields.",
     u_ai:"AI courses", u_downloads:"Downloads", u_faq:"FAQ", u_verify:"Verify a certificate", u_lms:"Learner sign in",
@@ -290,6 +293,8 @@
   const menu = (id, key, on, inner, cls) => '<div class="has-menu"><button type="button" aria-expanded="false" aria-controls="' + id + '"' + (on ? ' class="on"' : "") + ">" + esc(t(key)) + ICON.down + '</button><div class="menu' + (cls || "") + '" id="' + id + '">' + inner + "</div></div>";
   const socialLinks = () => Object.keys(CFG.social || {}).filter(k => CFG.social[k] && ICON[k]).map(k => '<a href="' + esc(CFG.social[k]) + '" target="_blank" rel="noopener" aria-label="' + (k === "x" ? "X" : k.charAt(0).toUpperCase() + k.slice(1)) + '">' + ICON[k] + "</a>").join("");
 
+  const NO_BROCHURE = ["register", "proposal", "contact", "verify", "legal"];   // pages that are already a form, and the legal pages
+  const HELP_Q = [1, 2, 4, 9, 11];                                    // the FAQ answers offered as quick answers
   function renderChrome(){
     const top = $("#chrome-top"), foot = $("#chrome-foot");
     const fieldLinks = CAT.fields.map(f => '<a href="courses.html?field=' + f.code + '"><span class="code">' + f.code + "</span>" + esc(fname(f)) + "<small>" + inField(f.code).length + "</small></a>").join("");
@@ -297,31 +302,27 @@
     if (top) top.innerHTML =
       '<a class="skip" href="#main">' + esc(t("skip")) + "</a>" +
       (PREVIEW ? '<div class="preview-bar"><div class="wrap"><span>' + esc(t("pv_note")) + '</span><a href="' + location.pathname.split("/").pop() + '?preview=0">' + esc(t("pv_leave")) + "</a></div></div>" : "") +
-      '<div class="util"><div class="wrap">' +
-        '<p class="util-tag">' + esc(t("util_tag")) + "</p>" +
-        (social ? '<span class="util-social">' + social + "</span>" : "") +
-        '<nav class="util-links" aria-label="Resources">' + link("courses.html?field=AI", "u_ai") + link("downloads.html", "u_downloads") + link("verify.html", "u_verify") + link("faq.html", "u_faq") + "</nav>" +
-        '<a class="util-lms" href="learn.html">' + ICON.user + esc(t("u_lms")) + "</a>" +
-      "</div></div>" +
-      '<header class="head"><div class="wrap">' +
-        '<a class="logo" href="index.html">' + ICON.logo + "</a>" +
+      '<header class="head' + (PAGE === "home" && scrollY <= 80 ? " over" : "") + '"><div class="wrap">' +
+        '<a class="logo" href="index.html">' + ICON.logo + ICON.logoLight + "</a>" +
         '<nav class="main" id="mainNav" aria-label="Main">' +
-          '<a href="index.html"' + here("home") + ">" + esc(t("n_home")) + "</a>" +
+          '<a href="index.html" class="nav-home' + (PAGE === "home" ? ' on" aria-current="page' : "") + '">' + esc(t("n_home")) + "</a>" +
           menu("menuCourses", "n_courses", ["courses","course","categories","find","register"].includes(PAGE),
             '<div class="mega-fields"><h2>' + esc(t("m_fields")) + '</h2><div class="mega-list">' + fieldLinks + "</div></div>" +
             '<div class="mega-side"><h2>' + esc(t("m_browse")) + "</h2>" + link("categories.html", "m_cats") + link("courses.html", "m_all") + link("courses.html?cert=1", "m_cert") + link("find.html", "s_find") +
             "<h2>" + esc(t("m_levels")) + "</h2>" + ["F","P","A","E"].map(l => '<a href="courses.html?level=' + l + '">' + esc(t("lv_" + l)) + "</a>").join("") +
             '<a class="mega-pdf" href="' + PROFILE_PDF + '">' + esc(t("m_profile")) + "</a></div>", " mega") +
-          '<a class="pill" href="downloads.html">' + esc(t("n_new")) + "</a>" +
           menu("menuServices", "n_services", ["services","proposal","verify"].includes(PAGE),
             link("services.html", "s_all") + SERVICES.map(s => '<a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a>").join("") + '<hr>' + link("find.html", "s_find") + link("verify.html", "u_verify")) +
           menu("menuAbout", "n_about", ABOUT_PAGES.includes(PAGE), aboutLinks().map(x => link(x[0], x[1])).join("")) +
           menu("menuMore", "n_more", MORE_PAGES.includes(PAGE), moreLinks().map(x => link(x[0], x[1])).join("")) +
+          '<a class="nav-contact" href="contact.html">' + esc(t("n_contact")) + "</a>" +
           '<a class="nav-lms" href="learn.html">' + esc(t("u_lms")) + "</a>" +
         "</nav>" +
         '<div class="head-tools">' +
-          '<button class="search-btn" id="searchBtn" type="button" aria-expanded="false" aria-controls="searchBar"><span>' + esc(t("n_search")) + "</span>" + ICON.search + "</button>" +
+          '<button class="search-btn" id="searchBtn" type="button" aria-expanded="false" aria-controls="searchBar" aria-label="' + esc(t("n_search")) + '">' + ICON.search + "</button>" +
           '<button class="lang-btn" id="langBtn" type="button" lang="' + (LANG === "ar" ? "en" : "ar") + '">' + (LANG === "ar" ? "English" : "عربي") + "</button>" +
+          '<a class="head-lms" href="learn.html" aria-label="' + esc(t("u_lms")) + '" title="' + esc(t("u_lms")) + '">' + ICON.user + "</a>" +
+          '<a class="head-cta" href="contact.html">' + esc(t("n_contact")) + "</a>" +
           '<button class="menu-btn" id="menuBtn" type="button" aria-label="' + esc(t("n_menu")) + '" aria-expanded="false" aria-controls="mainNav"><span></span></button>' +
         "</div>" +
       "</div>" +
@@ -334,7 +335,18 @@
 
     const line = (icon, html) => "<li>" + icon + "<span>" + html + "</span></li>";
     const url = encodeURIComponent(location.href.split("#")[0].replace(/[?&]preview=\d/, "")), title = encodeURIComponent(document.title);
-    if (foot) foot.innerHTML =
+    const brochure = NO_BROCHURE.includes(PAGE) ? "" :
+      '<section class="brochure" id="brochure" aria-labelledby="brochureTitle"><div class="wrap">' +
+        '<div class="brochure-text"><h2 id="brochureTitle">' + esc(t("br_h")) + "</h2><p>" + esc(t("br_p")) + "</p></div>" +
+        '<form class="form brochure-form" id="brochureForm" novalidate>' +
+          "<label><span>" + esc(t("q_name")) + ' *</span><input name="name" type="text" autocomplete="name" required></label>' +
+          '<div class="frow"><label><span>' + esc(t("q_email")) + ' *</span><input name="email" type="email" autocomplete="email" required></label>' +
+          "<label><span>" + esc(t("q_phone")) + '</span><input name="phone" type="tel" dir="ltr" autocomplete="tel"></label></div>' +
+          '<label class="check"><input type="checkbox" name="terms" required><span>' + t("q_terms") + " *</span></label>" +
+          '<button class="btn btn-primary" type="submit">' + esc(t("a_profile")) + "</button>" +
+          '<div class="form-ok" role="status" tabindex="-1">' + esc(t("br_ok")) + ' <a href="' + PROFILE_PDF + '" download>' + esc(t("br_open")) + '</a></div><div class="form-err" role="alert">' + esc(t("q_err")) + "</div>" +
+        "</form></div></section>";
+    if (foot) foot.innerHTML = brochure +
       '<footer class="foot"><div class="wrap">' +
         '<a class="foot-logo" href="index.html">' + ICON.logoLight + "</a>" +
         '<h2 class="foot-head"><span class="foot-ico">' + ICON.globe + "</span>" + esc(t("ft_head")) + "</h2>" +
@@ -354,7 +366,7 @@
         "</div>" +
       "</div>" +
       '<div class="wrap foot-other"><b>' + esc(t("ft_other")) + "</b>" + link("faq.html", "n_faq") + link("downloads.html", "u_downloads") + link("sitemap.html", "mo_sitemap") + link("privacy.html", "ft_privacy") + link("terms.html", "ft_terms") + "</div>" +
-      '<div class="foot-bar"><div class="wrap"><span>' + esc(t("ft_rights")) + "</span><span>" + esc(t("ft_marks")) + "</span></div></div></footer>" +
+      '<div class="foot-bar"><div class="wrap"><span>' + esc(t("ft_rights")) + "</span><span>" + esc(t("ft_marks")) + "</span>" + (social ? '<span class="foot-social">' + social + "</span>" : "") + "</div></div></footer>" +
       // floating: share this page, back to top, and the help card
       '<div class="share" role="group" aria-label="' + esc(t("sh_label")) + '">' +
         '<a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=' + url + '" target="_blank" rel="noopener" aria-label="Facebook">' + ICON.facebook + "</a>" +
@@ -365,7 +377,9 @@
         '<div class="palette-card" id="paletteCard" hidden><b>' + esc(t("pal_title")) + "</b>" +
         THEMES.map(n => '<button type="button" data-theme-pick="' + n + '" aria-pressed="' + (n === THEME) + '"><i class="sw sw-' + n + '"></i>' + esc(t("pal_" + n)) + "</button>").join("") + "</div></div>" : "") +
       '<div class="help" id="help"><button type="button" id="helpBtn" aria-expanded="false" aria-controls="helpCard">' + ICON.help + "<span>" + esc(t("help_btn")) + "</span></button>" +
-        '<div class="help-card" id="helpCard" hidden><p>' + esc(t("help_p")) + "</p><ul>" +
+        '<div class="help-card" id="helpCard" hidden>' +
+        '<div class="help-quick" id="helpQuick"><b>' + esc(t("hq_title")) + '</b><div class="help-qs">' + HELP_Q.map(n => '<button type="button" data-q="' + n + '">' + esc(t("q" + n)) + "</button>").join("") + '</div><div class="help-a" id="helpA" tabindex="-1" hidden></div></div>' +
+        "<p>" + esc(t("help_p")) + "</p><ul>" +
         (CFG.contactPhone ? '<li><a href="tel:' + esc(CFG.contactPhoneHref || CFG.contactPhone) + '" dir="ltr">' + esc(CFG.contactPhone) + "</a></li>" : "") +
         (CFG.whatsapp ? '<li><a href="https://wa.me/' + esc(CFG.whatsapp) + '" target="_blank" rel="noopener">' + esc(t("help_wa")) + "</a></li>" : "") +
         (CFG.contactEmail ? '<li><a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></li>" : "") +
@@ -383,11 +397,13 @@
     document.body.classList.toggle("menu-open", open);
     document.documentElement.classList.toggle("menu-open", open);   // the page itself must stop scrolling: locking only <body> un-sticks the header
     if (!open) closeMenus();
+    paintHead();
   }
   function setSearch(open){
     const bar = $("#searchBar"), btn = $("#searchBtn");
     bar.hidden = !open; btn.setAttribute("aria-expanded", open);
     if (open) { closeMenus(); setDrawer(false); $("#searchInput").focus(); }
+    paintHead();
   }
   function setHelp(open){ $("#helpCard").hidden = !open; $("#helpBtn").setAttribute("aria-expanded", open); }
   function wireChrome(){
@@ -395,6 +411,19 @@
     $("#menuBtn").addEventListener("click", () => setDrawer(!$("#mainNav").classList.contains("open")));
     $("#searchBtn").addEventListener("click", () => setSearch($("#searchBar").hidden));
     $("#helpBtn").addEventListener("click", () => setHelp($("#helpCard").hidden));
+    const hq = $("#helpQuick"), ha = $("#helpA");
+    hq.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const back = !b.dataset.q;
+      if (!back) ha.innerHTML = "<h3>" + esc(t("q" + b.dataset.q)) + "</h3><p>" + esc(t("a" + b.dataset.q)) + '</p><p class="help-a-links"><button type="button">' + esc(t("hq_back")) + '</button><a href="faq.html">' + esc(t("hq_all")) + "</a></p>";
+      ha.hidden = back; $(".help-qs", hq).hidden = !back;
+      if (back) $(".help-qs button", hq).focus(); else ha.focus();
+    });
+    const bf = $("#brochureForm");
+    if (bf) wireForm(bf, () => ({
+      name:val(bf, "name"), email:val(bf, "email"), interest:"Brochure: 2027 Course Profile",
+      lines:[val(bf, "phone") && "Phone: " + val(bf, "phone"), "Asked for on the page: " + (PAGE || "home")]
+    }), () => { const a = document.createElement("a"); a.href = PROFILE_PDF; a.download = ""; a.hidden = true; document.body.appendChild(a); a.click(); document.body.removeChild(a); });
     if ($("#paletteBtn")) {
       const pb = $("#paletteBtn"), pc = $("#paletteCard");
       pb.addEventListener("click", () => { pc.hidden = !pc.hidden; pb.setAttribute("aria-expanded", !pc.hidden); });
@@ -421,7 +450,13 @@
     });
     onScroll();
   }
-  function onScroll(){ const b = $("#totop"); if (b) b.classList.toggle("show", scrollY > 600); const h = $(".head"); if (h) h.classList.toggle("scrolled", scrollY > 80); }
+  function paintHead(){
+    const h = $(".head"), bar = $("#searchBar"), nav = $("#mainNav"); if (!h) return;
+    const down = scrollY > 80;
+    h.classList.toggle("scrolled", down);
+    h.classList.toggle("over", PAGE === "home" && !down && (!bar || bar.hidden) && !(nav && nav.classList.contains("open")));
+  }
+  function onScroll(){ const b = $("#totop"); if (b) b.classList.toggle("show", scrollY > 600); paintHead(); }
   addEventListener("scroll", onScroll, { passive:true });
   document.addEventListener("click", e => {
     if (!e.target.closest(".has-menu")) closeMenus();
@@ -560,18 +595,10 @@
   }
 
   pages.home = function(){
-    $("#artCodes").innerHTML = CAT.fields.map(f => "<span>" + f.code + "</span>").join("");
-    $("#artExams").innerHTML = ["PMP", "SHRM", "CIPD", "CISSP", "CIPS", "FRM"].map(x => "<span>" + x + "</span>").join("");
-    // The first photograph loads with the page; the other four wait until the page has finished loading.
-    const slidePhoto = (s, i) => {
-      const photo = (CFG.slidePhotos || [])[i];
-      if (photo) s.style.setProperty("--photo", 'url("' + new URL(photo, document.baseURI).href + '")');   // absolute: a relative url in a custom property resolves against the stylesheet
-    };
-    const slideEls = $$("#heroSlider .slide");
-    slideEls.forEach((s, i) => { s.classList.toggle("photo", !!(CFG.slidePhotos || [])[i]); if (!i) slidePhoto(s, i); });
-    const restPhotos = () => setTimeout(() => slideEls.forEach((s, i) => { if (i) slidePhoto(s, i); }), 200);
-    if (document.readyState === "complete") restPhotos(); else window.addEventListener("load", restPhotos, { once:true });
-    slider($("#heroSlider"), 6000);
+    const rail = $("#fieldRail");
+    rail.innerHTML = CAT.fields.map(f => '<a class="fcard" href="courses.html?field=' + f.code + '" draggable="false"><img src="img/fields/' + f.code.toLowerCase() + '.webp" alt="" width="640" height="800" loading="lazy" decoding="async" draggable="false">' +
+      '<span class="fcard-code" aria-hidden="true">' + f.code + '</span><span class="fcard-text"><b>' + esc(fname(f)) + "</b><small>" + esc(ncourses(inField(f.code).length)) + '</small></span><span class="fcard-go" aria-hidden="true">' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>') + "</span></a>").join("");
+    rail.scrollLeft = 0;
 
     $("#numbers").innerHTML = [[CAT.courses.length, "nm_courses"], [CAT.fields.length, "nm_fields"], [CAT.courses.filter(c => c.cert).length, "nm_cert"], [4, "nm_levels"], [3, "nm_formats"], [2, "nm_langs"]]
       .map(n => '<div class="num"><b>' + n[0] + "</b><span>" + esc(t(n[1])) + "</span></div>").join("");
@@ -593,6 +620,26 @@
     const step = dir => track.scrollBy({ left:dir * (document.documentElement.dir === "rtl" ? -1 : 1) * track.clientWidth });
     $("#quotesPrev").addEventListener("click", () => step(-1));
     $("#quotesNext").addEventListener("click", () => step(1));
+    // the field cards: arrows, and dragging with a mouse (touch and trackpads scroll the row themselves)
+    const prev = $("#fieldsPrev"), next = $("#fieldsNext");
+    const ends = () => { const max = rail.scrollWidth - rail.clientWidth, at = Math.abs(rail.scrollLeft); prev.disabled = at < 4; next.disabled = at > max - 4; };
+    const move = dir => rail.scrollBy({ left:dir * (document.documentElement.dir === "rtl" ? -1 : 1) * Math.max(250, rail.clientWidth * 0.8), behavior:"smooth" });
+    prev.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    rail.addEventListener("scroll", ends, { passive:true });
+    addEventListener("resize", ends, { passive:true });
+    ends();
+    let held = false, dragged = false, x0 = 0, s0 = 0;
+    rail.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; held = true; dragged = false; x0 = e.clientX; s0 = rail.scrollLeft; });
+    addEventListener("pointermove", e => {
+      if (!held) return;
+      const dx = e.clientX - x0;
+      if (!dragged && Math.abs(dx) > 6) { dragged = true; rail.classList.add("dragging"); }
+      if (dragged) rail.scrollLeft = s0 - dx;
+    });
+    addEventListener("pointerup", () => { if (!held) return; held = false; rail.classList.toggle("dragging", false); });
+    rail.addEventListener("click", e => { if (dragged) { e.preventDefault(); dragged = false; } }, true);
+    rail.addEventListener("dragstart", e => e.preventDefault());
   };
 
   pages.courses = function(){
@@ -674,7 +721,8 @@
         '<p class="banner-code"><span class="code">' + c.code + "</span>" + esc(fname(f)) + (c.cert ? '<span class="tag">' + esc(t("c_cert_tag")) + "</span>" : "") + "</p>" +
         "<h1>" + esc(x.t) + "</h1>" +
         '<p class="banner-lead"><b>' + esc(t("c_why")) + "</b> " + esc(x.who) + ".</p>" +
-        '<dl class="facts"><div><dt>' + esc(t("c_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div><div><dt>" + esc(t("c_level")) + "</dt><dd>" + level(c) + "</dd></div><div><dt>" + esc(t("h_price")) + "</dt><dd>" + esc(price(c.p)) + "</dd></div><div><dt>" + esc(t("c_lang")) + "</dt><dd>" + esc(t("c_lang_v")) + "</dd></div></dl>" +
+        '<dl class="facts wide">' + [[t("c_dur"), esc(dur(c))], [t("c_level"), level(c)], [t("c_lang"), esc(t("hf3_v"))], [t("cf_format"), esc(t("cf_format_v"))], [t("cf_city"), esc(t("ft_riyadh"))],
+          [t("cf_next"), esc(dates.length ? dateRange(dates[0]) : t("cf_ask"))], [t("h_price"), esc(price(c.p))]].map(x => "<div><dt>" + esc(x[0]) + "</dt><dd>" + x[1] + "</dd></div>").join("") + "</dl>" +
       "</header>" +
       '<div class="actions panel"><a class="btn btn-line" href="proposal.html?course=' + c.code + '">' + esc(t("a_inhouse")) + '</a><a class="btn btn-line" href="contact.html?course=' + c.code + '" data-open="enquiry" data-course="' + c.code + '">' + esc(t("a_enquiry")) + '</a><a class="btn btn-line" href="' + PROFILE_PDF + '">' + esc(t("a_profile")) + '</a><a class="btn btn-line" href="contact.html?type=callback&course=' + c.code + '" data-open="callback" data-course="' + c.code + '">' + esc(t("a_callback")) + '</a><a class="btn btn-primary" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a></div>" +
       '<div class="tabs" role="tablist" aria-label="' + esc(x.t) + '">' + tabs.map(tb => '<button type="button" role="tab" id="tab-' + tb[0] + '" aria-controls="' + tb[0] + '" aria-selected="' + (tb[0] === active) + '"' + (tb[0] === active ? "" : ' tabindex="-1"') + ">" + esc(t(tb[1])) + "</button>").join("") + "</div>" +
@@ -1004,7 +1052,7 @@
   // and the visitor has not asked for reduced motion. What is already on screen is left alone.
   // ---------------------------------------------------------------
   const CALM = matchMedia("(prefers-reduced-motion: reduce)");
-  const RV = "main .panel, main .tile, main .num, main .value-points li, main .cat, main .ccard, main .quote, main .steps li, main .assoc-page a, main .download, main .person-card, main .numbers-head, main .section-head, main .cta-band, .foot-cols>div";
+  const RV = "main .panel, main .tile, main .num, main .value-points li, main .cat, main .ccard, main .quote, main .steps li, main .assoc-page a, main .download, main .person-card, main .numbers-head, main .section-head, main .strip-head, main .cta-band, .foot-cols>div";
   let rvWatch = null, rvQueued = false;
   function reveal(){
     rvQueued = false; countUps(); idleGlows();
@@ -1048,19 +1096,11 @@
   function idleGlows(){
     if (typeof IntersectionObserver === "undefined") return;
     if (!glowWatch) glowWatch = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute("data-off", !e.isIntersecting)), { rootMargin:"80px" });
-    $$(".hero, .foot, .promise, .banner").forEach(el => { if (!el._glow) { el._glow = true; glowWatch.observe(el); } });
+    $$(".stage, .foot, .promise, .banner").forEach(el => { if (!el._glow) { el._glow = true; glowWatch.observe(el); } });
   }
   function queueReveal(){ if (!rvQueued) { rvQueued = true; requestAnimationFrame(reveal); } }
 
   addressLang(); applyStatic(); renderChrome(); renderPage();
   queueReveal();
   if (typeof MutationObserver !== "undefined") new MutationObserver(queueReveal).observe(document.body, { childList:true, subtree:true });
-  const heroForm = $("#heroSearch");
-  if (heroForm) heroForm.addEventListener("submit", e => {
-    e.preventDefault();
-    const p = new URLSearchParams(); if (heroForm.q.value.trim()) p.set("q", heroForm.q.value.trim());
-    location.href = "courses.html" + (p.toString() ? "?" + p : "");
-  });
-  const adv = $("#heroAdvanced");
-  if (adv) adv.addEventListener("click", e => { e.preventDefault(); setSearch(true); });
 })();
