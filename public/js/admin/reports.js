@@ -6,7 +6,7 @@
   var pct = function(v){ return v == null ? "—" : Math.round(v) + "%"; };
   var num = function(v){ return v == null ? "—" : A.num(v); };
   function avg(list){ var v = list.filter(function(x){ return x != null; }); return v.length ? Math.round(v.reduce(function(s,x){ return s + Number(x); },0) / v.length) : null; }
-  function lastMonths(n){ var out = [], d = new Date(); d.setDate(1); for (var i = n-1; i >= 0; i--) { var x = new Date(d.getFullYear(), d.getMonth()-i, 1); out.push(x.toISOString().slice(0,7)); } return out; }
+  var lastMonths = A.monthsBack;
   function pctCol(k, label){ return { k:k, label:label, cls:"num", cell:function(r){ return pct(r[k]); }, raw:function(r){ return r[k]; } }; }
   function numCol(k, label){ return { k:k, label:label, cls:"num", cell:function(r){ return num(r[k]); } }; }
   function progCol(k, label){ return { k:k, label:label, cell:function(r){ return r[k] == null ? '<span class="muted">—</span>' : A.progressCell(r[k]); }, raw:function(r){ return r[k]; } }; }
@@ -101,7 +101,7 @@
         return {
           cols:[{ k:"title", label:"Course" }, numCol("issued","Issued"), numCol("valid","Valid"), numCol("revoked","Revoked"), pctCol("avg_score","Avg score"), { k:"first", label:"First issued", cls:"muted" }, { k:"last", label:"Last issued", cls:"muted" }],
           rows: D.courses.map(function(c){ var L = D.certs.filter(function(x){ return x.course_id === c.id; }), dates = L.map(function(x){ return x.issued_on; }).sort();
-            return { title:A.L(c,"title"), issued:L.length, valid:L.filter(function(x){ return x.is_valid; }).length, revoked:L.filter(function(x){ return !x.is_valid; }).length, avg_score:avg(L.map(function(x){ return x.score; })), first: dates.length ? A.date(dates[0]) : "", last: dates.length ? A.date(dates[dates.length-1]) : "" }; })
+            return { title:A.L(c,"title"), issued:L.length, valid:L.filter(A.certOk).length, revoked:L.filter(function(x){ return !x.is_valid; }).length, avg_score:avg(L.map(function(x){ return x.score; })), first: dates.length ? A.date(dates[0]) : "", last: dates.length ? A.date(dates[dates.length-1]) : "" }; })
             .filter(function(r){ return r.issued; })
         };
       }

@@ -78,11 +78,7 @@
       hoverWire(host.querySelector(".chart"), items, fmt);
     }
   };
-  function lastMonths(n){
-    var out = [], d = new Date(); d.setDate(1);
-    for (var i = n - 1; i >= 0; i--) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(x.toISOString().slice(0,7)); }
-    return out;
-  }
+  var lastMonths = A.monthsBack;
   function byMonth(rows, key, months){
     var m = {}; rows.forEach(function(r){ var k = A.month(r[key]); if (k) m[k] = (m[k]||0)+1; });
     return months.map(function(mo){ return { label: mo.slice(5) + "/" + mo.slice(2,4), value: m[mo] || 0, extra: mo }; });
@@ -139,23 +135,39 @@
   // ------------------------------------------------------------
   // Dashboard
   // ------------------------------------------------------------
+  // What a person opening the panel should do first, each with the page that fixes it.
+  function attention(d){
+    var items = [], now = Date.now(), soon = now + 14 * 864e5, later = now + 30 * 864e5;
+    function add(n, text, href){ if (n) items.push('<li><a href="' + esc(href) + '"><b>' + n + "</b> " + esc(text) + "</a></li>"); }
+    var live = d.cohorts.filter(function(k){ return k.status === "scheduled" || k.status === "running"; });
+    add(d.leads.filter(function(l){ return l.status === "new"; }).length, "new enquiries nobody has answered", "#/leads?status=new");
+    add(live.filter(function(k){ return !k.trainer_id; }).length, "cohorts with no trainer", "#/cohorts");
+    add(live.filter(function(k){ return !(d.sessionsPerCohort[k.id] || 0); }).length, "cohorts with no sessions on the calendar", "#/cohorts");
+    add(live.filter(function(k){ var t = k.starts_at ? new Date(k.starts_at).getTime() : 0; return t && t > now && t < soon; }).length, "cohorts starting in the next 14 days", "#/cohorts");
+    add(d.courses.filter(function(c){ return c.is_published && !(d.lessonsPerCourse[c.id] || 0) && c.format !== "live" && c.format !== "site"; }).length, "visible self-paced courses with no lessons", "#/courses");
+    add(d.certs.filter(function(c){ return c.is_valid && c.valid_until && new Date(c.valid_until).getTime() > now && new Date(c.valid_until).getTime() < later; }).length, "certificates that expire within 30 days", "#/certificates");
+    add(d.profiles.filter(function(p){ return p.role === "client_admin" && !p.org_id; }).length, "company leads with no company", "#/accounts?role=client_admin");
+    return '<div class="panel attn"><h3>Needs attention</h3>' + (items.length ? "<ul>" + items.join("") + "</ul>" : '<div class="pad muted">Nothing needs attention right now.</div>') + "</div>";
+  }
+
   A.views.dashboard = function(){
     var d = D(), out = A.out;
     var completed = d.enrols.filter(function(e){ return e.status === "completed"; }).length;
     var active = d.enrols.length - completed;
     var avg = d.enrols.length ? Math.round(d.enrols.reduce(function(s,e){ return s + (Number(e.progress_pct)||0); },0) / d.enrols.length) : 0;
-    var validCerts = d.certs.filter(function(c){ return c.is_valid; }).length;
+    var validCerts = d.certs.filter(A.certOk).length;
     var newLeads = d.leads.filter(function(l){ return l.status === "new"; }).length;
     var staff = (d.roleCounts.admin||0) + (d.roleCounts.super_admin||0);
 
     var html = A.pageHead("Dashboard", "Everything on the platform, as of right now.");
     html += '<div id="setup"></div>';
+    html += attention(d);
     html += '<div class="tiles">' +
       A.tile(d.profiles.length, "Accounts", true) + A.tile(d.roleCounts.learner||0, "Learners") + A.tile(staff, "Staff") +
       A.tile(d.roleCounts.trainer||0, "Trainers") + A.tile(d.orgs.length, "Companies") + A.tile(d.courses.length, "Courses") +
       A.tile(d.lessons.length, "Lessons") + A.tile(d.enrols.length, "Enrolments") + A.tile(active, "In progress") +
       A.tile(completed, "Completed") + A.tile(avg + "%", "Avg progress") + A.tile(validCerts, "Certificates") +
-      A.tile(d.leads.length, "Leads") + A.tile(newLeads, "New leads") + "</div>";
+      A.tile(d.leads.length, "Enquiries", false, "#/leads") + A.tile(newLeads, "New enquiries", false, "#/leads?status=new") + "</div>";
     html += '<div class="grid2">' +
       '<div class="panel"><h3>New accounts by month</h3><div class="pad" id="c1"></div></div>' +
       '<div class="panel"><h3>Enrolments by month</h3><div class="pad" id="c2"></div></div>' +
@@ -241,6 +253,7 @@
     function repaint(){ var r = A.qval("role"), o = A.qval("org"), q = A.qval("q"); paint(); if (A.el("role")) A.el("role").value = r; if (A.el("org")) A.el("org").value = o; if (A.el("q")) A.el("q").value = q; }
     paint();
     if (A.el("role")) A.el("role").value = A.params.role || "";
+    if (A.params.org && A.el("org")) { A.el("org").value = A.params.org; repaint(); }
 
     async function createAccount(){
       await A.form({
@@ -371,7 +384,7 @@
     ];
     function rows(){ return A.filterRows(d.courses, A.qval("q"), ["id","domain","level","format","keywords", function(r){ return A.L(r,"title"); }]); }
     function paint(){
-      A.out.innerHTML = A.pageHead("Courses", "The catalogue. Hidden courses disappear from the public site and the learner catalogue.", '<button class="btn accent" id="add">+ New course</button>') +
+      A.out.innerHTML = A.pageHead("Courses", "The catalogue. Hidden courses disappear from the learner portal. The public website lists its courses separately.", '<button class="btn accent" id="add">+ New course</button>') +
         A.searchBar("Search title, id, domain, keywords…", true) + '<div class="panel">' + A.table("courses", cols, rows(), "No courses.") + "</div>";
       A.wireCommon(paint); A.wireSort("courses", paint); A.wireCsv("bassera-courses.csv", cols, rows);
       A.el("add").addEventListener("click", function(){ courseForm(null); });
@@ -396,7 +409,7 @@
         { k:"keywords", label:"Keywords", hint:"Space-separated, used by the course search." },
         { k:"valid_for_months", label:"Certificate valid for (months)", type:"number", hint:"Leave empty if the certificate never expires. Sets valid_until on every certificate issued for this course." },
         { k:"has_certificate", label:"Issues a certificate on completion", type:"checkbox" },
-        { k:"is_published", label:"Visible on the public site", type:"checkbox" }
+        { k:"is_published", label:"Visible in the learner portal", type:"checkbox" }
       ].filter(Boolean);
       await A.form({
         title: c ? "Edit " + A.L(c,"title") : "New course", submitLabel: c ? "Save" : "Create course", wide:true, fields:fields,
@@ -417,6 +430,8 @@
     }
     async function delCourse(c){
       var n = d.enrolsPerCourse[c.id] || 0, l = d.lessonsPerCourse[c.id] || 0;
+      var nc = d.certs.filter(function(x){ return x.course_id === c.id; }).length;
+      if (nc) { A.toast(nc + " certificate(s) were issued for this course, so it cannot be deleted. Set it to hidden instead.", true); return; }
       if (!await A.confirm({ title:"Delete " + A.L(c,"title") + "?", text:"This removes its " + l + " lesson(s) and " + n + " enrolment(s), including all progress. Certificates already issued stay on record.", sub:"If you just want it off the site, set it to hidden instead.", label:"Delete course", danger:true })) return;
       await guarded(async function(){ await A.remove("courses", "id=eq." + A.q(c.id)); await A.reload(); }, "Course deleted");
     }
@@ -518,16 +533,25 @@
     function repaint(){ var s = { st:A.qval("st"), co:A.qval("co"), og:A.qval("og"), q:A.qval("q") }; paint(); Object.keys(s).forEach(function(k){ if (A.el(k)) A.el(k).value = s[k]; }); }
     paint();
     async function addEnrol(){
+      var learners = personOptions(function(p){ return p.role === "learner" || p.role === "client_admin"; });
       await A.form({
         title:"Enrol someone", submitLabel:"Enrol",
+        intro:"Enrol one person, or everyone in a company on the same course in one step. People already on the course are skipped.",
         fields:[
-          { k:"user_id", label:"Learner", type:"select", options: personOptions(), required:true },
+          { k:"who", label:"Who", type:"select", options:[{ v:"one", l:"One person" }, { v:"company", l:"Everyone in a company" }] },
+          { k:"user_id", label:"Learner", type:"select", options: learners, showIf:function(v){ return v.who === "one"; } },
+          { k:"org_id", label:"Company", type:"select", options: d.orgs.filter(function(o){ return o.type !== "platform"; }).map(function(o){ return { v:o.id, l:o.name + " (" + (d.membersPerOrg[o.id] || 0) + " people)" }; }), showIf:function(v){ return v.who === "company"; } },
           { k:"course_id", label:"Course", type:"select", options: courseOptions(), required:true }
         ],
         onSubmit: async function(v){
-          if (d.enrols.some(function(e){ return e.user_id === v.user_id && e.course_id === v.course_id; })) throw new Error("Already enrolled in that course");
-          await A.insert("enrollments", { user_id:v.user_id, course_id:v.course_id, assigned_by:A.me.id });
-          await A.reload(); A.toast("Enrolled");
+          var people = v.who === "company"
+            ? d.profiles.filter(function(p){ return p.org_id === v.org_id && (p.role === "learner" || p.role === "client_admin"); })
+            : [d.profById[v.user_id]].filter(Boolean);
+          if (!people.length) throw new Error(v.who === "company" ? "That company has no learners yet" : "Pick a learner");
+          var fresh = people.filter(function(p){ return !d.enrols.some(function(e){ return e.user_id === p.id && e.course_id === v.course_id; }); });
+          if (!fresh.length) throw new Error(v.who === "company" ? "Everyone in that company is already on this course" : "Already enrolled in that course");
+          await A.insert("enrollments", fresh.map(function(p){ return { user_id:p.id, course_id:v.course_id, assigned_by:A.me.id }; }));
+          await A.reload(); A.toast(fresh.length === 1 ? "Enrolled" : "Enrolled " + fresh.length + " people" + (people.length > fresh.length ? " (" + (people.length - fresh.length) + " already on the course)" : ""));
         }
       });
     }
@@ -632,9 +656,11 @@
           { k:"score", label:"Score %", type:"number", half:true }, { k:"issued_on", label:"Issued on", type:"date", required:true, half:true },
           { k:"code", label:"Code", required:true, hint:"Must be unique.", validate:function(v){ return byCode[v] ? "That code is already used" : null; } }
         ],
-        values:{ issued_on:new Date().toISOString().slice(0,10), code:newCode() },
+        values:{ issued_on:A.today(), code:newCode() },
         onSubmit: async function(v){
-          var body = { code:v.code.trim().toUpperCase(), holder_name:v.holder_name.trim(), course_id:v.course_id, issued_on:v.issued_on, score:v.score, user_id:v.user_id || null, is_valid:true };
+          var course = d.courseById[v.course_id], until = null;
+          if (course && course.valid_for_months) { var x = new Date(v.issued_on + "T00:00:00"); x.setMonth(x.getMonth() + Number(course.valid_for_months)); until = A.date(x); }
+          var body = { code:v.code.trim().toUpperCase(), holder_name:v.holder_name.trim(), course_id:v.course_id, issued_on:v.issued_on, score:v.score, user_id:v.user_id || null, is_valid:true, valid_until:until };
           await A.insert("certificates", body); await A.reload(); A.toast("Certificate issued");
         }
       });
@@ -648,47 +674,87 @@
   // ------------------------------------------------------------
   // Leads
   // ------------------------------------------------------------
+  // What kind of enquiry it was, read from the line the site writes in `interest`.
+  function leadKind(l){
+    var i = l.interest || "";
+    if (/^Registration/i.test(i)) return "Registration";
+    if (/^In-house proposal/i.test(i)) return "Company proposal";
+    if (/^Call me back/i.test(i)) return "Call back";
+    if (/^Brochure/i.test(i)) return "Brochure";
+    if (/^Quick enquiry/i.test(i)) return "Quick enquiry";
+    return "Enquiry";
+  }
+  var LEAD_KINDS = ["Registration", "Company proposal", "Call back", "Quick enquiry", "Brochure", "Enquiry"];
+  function leadPhone(l){ var m = /(?:^|\n)(?:Phone|Requested by|Registered by):[^\n]*?(\+?[0-9][0-9 ()\-]{6,18}[0-9])/.exec(l.message || ""); return m ? m[1].trim() : ""; }
   A.views.leads = function(){
     var d = D(), byId = {}; d.leads.forEach(function(l){ byId[l.id] = l; });
     var cols = [
-      { k:"created_at", label:"Received", cls:"num muted", cell:function(r){ return A.date(r.created_at); } },
+      { k:"created_at", label:"Received", cls:"num muted", cell:function(r){ return A.when(r.created_at); } },
+      { k:"kind", label:"Kind", val:leadKind, cell:function(r){ return A.pill(leadKind(r), r.status === "new" ? "warn" : "mute"); } },
       { k:"name", label:"Name" }, { k:"company", label:"Company", cls:"muted", cell:function(r){ return esc(r.company || "—"); } },
       { k:"email", label:"Email", cls:"muted", cell:function(r){ return '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + "</a>"; } },
-      { k:"interest", label:"Interest", cls:"muted", cell:function(r){ return esc(r.interest || "—"); } },
-      { k:"message", label:"Message", cls:"wrap muted", cell:function(r){ return esc(A.clip(r.message, 140)) || "—"; } },
-      { k:"source", label:"Source", cls:"muted", cell:function(r){ return esc(r.source || "—"); } },
+      { k:"interest", label:"About", cls:"wrap muted", cell:function(r){ return esc(A.clip(r.interest, 70) || "—"); } },
       { k:"status", label:"Status", cell:function(r){ return miniSelect("status", r.id, LEAD_STATUSES, r.status); } },
-      { k:"_act", label:"", cls:"act", cell:function(r){ return A.btn("view", r.id, "Open") + A.btn("del", r.id, "Delete", "danger"); } }
+      { k:"_act", label:"", cls:"act", cell:function(r){ return A.btn("view", r.id, "Open", "light keep-rw") + A.btn("del", r.id, "Delete", "danger"); } }
     ];
-    function rows(){ var st = A.qval("st"), list = st ? d.leads.filter(function(l){ return l.status === st; }) : d.leads; return A.filterRows(list, A.qval("q"), ["name","company","email","interest","message","source","status"]); }
+    function rows(){
+      var st = A.qval("st"), kd = A.qval("kd"), list = d.leads;
+      if (st) list = list.filter(function(l){ return l.status === st; });
+      if (kd) list = list.filter(function(l){ return leadKind(l) === kd; });
+      return A.filterRows(list, A.qval("q"), ["name","company","email","interest","message","source","status"]);
+    }
     function paint(){
-      var f = '<select id="st"><option value="">All statuses</option>' + LEAD_STATUSES.map(function(s){ return '<option value="' + s.v + '">' + s.l + "</option>"; }).join("") + "</select>";
-      A.out.innerHTML = A.pageHead("Leads", "Enquiries from the contact form, plus any you add by hand.", '<button class="btn accent" id="add">+ Add lead</button>') +
-        A.searchBar("Search name, company, email, message…", true, f) + '<div class="panel">' + A.table("leads", cols, rows(), "No enquiries yet.") + "</div>";
-      A.wireCommon(repaint); A.wireSort("leads", repaint); A.wireCsv("bassera-leads.csv", cols, rows);
-      A.keepSelect("st", repaint);
+      var f = '<select id="st" aria-label="Status"><option value="">All statuses</option>' + LEAD_STATUSES.map(function(s){ return '<option value="' + s.v + '">' + s.l + "</option>"; }).join("") + "</select>" +
+              '<select id="kd" aria-label="Kind"><option value="">All kinds</option>' + LEAD_KINDS.map(function(s){ return '<option value="' + s + '">' + s + "</option>"; }).join("") + "</select>";
+      A.out.innerHTML = A.pageHead("Enquiries", "Everything the website forms send: registrations, company proposals, call-backs, questions. Open one to read it in full.", '<button class="btn accent" id="add">+ Add enquiry</button>') +
+        A.searchBar("Search name, company, email, message…", true, f) + '<div class="panel">' + A.table("leads", cols, rows(), "No enquiries match.") + "</div>";
+      A.wireCommon(repaint); A.wireSort("leads", repaint); A.wireCsv("bassera-enquiries.csv", cols, rows);
+      A.keepSelect("st", repaint); A.keepSelect("kd", repaint);
       A.el("add").addEventListener("click", addLead);
-      A.actions({ view:function(l){ A.showJson("Lead from " + l.name, l); }, del: delLead }, function(k){ return byId[k]; });
+      A.actions({ view:openLead, del: delLead }, function(k){ return byId[k]; });
       changes({ status: async function(l, sel){
         var prev = l.status; sel.disabled = true;
-        try { await A.patch("leads", "id=eq." + A.q(l.id), { status:sel.value }); l.status = sel.value; A.toast("Lead marked " + sel.value); }
-        catch(e){ sel.value = prev; A.toast(/qualified/.test(sel.value) && /check/.test(e.message) ? "The database does not accept 'qualified' until the migration is applied" : e.message, true); }
+        try { await A.patch("leads", "id=eq." + A.q(l.id), { status:sel.value }); l.status = sel.value; A.toast("Marked " + sel.value); }
+        catch(e){ sel.value = prev; A.toast(e.message, true); }
         sel.disabled = false;
       } }, function(k){ return byId[k]; });
     }
-    function repaint(){ var s = A.qval("st"), q = A.qval("q"); paint(); if (A.el("st")) A.el("st").value = s; if (A.el("q")) A.el("q").value = q; }
+    function repaint(){ var s = { st:A.qval("st"), kd:A.qval("kd"), q:A.qval("q") }; paint(); Object.keys(s).forEach(function(k){ if (A.el(k)) A.el(k).value = s[k]; }); }
     paint();
+    if (A.params.status && A.el("st")) { A.el("st").value = A.params.status; repaint(); }
+
+    function openLead(l){
+      var phone = leadPhone(l);
+      function row(label, html){ return "<dt>" + esc(label) + "</dt><dd>" + html + "</dd>"; }
+      var html = '<dl class="facts">' +
+        row("Received", esc(A.when(l.created_at))) + row("Kind", esc(leadKind(l))) + row("Name", esc(l.name)) +
+        (l.company ? row("Company", esc(l.company)) : "") +
+        row("Email", '<a href="mailto:' + esc(l.email) + '">' + esc(l.email) + "</a>") +
+        (phone ? row("Phone", '<a href="tel:' + esc(phone.replace(/[^0-9+]/g, "")) + '" dir="ltr">' + esc(phone) + "</a>") : "") +
+        row("About", esc(l.interest || "—")) + row("Status", esc(l.status)) + row("Came from", esc(l.source || "—")) + "</dl>" +
+        (l.message ? '<h4 class="msg-h">What they wrote</h4><div class="msg" dir="auto">' + esc(l.message) + "</div>" : "") +
+        '<div class="row-btns"><a class="btn" href="mailto:' + esc(l.email) + "?subject=" + encodeURIComponent("Bassera: your enquiry") + '">Reply by email</a>' +
+        (l.status === "new" ? ' <button class="btn light" id="mkContacted" type="button">Mark as contacted</button>' : "") + "</div>";
+      var ov = A.showHtml("Enquiry from " + l.name, html, true);
+      var b = ov.querySelector("#mkContacted");
+      if (b) b.addEventListener("click", async function(){
+        b.disabled = true;
+        try { await A.patch("leads", "id=eq." + A.q(l.id), { status:"contacted" }); l.status = "contacted"; ov.close(); A.toast("Marked contacted"); repaint(); }
+        catch(e){ A.toast(e.message, true); b.disabled = false; }
+      });
+    }
     async function addLead(){
-      await A.form({ title:"Add a lead", submitLabel:"Add",
+      await A.form({ title:"Add an enquiry", submitLabel:"Add", intro:"For an enquiry that came by phone, WhatsApp or in person.",
         fields:[{ k:"name", label:"Name", required:true, half:true }, { k:"company", label:"Company", half:true }, { k:"email", label:"Email", type:"email", required:true, half:true },
-                { k:"interest", label:"Interest", half:true }, { k:"message", label:"Notes", type:"textarea", rows:3 }, { k:"source", label:"Source", value:"manual", half:true },
+                { k:"interest", label:"About", half:true }, { k:"message", label:"Notes", type:"textarea", rows:3 }, { k:"source", label:"Came from", value:"manual", half:true },
                 { k:"status", label:"Status", type:"select", options:LEAD_STATUSES, value:"new", half:true }],
-        onSubmit: async function(v){ await A.insert("leads", { name:v.name, company:v.company || null, email:v.email, interest:v.interest || null, message:v.message || null, source:v.source || "manual", status:v.status }); await A.reload(); A.toast("Lead added"); }
+        values:{ source:"manual", status:"new" },
+        onSubmit: async function(v){ await A.insert("leads", { name:v.name, company:v.company || null, email:v.email, interest:v.interest || null, message:v.message || null, source:v.source || "manual", status:v.status }); await A.reload(); A.toast("Enquiry added"); }
       });
     }
     async function delLead(l){
-      if (!await A.confirm({ title:"Delete lead?", text:l.name + " (" + l.email + ") is removed.", label:"Delete", danger:true })) return;
-      await guarded(async function(){ await A.remove("leads", "id=eq." + A.q(l.id)); await A.reload(); }, "Lead deleted");
+      if (!await A.confirm({ title:"Delete this enquiry?", text:l.name + " (" + l.email + ") is removed for good.", label:"Delete", danger:true })) return;
+      await guarded(async function(){ await A.remove("leads", "id=eq." + A.q(l.id)); await A.reload(); }, "Enquiry deleted");
     }
   };
 })(window.BA);

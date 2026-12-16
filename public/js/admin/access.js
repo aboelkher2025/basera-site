@@ -92,6 +92,14 @@
           var p = d.profById[id];
           var next = sel.value;
           var was = p ? p.role : "";
+          var who = p ? (p.full_name || p.email || "this account") : "this account";
+          var yes = await A.confirm({
+            title: "Change account type?",
+            text: who + " goes from " + (A.roleById[was] ? A.roleById[was].label : was) + " to " + (A.roleById[next] ? A.roleById[next].label : next) + ".",
+            sub: "Their pages in the control panel and portal change the next time they open it. " + (next === "admin" || next === "super_admin" ? "This gives them access to every account and every record." : ""),
+            label: "Change type", danger: next === "admin" || next === "super_admin"
+          });
+          if (!yes) { sel.value = was; return; }
           sel.disabled = true;
           try {
             await A.patch("profiles", "id=eq." + A.q(id), { role: next });

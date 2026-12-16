@@ -139,7 +139,7 @@
       var parts = s.getAttribute("data-key").split("|"), sid = parts[0], uid = parts[1], v = s.value;
       s.disabled = true;
       try {
-        if (!v) await A.remove("attendance", "session_id=eq." + A.q(sid) + "&user_id=eq." + A.q(uid));
+        if (!v) await A.remove("attendance", "session_id=eq." + A.q(sid) + "&user_id=eq." + A.q(uid), true);
         else await A.rest("attendance?on_conflict=session_id,user_id", { method:"POST", headers:{ "Prefer":"resolution=merge-duplicates,return=representation" }, body:{ session_id:sid, user_id:uid, status:v, marked_by:A.me.id } });
         await A.loadAll(true); A.toast("Attendance saved"); A.render(); return;
       } catch(e){ A.toast(e.message, true); }
@@ -285,7 +285,7 @@
     ];
     function rows(){ return A.filterRows(d.paths, A.qval("q"), ["slug","title_en","title_ar","summary_en","summary_ar"]); }
     function paint(){
-      A.out.innerHTML = A.pageHead("Learning paths", "Ordered programmes of courses. Published paths appear on the site and in the portal catalogue.", '<button class="btn accent" id="add">+ New path</button>') +
+      A.out.innerHTML = A.pageHead("Learning paths", "Ordered programmes of courses. Published paths appear in the learner portal.", '<button class="btn accent" id="add">+ New path</button>') +
         A.searchBar("Search paths…", true) + '<div class="panel">' + A.table("paths", cols, rows(), "No learning paths yet.") + "</div>";
       A.wireCommon(paint); A.wireSort("paths", paint); A.wireCsv("bassera-learning-paths.csv", cols, rows);
       A.el("add").addEventListener("click", function(){ pathForm(null); });
@@ -300,7 +300,7 @@
       { k:"slug", label:"Slug", hint:"Short id for links, e.g. hr-foundations", half:true, validate:function(v){ return v && !/^[a-z0-9-]{2,40}$/.test(v) ? "Lowercase letters, digits and dashes" : null; } },
       { k:"sort_order", label:"Order", type:"number", half:true },
       { k:"summary_en", label:"Summary (EN)", type:"textarea", rows:3 }, { k:"summary_ar", label:"Summary (AR)", type:"textarea", rows:3 },
-      { k:"is_published", label:"Visible on the site and in the catalogue", type:"checkbox" }
+      { k:"is_published", label:"Visible in the learner portal", type:"checkbox" }
     ].concat(d.courses.map(function(c){ return { k:"c_" + c.id, label:A.L(c,"title") + "  [" + c.id + "]", type:"checkbox" }; }));
     await A.form({
       title: p ? "Edit path" : "New learning path", submitLabel: p ? "Save" : "Create", wide:true, intro:"Tick the courses in this path; they are ordered by the course catalogue order.",
@@ -311,7 +311,7 @@
         if (p) await A.patch("learning_paths", "id=eq." + A.q(p.id), body);
         else { var rows = await A.insert("learning_paths", body); id = rows && rows[0] && rows[0].id; }
         if (!id) throw new Error("Could not read the new path id");
-        await A.remove("learning_path_courses", "path_id=eq." + A.q(id));
+        await A.remove("learning_path_courses", "path_id=eq." + A.q(id), true);
         var chosen = d.courses.filter(function(c){ return v["c_" + c.id]; });
         if (chosen.length) await A.insert("learning_path_courses", chosen.map(function(c){ return { path_id:id, course_id:c.id, sort_order:c.sort_order }; }));
         await A.reload(); A.toast(p ? "Saved" : "Path created");

@@ -69,7 +69,16 @@ window.BA = (function(){
     var d = new Date(s); if (isNaN(d.getTime())) return "—";
     return A.date(d) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   };
-  A.month = function(s){ var d = new Date(s); return isNaN(d.getTime()) ? "" : d.toISOString().slice(0,7); };
+  A.month = function(s){ var d = new Date(s); return isNaN(d.getTime()) ? "" : d.getFullYear() + "-" + pad2(d.getMonth() + 1); };
+  // The last n month keys (YYYY-MM), oldest first, in local time.
+  A.monthsBack = function(n){
+    var out = [], now = new Date();
+    for (var i = n - 1; i >= 0; i--) { var x = new Date(now.getFullYear(), now.getMonth() - i, 1); out.push(x.getFullYear() + "-" + pad2(x.getMonth() + 1)); }
+    return out;
+  };
+  A.today = function(){ return A.date(new Date()); };
+  // A certificate counts as valid only while it is not revoked and not past its expiry date.
+  A.certOk = function(c){ return !!(c && c.is_valid && (!c.valid_until || String(c.valid_until).slice(0, 10) >= A.today())); };
   A.clip = function(s, n){ s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n-1) + "…" : s; };
   A.num = function(n){ return Number(n || 0).toLocaleString("en-US"); };
   A.pct = function(a, b){ return b ? Math.round(a * 100 / b) : 0; };
@@ -183,14 +192,20 @@ window.BA = (function(){
     if (Array.isArray(rows) && rows.length === 0) throw new Error("Nothing was changed — your account may not be allowed to edit this.");
     return rows;
   };
-  A.remove = function(table, filter){ return A.rest(table + "?" + filter, { method:"DELETE" }); };
+  // Pass loose = true where removing nothing is fine (clearing a list that may already be empty).
+  A.remove = async function(table, filter, loose){
+    var rows = await A.rest(table + "?" + filter, { method:"DELETE", headers:{ "Prefer":"return=representation" } });
+    if (!loose && Array.isArray(rows) && rows.length === 0) throw new Error("Nothing was removed — your account may not be allowed to delete this, or it was already gone.");
+    return rows;
+  };
   A.q = encodeURIComponent;
 
   // Edge function call with the user's token.
-  A.fn = async function(name, body){
+  A.fn = async function(name, body, retried){
     var r = await fetchT(SB_URL + "/functions/v1/" + name, {
       method:"POST", headers: authHeaders(), body: JSON.stringify(body || {})
     });
+    if (r.status === 401 && !retried && A.session && await refreshSession()) return A.fn(name, body, true);
     var data = await r.json().catch(function(){ return {}; });
     if (!r.ok) {
       var e = new Error(data.error || data.message || ("Function error " + r.status));
@@ -409,7 +424,11 @@ window.BA = (function(){
     var p = Math.max(0, Math.min(100, Number(pct) || 0));
     return '<div class="prog"><div class="track"><div class="fill' + (p >= 100 ? " done" : "") + '" style="width:' + p + '%"></div></div><b>' + p + "%</b></div>";
   };
-  A.tile = function(n, label, accent){
+  A.tile = function(n, label, accent, href){
+    var h = tile0(n, label, accent);
+    return href ? '<a class="tile-link" href="' + A.esc(href) + '">' + h + "</a>" : h;
+  };
+  function tile0(n, label, accent){
     return '<div class="tile' + (accent ? " accent" : "") + '"><b>' + A.esc(n) + "</b><span>" + A.esc(label) + "</span></div>";
   };
   A.selectOptions = function(list, value, labelFn, valueFn, blank){
@@ -432,7 +451,8 @@ window.BA = (function(){
     html = html.replace("<header><h2>", '<header><h2 id="' + mid + '">');
     ov.innerHTML = '<div class="modal' + (wide ? " wide" : "") + '" role="dialog" aria-modal="true" aria-labelledby="' + mid + '">' + html + "</div>";
     document.body.appendChild(ov);
-    function close(){ ov.remove(); document.removeEventListener("keydown", esc); }
+    var opener = document.activeElement;
+    function close(){ ov.remove(); document.removeEventListener("keydown", esc); if (opener && opener.focus && document.contains(opener)) { try { opener.focus(); } catch(e){} } }
     function esc(e){ if (e.key === "Escape") { close(); if (ov._cancel) ov._cancel(); } }
     document.addEventListener("keydown", esc);
     ov.addEventListener("click", function(e){ if (e.target === ov) { close(); if (ov._cancel) ov._cancel(); } });
@@ -457,11 +477,11 @@ window.BA = (function(){
           }).join("") + "</select>";
         } else if (f.type === "textarea" || f.type === "json") {
           var txt = f.type === "json" ? (v == null ? "" : (typeof v === "string" ? v : JSON.stringify(v, null, 2))) : (v == null ? "" : v);
-          inner = '<textarea id="' + id + '" class="' + (f.type === "json" ? "code" : "") + '" rows="' + (f.rows || 4) + '" placeholder="' + A.esc(f.placeholder || "") + '">' + A.esc(txt) + "</textarea>";
+          inner = '<textarea id="' + id + '"' + (f.type === "json" ? ' dir="ltr"' : ' dir="auto"') + ' class="' + (f.type === "json" ? "code" : "") + '" rows="' + (f.rows || 4) + '" placeholder="' + A.esc(f.placeholder || "") + '">' + A.esc(txt) + "</textarea>";
         } else if (f.type === "checkbox") {
           inner = '<input type="checkbox" id="' + id + '"' + (v ? " checked" : "") + ">";
         } else {
-          inner = '<input type="' + (f.type || "text") + '" id="' + id + '" value="' + A.esc(v == null ? "" : v) + '" placeholder="' + A.esc(f.placeholder || "") + '"' +
+          inner = '<input type="' + (f.type || "text") + '" id="' + id + '"' + (!f.type || f.type === "text" ? ' dir="auto"' : "") + ' value="' + A.esc(v == null ? "" : v) + '" placeholder="' + A.esc(f.placeholder || "") + '"' +
                   (f.type === "number" ? ' step="' + (f.step || 1) + '"' : "") + (f.autocomplete ? ' autocomplete="' + f.autocomplete + '"' : "") + ">";
         }
         var block = f.type === "checkbox"
@@ -544,8 +564,13 @@ window.BA = (function(){
       ov._cancel = function(){ resolve(false); };
       ov.querySelector("#cno").addEventListener("click", function(){ ov.close(); resolve(false); });
       ov.querySelector("#cyes").addEventListener("click", function(){ ov.close(); resolve(true); });
-      setTimeout(function(){ ov.querySelector("#cyes").focus(); }, 30);
+      setTimeout(function(){ ov.querySelector(cfg.danger ? "#cno" : "#cyes").focus(); }, 30);
     });
+  };
+  A.showHtml = function(title, html, wide){
+    var ov = openModal("<header><h2>" + A.esc(title) + '</h2><button class="x" type="button" aria-label="Close">&times;</button></header><div class="body">' + html + "</div>", wide);
+    ov.querySelector(".x").addEventListener("click", function(){ ov.close(); });
+    return ov;
   };
   A.showJson = function(title, obj){
     openModal("<header><h2>" + A.esc(title) + '</h2><button class="x" type="button">&times;</button></header>' +
@@ -611,8 +636,8 @@ window.BA = (function(){
     { id:"modules",      label:"Modules",       group:"Catalogue", roles:["super_admin","admin","trainer"], count:function(D){ return D.modules.length; } },
     { id:"paths",        label:"Learning paths",group:"Catalogue", roles:["super_admin","admin"], count:function(D){ return D.paths.length; } },
     { id:"announcements",label:"Announcements", group:"Delivery",  roles:["super_admin","admin","trainer"], count:function(D){ return D.announcements.length; } },
-    { id:"leads",        label:"Leads",         group:"Marketing", roles:STAFF_ONLY, count:function(D){ return D.leads.length; } },
-    { id:"database",     label:"Database",      group:"System",    roles:STAFF_ONLY }
+    { id:"leads",        label:"Leads",         group:"Marketing", roles:STAFF_ONLY, count:function(D){ return D.leads.filter(function(l){ return l.status === "new"; }).length; } },
+    { id:"database",     label:"Database",      group:"System",    roles:["super_admin"] }
   ];
   A.routeById = {};
   A.ROUTES.forEach(function(r){ A.routeById[r.id] = r; });

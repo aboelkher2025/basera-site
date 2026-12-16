@@ -73,6 +73,7 @@
         edit:function(i){ rowForm(t, rows[i]); },
         del: async function(i){
           var r = rows[i];
+          if (table === "profiles") { A.toast("Delete accounts from the Accounts page, so the sign-in is removed too.", true); return; }
           if (!await A.confirm({ title:"Delete row from " + table + "?", text:t.pk.map(function(k){ return k + " = " + r[k]; }).join(", "), sub:"Foreign keys decide what else goes with it.", label:"Delete", danger:true })) return;
           try { await A.remove(table, pkFilter(t, r)); A.toast("Row deleted"); await A.loadAll(true); A.render(); }
           catch(e){ A.toast(e.message, true); }

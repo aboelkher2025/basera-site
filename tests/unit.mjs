@@ -169,6 +169,21 @@ eq("an unknown rule still reads plainly", A.explain({ code:"23514", message:'vio
 eq("a duplicate is explained", A.explain({ code:"23505" }), "That already exists. Each of these must be unique.");
 eq("other errors are left alone", A.explain({ message:"x" }), "");
 
+// dates are local (Saudi) time, certificates expire on their date
+{
+  const D = {};
+  vm.runInNewContext(cut(core, "  function pad2", "  A.clip = "), { A: D, Date });
+  const t = new Date();
+  const key = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0");
+  eq("this month's key is the local month", D.month(t.toISOString()), key);
+  eq("a late-evening UTC time keeps the local month", D.month(new Date(2026, 11, 31, 23, 30).toISOString()), "2026-12");
+  eq("twelve month keys end with this month", [D.monthsBack(12).length, D.monthsBack(12).pop()], [12, key]);
+  eq("a revoked certificate is not valid", D.certOk({ is_valid:false, valid_until:null }), false);
+  eq("a certificate with no expiry is valid", D.certOk({ is_valid:true, valid_until:null }), true);
+  eq("an expired certificate is not valid", D.certOk({ is_valid:true, valid_until:"2020-01-01" }), false);
+  eq("a certificate expiring today is still valid", D.certOk({ is_valid:true, valid_until:D.today() }), true);
+}
+
 // paging: a table larger than one API page is read completely
 {
   const B = { D:{} }; let calls = [];
