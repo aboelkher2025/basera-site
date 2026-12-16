@@ -101,6 +101,21 @@
       closed_note:"This course is no longer offered. Your record of it stays here.", closed_tag:"No longer offered",
       now_live:"Happening now", then_session:"After that", times_local:"Times are shown in your device's time zone.",
       cohort_cancelled:"This group was cancelled. Bassera will contact you about a new date.",
+      nav_live:"Live sessions", live_title:"Live workshops and sessions",
+      live_sub:"Choose a date and take a seat. Once you are registered, the meeting link or the venue appears on your course page.",
+      live_none:"No groups are open for sign-up right now.", live_none_cta:"Ask about the next dates", live_all:"All",
+      kind_workshop:"Workshop", kind_course:"Course group",
+      register:"Register", registering:"Registering…", registered:"You are registered",
+      run_open_seats:"Open seats", seats_n:"{n} seats left", seats_one:"1 seat left", seats_full:"Full",
+      trainer_is:"Trainer", date_tbd:"Date to be announced", run_other:"You are in another group of this course.",
+      run_release:"Release my seat", run_release_q:"Release your seat? You stay on the course and can pick another date.",
+      run_release_yes:"Release seat", run_keep:"Keep it",
+      run_joined:"You are registered. Your dates and link are on this page.", run_released:"Your seat is released. You are still on the course.",
+      run_err_full:"This group is now full. Pick another date.", run_err_other:"You are already in another group of this course. Release that seat first.",
+      run_err_company:"This group is for another company.", run_err_closed:"This group is no longer open for sign-up.",
+      run_placed:"Bassera or your company placed you in this group, so only they can move you.",
+      runs_for_course:"Dates you can register for", open_course:"Open the course",
+      track_start:"Start this track", track_done:"You are on every course of this track", track_err:"We could not start the track. Please try again.",
       open_doc:"Open the document", open_video:"Watch the video", new_tab:"opens in a new tab",
       lesson_fail:"We could not save this. Please try again.",
       q_missing:"Answer the highlighted questions, then check again.", q_right:"Correct", q_wrong:"Not correct",
@@ -210,6 +225,21 @@
       closed_note:"لم تعد هذه الدورة متاحة. سجلّك فيها محفوظ هنا.", closed_tag:"لم تعد متاحة",
       now_live:"تُعقد الآن", then_session:"ثم", times_local:"المواعيد معروضة بتوقيت جهازك.",
       cohort_cancelled:"أُلغيت هذه المجموعة. ستتواصل معك بصيرة لتحديد موعد جديد.",
+      nav_live:"الجلسات المباشرة", live_title:"ورش وجلسات مباشرة",
+      live_sub:"اختر موعداً واحجز مقعدك. بعد التسجيل يظهر رابط الاجتماع أو مكان الانعقاد في صفحة دورتك.",
+      live_none:"لا توجد مجموعات مفتوحة للتسجيل حالياً.", live_none_cta:"اسأل عن المواعيد القادمة", live_all:"الكل",
+      kind_workshop:"ورشة", kind_course:"مجموعة دورة",
+      register:"سجّل", registering:"جارٍ التسجيل…", registered:"أنت مسجّل",
+      run_open_seats:"مقاعد متاحة", seats_n:"متبقٍّ {n} مقاعد", seats_one:"متبقٍّ مقعد واحد", seats_full:"مكتملة",
+      trainer_is:"المدرّب", date_tbd:"الموعد يُعلن لاحقاً", run_other:"أنت في مجموعة أخرى من هذه الدورة.",
+      run_release:"أتخلّى عن مقعدي", run_release_q:"هل تتخلّى عن مقعدك؟ تبقى في الدورة ويمكنك اختيار موعد آخر.",
+      run_release_yes:"تخلَّ عن المقعد", run_keep:"أبقِه",
+      run_joined:"تم تسجيلك. المواعيد والرابط في هذه الصفحة.", run_released:"تم التخلّي عن المقعد. ما زلت في الدورة.",
+      run_err_full:"اكتملت هذه المجموعة. اختر موعداً آخر.", run_err_other:"أنت في مجموعة أخرى من هذه الدورة. تخلَّ عن ذلك المقعد أولاً.",
+      run_err_company:"هذه المجموعة مخصّصة لشركة أخرى.", run_err_closed:"لم تعد هذه المجموعة مفتوحة للتسجيل.",
+      run_placed:"وضعتك بصيرة أو شركتك في هذه المجموعة، لذا لا يستطيع نقلك غيرهما.",
+      runs_for_course:"مواعيد يمكنك التسجيل فيها", open_course:"افتح الدورة",
+      track_start:"ابدأ هذا المسار", track_done:"أنت مسجّل في كل دورات هذا المسار", track_err:"تعذّر بدء المسار. حاول مرة أخرى.",
       open_doc:"افتح المستند", open_video:"شاهد الفيديو", new_tab:"يفتح في تبويب جديد",
       lesson_fail:"تعذّر الحفظ. حاول مرة أخرى.",
       q_missing:"أجب عن الأسئلة المظلّلة ثم تحقق مرة أخرى.", q_right:"صحيح", q_wrong:"غير صحيح",
@@ -754,7 +784,7 @@
   // Where to go after signing in: the page that was asked for, else the dashboard.
   function wanted(){
     var h = ""; try { h = sessionStorage.getItem("basera_next") || ""; sessionStorage.removeItem("basera_next"); } catch (e) {}
-    return /^#\/(dashboard|catalogue|certificates|account|course|lesson)(\/|$)/.test(h) ? h : "#/dashboard";
+    return /^#\/(dashboard|catalogue|live|certificates|account|course|lesson)(\/|$)/.test(h) ? h : "#/dashboard";
   }
 
   async function submitAuth(isUp){
@@ -867,7 +897,7 @@
           (s.title ? " · " + esc(s.title) : "") + (k.location ? " · " + esc(k.location) : "") + '</p>' +
         ((live || i === 0) && safeUrl(k.meeting_url) ? '<p><a class="btn btn-primary btn-sm" href="' + esc(safeUrl(k.meeting_url)) + '" target="_blank" rel="noopener">' + esc(t("join_link")) + '</a></p>' : "") +
       '</div>';
-    }).join("") + '<p class="fine">' + esc(t("times_local")) + '</p></div>';
+    }).join("") + '<p class="fine">' + esc(t("times_local")) + ' <a class="linkish" href="#/live">' + esc(t("nav_live")) + '</a></p></div>';
 
     // A company code typed at sign-up that matched nothing used to be dropped without a word.
     var hello = takeNote(), missed = false;
@@ -890,6 +920,94 @@
   function sessionEnd(s){
     var end = new Date(s.ends_at || s.starts_at).getTime(), start = new Date(s.starts_at).getTime();
     return isNaN(end) ? start : Math.max(end, start);
+  }
+
+
+  // ---------- Live groups: workshops and course runs ----------
+  // The groups a person may sign up to come from open_runs(), which never carries the meeting link:
+  // the link is read from the person's own groups only.
+  function getRuns(courseId){
+    return rest("rpc/open_runs", { method: "POST", body: courseId ? { p_course: courseId } : {} }).catch(function(){ return null; });
+  }
+  function runError(err){
+    var m = String(err && err.message || "");
+    if (err && err.offline) return t("err_offline");
+    if (/another group/.test(m)) return t("run_err_other");
+    if (/full/.test(m)) return t("run_err_full");
+    if (/another company/.test(m)) return t("run_err_company");
+    if (/placed you/.test(m)) return t("run_placed");
+    if (/not open|finished/.test(m)) return t("run_err_closed");
+    return t("err_generic");
+  }
+  function seatsText(r){
+    if (r.capacity == null) return t("run_open_seats");
+    if (r.seats_left <= 0) return t("seats_full");
+    return r.seats_left === 1 ? t("seats_one") : t("seats_n").replace("{n}", r.seats_left);
+  }
+  function runDates(r){
+    if (!r.starts_at) return t("date_tbd");
+    var same = !r.ends_at || String(r.ends_at).slice(0, 10) === String(r.starts_at).slice(0, 10);
+    return fmtDay(r.starts_at) + (same ? "" : " – " + fmtDay(r.ends_at));
+  }
+  // ctx: { mine: cohort id -> my enrolment, byCourse: course id -> my enrolment, courses: course id -> course, link: cohort id -> meeting link, showCourse }
+  function runCard(r, ctx){
+    var inRun = ctx.mine[r.id], mineHere = ctx.byCourse[r.course_id];
+    var inOther = !inRun && mineHere && mineHere.cohort_id;
+    var own_ = inRun && (!inRun.assigned_by || inRun.assigned_by === uid());
+    var link = inRun ? safeUrl(ctx.link[r.id]) : "";
+    var full = r.capacity != null && r.seats_left <= 0;
+    var course = ctx.courses[r.course_id] || {};
+    var sess = (r.sessions || []).slice(0, 3);
+    var action;
+    if (inRun) {
+      action = '<span class="done-tag">✓ ' + esc(t("registered")) + '</span>' +
+        (link ? ' <a class="btn btn-primary btn-sm" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(t("join_link")) + '</a>' : "") +
+        (ctx.showCourse ? ' <a class="btn btn-ghost btn-sm" href="#/course/' + encodeURIComponent(r.course_id) + '">' + esc(t("open_course")) + '</a>' : "") +
+        (own_ ? ' <button class="linkish fine" type="button" data-leave="' + esc(r.id) + '">' + esc(t("run_release")) + '</button>' : "");
+    } else if (inOther) action = '<span class="fine">' + esc(t("run_other")) + '</span>';
+    else if (full) action = '<span class="done-tag off">' + esc(t("seats_full")) + '</span>';
+    else action = '<button class="btn btn-primary btn-sm" type="button" data-join="' + esc(r.id) + '" data-course="' + esc(r.course_id) + '">' + esc(t("register")) + '</button>';
+    return '<article class="card run">' +
+      '<div class="meta"><span>' + esc(t(r.kind === "workshop" ? "kind_workshop" : "kind_course")) + '</span><span>' + esc(t("fm_" + r.format)) + '</span><span>' + esc(seatsText(r)) + '</span></div>' +
+      '<h3>' + (ctx.showCourse ? '<a href="#/course/' + encodeURIComponent(r.course_id) + '">' + esc(L(course, "title") || r.course_id) + '</a>' : esc(r.title || runDates(r))) + '</h3>' +
+      (ctx.showCourse && r.title ? '<p>' + esc(r.title) + '</p>' : "") +
+      '<p class="run-when"><b>' + esc(runDates(r)) + '</b></p>' +
+      (sess.length ? '<ul class="run-sessions">' + sess.map(function(s){ return '<li>' + esc(fmtDate(s.starts_at)) + (s.title ? " · " + esc(s.title) : "") + '</li>'; }).join("") + '</ul>' : "") +
+      (r.location ? '<p class="fine">' + esc(r.location) + '</p>' : "") +
+      (r.trainer_name ? '<p class="fine">' + esc(t("trainer_is")) + ': ' + esc(r.trainer_name) + '</p>' : "") +
+      '<div class="foot">' + action + '</div>' +
+    '</article>';
+  }
+  function runContext(enrs, cohorts, courses, showCourse){
+    var ctx = { mine: {}, byCourse: {}, link: {}, courses: {}, showCourse: showCourse };
+    enrs.forEach(function(e){ ctx.byCourse[e.course_id] = e; if (e.cohort_id) ctx.mine[e.cohort_id] = e; });
+    cohorts.forEach(function(k){ ctx.link[k.id] = k.meeting_url; });
+    courses.forEach(function(c){ ctx.courses[c.id] = c; });
+    return ctx;
+  }
+  function flashNote(){
+    var k = takeNote();
+    return (k === "run_joined" || k === "run_released") ? '<div class="note ok" role="status">' + esc(t(k)) + '</div>' : "";
+  }
+  async function viewLive(){
+    busy();
+    var res = await Promise.all([getRuns(), getCourses(), getEnrollments(), getCohorts()]);
+    if (res[0] === null) throw new Error("runs unavailable");
+    var runs = res[0], ctx = runContext(res[2] || [], res[3] || [], res[1] || [], true);
+    var kinds = {}; runs.forEach(function(r){ kinds[r.kind] = true; });
+    function list(kind){
+      var shown = runs.filter(function(r){ return !kind || r.kind === kind; });
+      return shown.length ? '<div class="grid g2">' + shown.map(function(r){ return runCard(r, ctx); }).join("") + '</div>'
+        : '<div class="empty"><h3>' + esc(t("live_none")) + '</h3><p style="margin-top:14px"><a class="btn btn-primary" href="contact.html">' + esc(t("live_none_cta")) + '</a></p></div>';
+    }
+    show(
+      '<div class="page-head"><h1>' + esc(t("live_title")) + '</h1><p>' + esc(t("live_sub")) + '</p></div>' + flashNote() + '<div id="runMsg"></div>' +
+      (Object.keys(kinds).length > 1 ? '<div class="cat-search"><select id="runKind" aria-label="' + esc(t("live_title")) + '"><option value="">' + esc(t("live_all")) +
+        '</option><option value="workshop">' + esc(t("kind_workshop")) + '</option><option value="course">' + esc(t("kind_course")) + '</option></select></div>' : "") +
+      '<div id="runList">' + list("") + '</div>'
+    );
+    var sel = el("runKind");
+    if (sel) sel.addEventListener("change", function(){ el("runList").innerHTML = list(sel.value); });
   }
 
   // ---------- Catalogue ----------
@@ -922,9 +1040,11 @@
         '<div class="grid g2" style="margin-bottom:34px">' + paths.map(function(p){
           var cs = pathRows.filter(function(r){ return r.path_id === p.id; }).map(function(r){ return byCourse[r.course_id]; }).filter(Boolean);
           var doneN = cs.filter(function(c){ return mine[c.id] && mine[c.id].status === "completed"; }).length;
+          var notIn = cs.filter(function(c){ return !mine[c.id]; }).length;
           return '<article class="card path"><h3>' + esc(L(p, "title")) + '</h3>' + (L(p, "summary") ? '<p>' + esc(L(p, "summary")) + '</p>' : "") +
             '<ol class="path-steps">' + cs.map(function(c){ var e = mine[c.id]; return '<li class="' + (e && e.status === "completed" ? "done" : e ? "active" : "") + '"><a href="#/course/' + encodeURIComponent(c.id) + '">' + esc(L(c, "title")) + '</a></li>'; }).join("") + '</ol>' +
-            '<div class="prog-row"><div class="prog' + (cs.length && doneN === cs.length ? " done" : "") + '"><i style="width:' + (cs.length ? Math.round(doneN * 100 / cs.length) : 0) + '%"></i></div><span>' + doneN + ' / ' + cs.length + ' ' + esc(t("path_courses")) + '</span></div></article>';
+            '<div class="prog-row"><div class="prog' + (cs.length && doneN === cs.length ? " done" : "") + '"><i style="width:' + (cs.length ? Math.round(doneN * 100 / cs.length) : 0) + '%"></i></div><span>' + doneN + ' / ' + cs.length + ' ' + esc(t("path_courses")) + '</span></div>' +
+            (cs.length ? '<p style="margin-top:14px">' + (notIn ? '<button class="btn btn-primary btn-sm" type="button" data-track="' + esc(p.id) + '">' + esc(t("track_start")) + '</button>' : '<span class="done-tag">' + esc(t("track_done")) + '</span>') + '</p>' : "") + '</article>';
         }).join("") + '</div>';
     }
 
@@ -958,7 +1078,7 @@
     var first = grid("");
     show(
       '<div class="page-head"><h1>' + esc(t("cat_title")) + '</h1><p>' + esc(t("cat_sub")) + '</p></div>' +
-      pathsBlock() +
+      '<div id="runMsg"></div>' + pathsBlock() +
       '<div class="cat-search"><input type="search" id="catSearch" placeholder="' + esc(t("cat_search")) + '" aria-label="' + esc(t("cat_search")) + '"></div>' +
       '<p class="sr" id="catCount" role="status" aria-live="polite"></p>' +
       '<div id="catGrid">' + first.html + '</div>'
@@ -1008,6 +1128,13 @@
         '<a class="btn btn-primary" href="#/catalogue">' + esc(t("browse")) + '</a></div>');
     }
     var withTrainer = course.format !== "self";
+    var flashHtml = flashNote();
+    var runs = withTrainer && !closed ? (await getRuns(courseId)) || [] : [];
+    function runsBlock(){
+      var ctx = runContext(enrs, cohorts, courses, false);
+      return '<h2 class="kicker" style="margin:6px 0 12px">' + esc(t("runs_for_course")) + '</h2><div id="runMsg"></div>' +
+        '<div class="grid g2" style="margin-bottom:26px">' + runs.map(function(r){ return runCard(r, ctx); }).join("") + '</div>';
+    }
     var head = function(back, label){
       return '<div class="page-head">' +
         '<div class="kicker"><a href="' + back + '" style="text-decoration:underline">' + esc(label) + '</a></div>' +
@@ -1020,7 +1147,7 @@
     if (!e) {
       show(
         head("#/catalogue", t("back_cat")) + facts(course) +
-        (withTrainer ? '<div class="note">' + esc(t("live_note")) + ' <a class="linkish" href="contact.html">' + esc(t("live_cta")) + '</a></div>' : "") +
+        flashHtml + (withTrainer ? (runs.length ? runsBlock() : '<div class="note">' + esc(t("live_note")) + ' <a class="linkish" href="contact.html">' + esc(t("live_cta")) + '</a></div>') : "") +
         '<div id="courseMsg"></div>' +
         '<p style="margin-bottom:26px"><button class="btn btn-primary" type="button" id="enrolBtn">' + esc(t("enrol_now")) + '</button></p>' +
         (lessons.length
@@ -1047,7 +1174,7 @@
     var lessonUrl = function(l){ return "#/lesson/" + encodeURIComponent(courseId) + "/" + encodeURIComponent(l.id); };
 
     show(
-      head("#/dashboard", t("back_dash")) + facts(course) +
+      head("#/dashboard", t("back_dash")) + facts(course) + flashHtml +
       (pct >= 100 ? '<div class="note ok"><b>' + esc(t("course_done")) + '.</b> ' + certLine(course) + '</div>' : "") +
       (closed ? '<div class="note">' + esc(t("closed_note")) + '</div>' : "") +
       '<div class="prog-row" style="margin-bottom:22px;max-width:460px">' +
@@ -1055,6 +1182,7 @@
         '<span>' + pct + '% ' + esc(t("complete_label")) + '</span>' +
       '</div>' +
       sessionBlock(e, cohorts, sessions) +
+      (!e.cohort_id && !closed && runs.length ? runsBlock() : "") +
       (nextUp
         ? '<p style="margin-bottom:24px"><a class="btn btn-primary" id="resumeBtn" href="' + lessonUrl(nextUp) + '">' +
             esc(prog.length ? t("resume") : t("start_with")) + '<span class="btn-sub">' + esc(L(nextUp, "title")) + '</span></a></p>'
@@ -1604,6 +1732,7 @@
       applyProfileLang(await getProfile().catch(function(){ return null; }));
       if (route === "dashboard")         await viewDashboard();
       else if (route === "catalogue")    await viewCatalogue();
+      else if (route === "live")         await viewLive();
       else if (route === "certificates") await viewCertificates();
       else if (route === "account")      await viewAccount();
       else if (route === "course")       await viewCourse(parts[1]);
@@ -1631,6 +1760,32 @@
         rest("profiles?id=eq." + encodeURIComponent(uid()), { method: "PATCH", body: { lang: b.dataset.lang } }).catch(function(){});
       }
     });
+  });
+  // One listener serves every register, release and track button, whichever screen drew them.
+  view.addEventListener("click", async function(ev){
+    var j = ev.target.closest("[data-join]"), lv = ev.target.closest("[data-leave]"), ly = ev.target.closest("[data-leave-yes]");
+    var ln = ev.target.closest("[data-leave-no]"), tk = ev.target.closest("[data-track]");
+    var msg = el("runMsg");
+    function say(html){ if (msg) msg.innerHTML = html; }
+    if (j) {
+      var was = j.textContent; j.disabled = true; j.textContent = t("registering");
+      try { await rest("rpc/join_run", { method: "POST", body: { p_cohort: j.dataset.join } }); note("run_joined"); go("#/course/" + encodeURIComponent(j.dataset.course)); }
+      catch (err) { j.disabled = false; j.textContent = was; say('<div class="note bad" role="alert">' + esc(runError(err)) + '</div>'); }
+    } else if (lv) {
+      say('<div class="note" role="alertdialog" aria-label="' + esc(t("run_release")) + '">' + esc(t("run_release_q")) +
+        '<div class="row-btns"><button class="btn btn-dark btn-sm" type="button" data-leave-yes="' + esc(lv.dataset.leave) + '">' + esc(t("run_release_yes")) + '</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-leave-no>' + esc(t("run_keep")) + '</button></div></div>');
+      var no = view.querySelector("[data-leave-no]"); if (no) no.focus();
+    } else if (ln) { say(""); }
+    else if (ly) {
+      ly.disabled = true;
+      try { await rest("rpc/leave_run", { method: "POST", body: { p_cohort: ly.dataset.leaveYes } }); note("run_released"); render(); }
+      catch (err) { ly.disabled = false; say('<div class="note bad" role="alert">' + esc(runError(err)) + '</div>'); }
+    } else if (tk) {
+      tk.disabled = true;
+      try { await rest("rpc/enrol_track", { method: "POST", body: { p_path: tk.dataset.track } }); render(); }
+      catch (err) { tk.disabled = false; say('<div class="note bad" role="alert">' + esc(err && err.offline ? t("err_offline") : t("track_err")) + '</div>'); }
+    }
   });
   // Signing out ends the session on the server as well, so a copied token stops working, and
   // other open tabs (the control panel shares this sign-in) follow through the storage event.

@@ -82,7 +82,8 @@
       { id:"e3", user_id:"u-l1", course_id:"pm-live", cohort_id:"k1", org_id:"o-acme", status:"active", progress_pct:0, score:null, enrolled_at:at(-5 * day), completed_at:null },
       { id:"e4", user_id:"u-l2", course_id:"hr-101", cohort_id:null, org_id:"o-acme", status:"active", progress_pct:80, score:null, enrolled_at:at(-9 * day), completed_at:null },
       { id:"e5", user_id:"u-l2", course_id:"pm-live", cohort_id:"k1", org_id:"o-acme", status:"active", progress_pct:0, score:null, enrolled_at:at(-4 * day), completed_at:null },
-      { id:"e6", user_id:"u-l1", course_id:"old-1", cohort_id:null, org_id:"o-acme", status:"completed", progress_pct:100, score:null, enrolled_at:at(-300 * day), completed_at:at(-280 * day) }
+      { id:"e6", user_id:"u-l1", course_id:"old-1", cohort_id:null, org_id:"o-acme", status:"completed", progress_pct:100, score:null, enrolled_at:at(-300 * day), completed_at:at(-280 * day) },
+      { id:"e7", user_id:"u-l2", course_id:"fn-site", cohort_id:"k4", org_id:"o-acme", assigned_by:null, status:"active", progress_pct:0, score:null, enrolled_at:at(-2 * day), completed_at:null }
     ],
     lesson_progress:[
       { enrollment_id:"e1", lesson_id:"l1", score:null, completed_at:at(-19 * day) },
@@ -91,13 +92,16 @@
     ],
     cohorts:[
       { id:"k1", course_id:"pm-live", title:"Riyadh cohort, winter", format:"live", starts_at:at(-7 * day), ends_at:at(21 * day), location:"Riyadh, training room 2", meeting_url:"https://meet.example/k1", trainer_id:"u-tr", org_id:null, capacity:16, status:"running", notes:"staff note" },
-      { id:"k2", course_id:"fn-site", title:"Nour private run", format:"site", starts_at:at(10 * day), ends_at:at(12 * day), location:"Jeddah", meeting_url:"https://meet.example/k2", trainer_id:null, org_id:"o-nour", capacity:12, status:"scheduled", notes:"other company" }
+      { id:"k2", course_id:"fn-site", title:"Nour private run", format:"site", starts_at:at(10 * day), ends_at:at(12 * day), location:"Jeddah", meeting_url:"https://meet.example/k2", trainer_id:null, org_id:"o-nour", capacity:12, status:"scheduled", notes:"other company" },
+      { id:"k3", kind:"workshop", course_id:"fn-site", title:"Budgeting workshop, evening", format:"live", starts_at:at(14 * day), ends_at:at(14 * day + 2 * 36e5), location:null, meeting_url:"https://meet.example/k3", trainer_id:"u-tr", org_id:null, capacity:2, status:"scheduled", notes:"" },
+      { id:"k4", kind:"course", course_id:"fn-site", title:"Finance, Riyadh group", format:"site", starts_at:at(20 * day), ends_at:at(22 * day), location:"Riyadh", meeting_url:null, trainer_id:null, org_id:null, capacity:1, status:"scheduled", notes:"" }
     ],
     cohort_sessions:[
       { id:"s0", cohort_id:"k1", title:"Session 1", starts_at:at(-7 * day), ends_at:at(-7 * day + 2 * 36e5), sort_order:1 },
       { id:"s1", cohort_id:"k1", title:"Session 2", starts_at:at(-20 * 6e4), ends_at:at(100 * 6e4), sort_order:2 },
       { id:"s2", cohort_id:"k1", title:"Session 3", starts_at:at(7 * day), ends_at:at(7 * day + 2 * 36e5), sort_order:3 },
-      { id:"s9", cohort_id:"k2", title:"Private session", starts_at:at(10 * day), ends_at:at(10 * day + 36e5), sort_order:1 }
+      { id:"s9", cohort_id:"k2", title:"Private session", starts_at:at(10 * day), ends_at:at(10 * day + 36e5), sort_order:1 },
+      { id:"s10", cohort_id:"k3", title:"Evening session", starts_at:at(14 * day), ends_at:at(14 * day + 2 * 36e5), sort_order:1 }
     ],
     announcements:[
       { id:"a1", title_en:"Portal maintenance on Friday", title_ar:"صيانة المنصة يوم الجمعة", body_en:"The portal is offline from 02:00 to 03:00.\nSaved progress is not affected.", body_ar:"المنصة متوقفة من ٢ إلى ٣ صباحاً.\nالتقدم المحفوظ لا يتأثر.", audience:"all", org_id:null, cohort_id:null, published_at:at(-2 * day), expires_at:null },
@@ -199,6 +203,42 @@
         p2.org_id = o2.id; return ok(o2.name);
       }
       if (rpc[1] === "withdraw_enrolment") { var w = F.enrollments.filter(function(x){ return x.id === body.p_enrollment && x.user_id === id; })[0]; if (!w || w.progress_pct > 0) return err(400, "Cannot withdraw"); F.enrollments = F.enrollments.filter(function(x){ return x !== w; }); return ok(true); }
+      if (rpc[1] === "open_runs") {
+        var me0 = id ? prof(id) : null;
+        var list = F.cohorts.filter(function(k){
+          var c = F.courses.filter(function(x){ return x.id === k.course_id; })[0];
+          return (k.status === "scheduled" || k.status === "running") && c && c.is_published && (!k.org_id || (me0 && k.org_id === me0.org_id)) && (!body.p_course || k.course_id === body.p_course);
+        }).map(function(k){
+          var taken = F.enrollments.filter(function(e){ return e.cohort_id === k.id; }).length, tr = F.profiles.filter(function(p){ return p.id === k.trainer_id; })[0];
+          return { id:k.id, course_id:k.course_id, kind:k.kind || "course", title:k.title, format:k.format, starts_at:k.starts_at, ends_at:k.ends_at, location:k.location, status:k.status,
+            trainer_name: tr ? tr.full_name : null, capacity:k.capacity, seats_left: k.capacity == null ? null : Math.max(0, k.capacity - taken),
+            sessions: F.cohort_sessions.filter(function(s){ return s.cohort_id === k.id && new Date(s.ends_at || s.starts_at).getTime() >= Date.now(); }).slice(0, 6).map(function(s){ return { title:s.title, starts_at:s.starts_at, ends_at:s.ends_at }; }) };
+        });
+        return ok(list);
+      }
+      if (rpc[1] === "join_run") {
+        var k = F.cohorts.filter(function(x){ return x.id === body.p_cohort; })[0], me1 = prof(id);
+        if (!k || (k.status !== "scheduled" && k.status !== "running")) return err(400, "This group is not open for sign-up");
+        if (k.org_id && k.org_id !== me1.org_id) return err(400, "This group is for another company");
+        var en = F.enrollments.filter(function(e){ return e.user_id === id && e.course_id === k.course_id; })[0];
+        if (en && en.cohort_id === k.id) return ok("already");
+        if (en && en.cohort_id) return err(400, "You are already in another group for this course. Leave it first.");
+        if (k.capacity != null && F.enrollments.filter(function(e){ return e.cohort_id === k.id; }).length >= k.capacity) return err(400, "This group is full");
+        if (!en) { en = { id:"e" + Date.now(), user_id:id, course_id:k.course_id, cohort_id:null, org_id:me1.org_id, assigned_by:null, status:"active", progress_pct:0, score:null, enrolled_at:at(0), completed_at:null }; F.enrollments.push(en); }
+        en.cohort_id = k.id; return ok("joined");
+      }
+      if (rpc[1] === "leave_run") {
+        var en2 = F.enrollments.filter(function(e){ return e.user_id === id && e.cohort_id === body.p_cohort; })[0];
+        if (!en2) return err(400, "You are not in this group");
+        if (en2.assigned_by && en2.assigned_by !== id) return err(400, "Bassera or your company placed you in this group. Ask them to move you.");
+        en2.cohort_id = null; return ok(true);
+      }
+      if (rpc[1] === "enrol_track") {
+        var n = 0; F.learning_path_courses.filter(function(r){ return r.path_id === body.p_path; }).forEach(function(r){
+          if (!F.enrollments.some(function(e){ return e.user_id === id && e.course_id === r.course_id; })) { F.enrollments.push({ id:"e" + Date.now() + n, user_id:id, course_id:r.course_id, cohort_id:null, org_id:prof(id).org_id, assigned_by:null, status:"active", progress_pct:0, score:null, enrolled_at:at(0), completed_at:null }); n++; }
+        });
+        return ok(n);
+      }
       return err(404, "unmocked rpc " + rpc[1]);
     }
     var mm = url.match(/\/rest\/v1\/([a-z_]+)\??(.*)$/); if (!mm) return err(404, "unmocked " + url);

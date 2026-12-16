@@ -12,6 +12,7 @@
   function ownsCohort(k){ return canWrite() || (A.me.role === "trainer" && k.trainer_id === A.me.id); }
   async function guarded(fn, okMsg){ try { await fn(); if (okMsg) A.toast(okMsg); } catch(e){ A.toast(e.message, true); throw e; } }
   var FORMATS = [["live","Live online"],["site","On site"],["self","Self-paced"]].map(function(x){ return { v:x[0], l:x[1] }; });
+  var KINDS = [{ v:"course", l:"Course group" }, { v:"workshop", l:"Workshop" }];
   var STATUSES = ["draft","scheduled","running","completed","cancelled"].map(function(s){ return { v:s, l:s }; });
   var ATT = ["present","absent","late","excused"].map(function(s){ return { v:s, l:s }; });
   function courseOptions(){ return D().courses.map(function(c){ return { v:c.id, l:A.L(c,"title") + " [" + c.id + "]" }; }); }
@@ -27,6 +28,7 @@
     var seats = A.countBy(d.enrols, "cohort_id");
     var cols = [
       { k:"course", label:"Course", val:function(r){ return A.courseTitle(r.course_id); }, cell:function(r){ return esc(A.courseTitle(r.course_id)) + (r.title ? '<div class="muted" style="font-size:11px">' + esc(r.title) + "</div>" : ""); } },
+      { k:"kind", label:"Type", cls:"muted", cell:function(r){ return r.kind === "workshop" ? A.pill("workshop", "warn") : "Course group"; } },
       { k:"format", label:"Format", cls:"muted" },
       { k:"starts_at", label:"Starts", cls:"num muted", cell:function(r){ return dt(r.starts_at); } },
       { k:"ends_at", label:"Ends", cls:"num muted", cell:function(r){ return dt(r.ends_at); } },
@@ -60,8 +62,9 @@
       fields:[
         { k:"course_id", label:"Course", type:"select", options: courseOptions(), required:true, half:true },
         { k:"title", label:"Cohort name", hint:"Optional, e.g. March intake or Riyadh group B", half:true },
+        { k:"kind", label:"Type", type:"select", options:KINDS, half:true, hint:"A workshop is a one-off session people sign up to; a course group is a run of a course." },
         { k:"format", label:"Format", type:"select", options:FORMATS, half:true },
-        { k:"status", label:"Status", type:"select", options:STATUSES, half:true },
+        { k:"status", label:"Status", type:"select", options:STATUSES, half:true, hint:"Only scheduled or running groups with no company set are open to everyone for self sign-up." },
         { k:"starts_at", label:"Starts", type:"datetime-local", half:true },
         { k:"ends_at", label:"Ends", type:"datetime-local", half:true },
         { k:"location", label:"Venue", hint:"Room, building, city — for on-site runs", half:true },
@@ -71,9 +74,9 @@
         { k:"capacity", label:"Capacity", type:"number", half:true },
         { k:"notes", label:"Notes", type:"textarea", rows:3 }
       ],
-      values: k ? Object.assign({}, k, { starts_at: toLocalInput(k.starts_at), ends_at: toLocalInput(k.ends_at), trainer_id: k.trainer_id || "", org_id: k.org_id || "" }) : { format:"live", status:"scheduled", org_id:"", trainer_id:"" },
+      values: k ? Object.assign({}, k, { starts_at: toLocalInput(k.starts_at), ends_at: toLocalInput(k.ends_at), trainer_id: k.trainer_id || "", org_id: k.org_id || "" }) : { kind:"course", format:"live", status:"scheduled", org_id:"", trainer_id:"" },
       onSubmit: async function(v){
-        var body = { course_id:v.course_id, title:v.title || null, format:v.format, status:v.status, starts_at:fromLocalInput(v.starts_at), ends_at:fromLocalInput(v.ends_at),
+        var body = { course_id:v.course_id, kind:v.kind || "course", title:v.title || null, format:v.format, status:v.status, starts_at:fromLocalInput(v.starts_at), ends_at:fromLocalInput(v.ends_at),
                      location:v.location || null, meeting_url:v.meeting_url || null, trainer_id:v.trainer_id || null, org_id:v.org_id || null, capacity:v.capacity, notes:v.notes || null };
         if (k) await A.patch("cohorts", "id=eq." + A.q(k.id), body); else await A.insert("cohorts", body);
         await A.reload(); A.toast(k ? "Saved" : "Cohort created");
@@ -94,7 +97,7 @@
     var members = d.enrols.filter(function(e){ return e.cohort_id === k.id; });
     var att = {}; d.attendance.forEach(function(a){ att[a.session_id + "|" + a.user_id] = a; });
     var course = d.courseById[k.course_id];
-    var html = A.pageHead(cohortLabel(k), (course ? A.L(course,"title") + " · " : "") + k.format + (k.location ? " · " + k.location : "") + (k.trainer_id ? " · " + A.personName(k.trainer_id) : ""),
+    var html = A.pageHead(cohortLabel(k), (course ? A.L(course,"title") + " · " : "") + (k.kind === "workshop" ? "workshop · " : "") + k.format + (k.location ? " · " + k.location : "") + (k.trainer_id ? " · " + A.personName(k.trainer_id) : ""),
       '<a class="btn light" href="#/cohorts">← All cohorts</a>' + (canWrite() ? ' <button class="btn light" id="edit">Edit</button>' : ""));
     html += '<div class="tiles">' + A.tile(k.status, "Status") + A.tile(members.length + (k.capacity ? " / " + k.capacity : ""), "Seats") + A.tile(sessions.length, "Sessions") + A.tile(dt(k.starts_at), "Starts") + A.tile(dt(k.ends_at), "Ends") + "</div>";
     // sessions
@@ -108,9 +111,9 @@
     html += '<div class="panel"><h3>Roster &amp; attendance<span class="spacer"></span>' + (canWrite() ? '<button class="btn sm accent" id="addMember">+ Add learner</button>' : "") + "</h3>";
     if (!members.length) html += '<div class="empty">Nobody is in this cohort yet.' + (canWrite() ? " Add learners from the course’s enrolments." : "") + "</div>";
     else {
-      html += '<div class="scroll"><table><thead><tr><th>Learner</th><th>Company</th><th class="num">Progress</th>' + sessions.map(function(s, i){ return '<th title="' + esc(dt(s.starts_at)) + '">S' + (i+1) + "</th>"; }).join("") + "<th></th></tr></thead><tbody>";
+      html += '<div class="scroll"><table><thead><tr><th>Learner</th><th>Company</th><th>Joined</th><th class="num">Progress</th>' + sessions.map(function(s, i){ return '<th title="' + esc(dt(s.starts_at)) + '">S' + (i+1) + "</th>"; }).join("") + "<th></th></tr></thead><tbody>";
       html += members.map(function(m){
-        return "<tr><td>" + esc(A.personName(m.user_id)) + '</td><td class="muted">' + esc(A.orgName(m.org_id) || "—") + '</td><td class="num">' + m.progress_pct + "%</td>" +
+        return "<tr><td>" + esc(A.personName(m.user_id)) + '</td><td class="muted">' + esc(A.orgName(m.org_id) || "—") + '</td><td class="muted">' + (!m.assigned_by || m.assigned_by === m.user_id ? "Signed up" : "Placed by " + esc(A.personName(m.assigned_by))) + '</td><td class="num">' + m.progress_pct + "%</td>" +
           sessions.map(function(s){
             var a = att[s.id + "|" + m.user_id], v = a ? a.status : "";
             return "<td>" + (rw

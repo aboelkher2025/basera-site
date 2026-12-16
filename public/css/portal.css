@@ -341,3 +341,12 @@ main.wrap{padding-block:40px 72px}
 }
 @media print{ header::after{display:none} .stat .n{color:#000;background:none} }
 @media (forced-colors:active){ .stat .n{background:none;color:CanvasText;-webkit-text-fill-color:CanvasText} .btn{border:1px solid ButtonText} header::after{background:Highlight} }
+
+/* ---------- live groups: workshops and course runs ---------- */
+.run .run-when{margin:8px 0 4px}
+.run-sessions{margin:6px 0 10px;padding-inline-start:18px;font-size:.88rem;color:var(--ink-2)}
+.run-sessions li{margin:2px 0}
+.run .foot{flex-wrap:wrap;gap:8px 10px}
+.done-tag.off{background:rgba(93,101,146,.14);color:var(--ink-2)}
+.cat-search select{border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:#fff;min-height:44px;font:inherit}
+

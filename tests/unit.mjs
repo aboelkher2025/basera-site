@@ -272,5 +272,22 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
   eq("every field has a card photograph", codes.filter(c => !fs.existsSync(path.join(PUB, "img", "fields", c.toLowerCase() + ".webp"))), []);
 }
 
+// ---- live groups: sign-up errors read in plain words, and the rules live in the database ----
+{
+  const R = vm.runInNewContext(
+    "var t = function(k){ return k; };\n" + cut(portal, "  function runError(err){", "\n  }\n") + "\n  }\n" +
+    cut(portal, "  function seatsText(r){", "\n  }\n") + "\n  }\n({ runError, seatsText })", {});
+  eq("a full group is explained", R.runError(new Error("REST 400 This group is full")), "run_err_full");
+  eq("a second group of one course is explained", R.runError(new Error("REST 400 You are already in another group for this course. Leave it first.")), "run_err_other");
+  eq("another company's group is explained", R.runError(new Error("REST 400 This group is for another company")), "run_err_company");
+  eq("a finished group is explained", R.runError(new Error("REST 400 This group has already finished")), "run_err_closed");
+  eq("an offline error is explained", R.runError(Object.assign(new TypeError("x"), { offline: true })), "err_offline");
+  eq("seats left of 1 reads singular", R.seatsText({ capacity: 5, seats_left: 1 }), "seats_one");
+  eq("no capacity means open seats", R.seatsText({ capacity: null, seats_left: null }), "run_open_seats");
+  const mig = fs.readdirSync(path.join(PUB, "..", "supabase", "migrations")).filter(f => /live_runs/.test(f));
+  eq("the live-groups migration is saved in the repo", mig.length, 1);
+  eq("the portal can only join through the database function", /rest\("cohorts[^"]*", \{ method: "(POST|PATCH)"/.test(portal), false);
+}
+
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
 process.exit(failed ? 1 : 0);

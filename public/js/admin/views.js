@@ -141,6 +141,8 @@
     function add(n, text, href){ if (n) items.push('<li><a href="' + esc(href) + '"><b>' + n + "</b> " + esc(text) + "</a></li>"); }
     var live = d.cohorts.filter(function(k){ return k.status === "scheduled" || k.status === "running"; });
     add(d.leads.filter(function(l){ return l.status === "new"; }).length, "new enquiries nobody has answered", "#/leads?status=new");
+    var seatsTaken = A.countBy(d.enrols, "cohort_id");
+    add(live.filter(function(k){ return k.capacity && !k.org_id && (seatsTaken[k.id] || 0) >= k.capacity; }).length, "open groups that are full", "#/cohorts");
     add(live.filter(function(k){ return !k.trainer_id; }).length, "cohorts with no trainer", "#/cohorts");
     add(live.filter(function(k){ return !(d.sessionsPerCohort[k.id] || 0); }).length, "cohorts with no sessions on the calendar", "#/cohorts");
     add(live.filter(function(k){ var t = k.starts_at ? new Date(k.starts_at).getTime() : 0; return t && t > now && t < soon; }).length, "cohorts starting in the next 14 days", "#/cohorts");
@@ -148,6 +150,22 @@
     add(d.certs.filter(function(c){ return c.is_valid && c.valid_until && new Date(c.valid_until).getTime() > now && new Date(c.valid_until).getTime() < later; }).length, "certificates that expire within 30 days", "#/certificates");
     add(d.profiles.filter(function(p){ return p.role === "client_admin" && !p.org_id; }).length, "company leads with no company", "#/accounts?role=client_admin");
     return '<div class="panel attn"><h3>Needs attention</h3>' + (items.length ? "<ul>" + items.join("") + "</ul>" : '<div class="pad muted">Nothing needs attention right now.</div>') + "</div>";
+  }
+
+  // The next sessions on the calendar across every live group, with seats taken.
+  function upcoming(d){
+    var now = Date.now(), seats = A.countBy(d.enrols, "cohort_id");
+    var rows = d.sessions.map(function(s){ return { s:s, k:d.cohortById[s.cohort_id] }; })
+      .filter(function(x){ return x.k && (x.k.status === "scheduled" || x.k.status === "running") && new Date(x.s.ends_at || x.s.starts_at).getTime() >= now; })
+      .sort(function(a, b){ return (a.s.starts_at || "").localeCompare(b.s.starts_at || ""); }).slice(0, 6);
+    return '<div class="panel"><h3>Upcoming sessions<span class="spacer"></span><a class="btn sm light" href="#/cohorts">All cohorts</a></h3>' + (rows.length
+      ? '<div class="scroll"><table><tbody>' + rows.map(function(x){
+          var n = seats[x.k.id] || 0;
+          return '<tr><td class="num muted">' + A.when(x.s.starts_at) + "</td><td><a href=\"#/cohorts?cohort=" + esc(x.k.id) + '">' + esc(A.courseTitle(x.k.course_id)) + "</a>" +
+            (x.k.kind === "workshop" ? " " + A.pill("workshop", "warn") : "") + (x.s.title ? '<div class="muted" style="font-size:11px">' + esc(x.s.title) + "</div>" : "") + "</td>" +
+            '<td class="muted">' + esc(x.k.format === "live" ? "Online" : x.k.location || "On site") + '</td><td class="num">' + n + (x.k.capacity ? " / " + x.k.capacity : "") + " seats</td></tr>";
+        }).join("") + "</tbody></table></div>"
+      : '<div class="empty">No sessions are scheduled. Add a cohort with dates and it shows here.</div>') + "</div>";
   }
 
   A.views.dashboard = function(){
@@ -161,7 +179,7 @@
 
     var html = A.pageHead("Dashboard", "Everything on the platform, as of right now.");
     html += '<div id="setup"></div>';
-    html += attention(d);
+    html += attention(d) + upcoming(d);
     html += '<div class="tiles">' +
       A.tile(d.profiles.length, "Accounts", true) + A.tile(d.roleCounts.learner||0, "Learners") + A.tile(staff, "Staff") +
       A.tile(d.roleCounts.trainer||0, "Trainers") + A.tile(d.orgs.length, "Companies") + A.tile(d.courses.length, "Courses") +
@@ -536,22 +554,30 @@
       var learners = personOptions(function(p){ return p.role === "learner" || p.role === "client_admin"; });
       await A.form({
         title:"Enrol someone", submitLabel:"Enrol",
-        intro:"Enrol one person, or everyone in a company on the same course in one step. People already on the course are skipped.",
+        intro:"Enrol one person, or everyone in a company, on one course or on every course of a track. People already on a course are skipped.",
         fields:[
           { k:"who", label:"Who", type:"select", options:[{ v:"one", l:"One person" }, { v:"company", l:"Everyone in a company" }] },
           { k:"user_id", label:"Learner", type:"select", options: learners, showIf:function(v){ return v.who === "one"; } },
           { k:"org_id", label:"Company", type:"select", options: d.orgs.filter(function(o){ return o.type !== "platform"; }).map(function(o){ return { v:o.id, l:o.name + " (" + (d.membersPerOrg[o.id] || 0) + " people)" }; }), showIf:function(v){ return v.who === "company"; } },
-          { k:"course_id", label:"Course", type:"select", options: courseOptions(), required:true }
+          { k:"what", label:"On", type:"select", options:[{ v:"course", l:"One course" }, { v:"track", l:"A whole track" }] },
+          { k:"course_id", label:"Course", type:"select", options: courseOptions(), required:true, showIf:function(v){ return v.what !== "track"; } },
+          { k:"path_id", label:"Track", type:"select", options: d.paths.map(function(p){ return { v:p.id, l:A.L(p, "title") + " (" + ((d.pathCourses[p.id] || []).length) + " courses)" }; }), required:true, showIf:function(v){ return v.what === "track"; } }
         ],
         onSubmit: async function(v){
           var people = v.who === "company"
             ? d.profiles.filter(function(p){ return p.org_id === v.org_id && (p.role === "learner" || p.role === "client_admin"); })
             : [d.profById[v.user_id]].filter(Boolean);
           if (!people.length) throw new Error(v.who === "company" ? "That company has no learners yet" : "Pick a learner");
-          var fresh = people.filter(function(p){ return !d.enrols.some(function(e){ return e.user_id === p.id && e.course_id === v.course_id; }); });
-          if (!fresh.length) throw new Error(v.who === "company" ? "Everyone in that company is already on this course" : "Already enrolled in that course");
-          await A.insert("enrollments", fresh.map(function(p){ return { user_id:p.id, course_id:v.course_id, assigned_by:A.me.id }; }));
-          await A.reload(); A.toast(fresh.length === 1 ? "Enrolled" : "Enrolled " + fresh.length + " people" + (people.length > fresh.length ? " (" + (people.length - fresh.length) + " already on the course)" : ""));
+          var courseIds = v.what === "track" ? (d.pathCourses[v.path_id] || []).map(function(pc){ return pc.course_id; }).filter(function(id){ return d.courseById[id]; }) : [v.course_id];
+          if (!courseIds.length) throw new Error("That track has no courses yet");
+          var rows = [], people_n = {};
+          people.forEach(function(p){ courseIds.forEach(function(cid){
+            if (!d.enrols.some(function(e){ return e.user_id === p.id && e.course_id === cid; })) { rows.push({ user_id:p.id, course_id:cid, assigned_by:A.me.id }); people_n[p.id] = 1; }
+          }); });
+          if (!rows.length) throw new Error(v.who === "company" ? "Everyone in that company is already on these courses" : "Already enrolled in " + (v.what === "track" ? "every course of that track" : "that course"));
+          await A.insert("enrollments", rows);
+          var n = Object.keys(people_n).length;
+          await A.reload(); A.toast((n === 1 ? "Enrolled" : "Enrolled " + n + " people") + (courseIds.length > 1 ? " on " + rows.length + " course place" + (rows.length === 1 ? "" : "s") : "") + (people.length > n ? " (" + (people.length - n) + " already on everything)" : ""));
         }
       });
     }
