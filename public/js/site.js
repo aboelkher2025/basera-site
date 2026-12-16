@@ -78,7 +78,7 @@
     t_mgmt:"Management", t_trainers:"Trainers and consultants", empty_h:"This page is being prepared", empty_p:"It will appear here soon. In the meantime, ask us anything directly.",
     a_vision:"Vision", a_mission:"Mission", a_values:"Values", a_timeline:"Bassera timeline",
     sm_pages:"Pages", sm_courses:"Courses by field",
-    fd_prompt:"Choose a field, a level or a topic, then search.", v_ok:"Certificate is valid", v_no:"No certificate found with that code. Check it and try again.", v_empty:"Enter a certificate code first.", v_err:"Could not check right now. Try again in a moment."
+    fd_prompt:"Choose a field, a level or a topic, then search.", v_ok:"Certificate is valid", v_issued:"issued", v_until:"valid until", v_expired:"This certificate has expired", v_expired_on:"expired on", v_revoked:"This certificate has been withdrawn and is no longer valid", v_no:"No certificate found with that code. Check it and try again.", v_empty:"Enter a certificate code first.", v_err:"Could not check right now. Try again in a moment."
   };
   let LANG = "en";
   try { LANG = localStorage.getItem("basera_lang") === "ar" ? "ar" : "en"; } catch(e){}
@@ -886,7 +886,11 @@
       if (!code) { box.textContent = t("v_empty"); box.classList.add("no"); return; }
       try {
         const rows = await sbPost("rpc/verify_certificate", { p_code:code }), c = rows && rows[0];
-        if (c && c.is_valid) { box.innerHTML = "<b>" + esc(t("v_ok")) + "</b>" + esc(c.holder_name) + ", " + esc(LANG === "ar" ? c.course_title_ar : c.course_title_en) + ", " + esc(c.issued_on); box.classList.add("ok"); }
+        const who = c ? esc(c.holder_name) + ", " + esc(LANG === "ar" ? c.course_title_ar : c.course_title_en) + ", " + esc(t("v_issued")) + " " + esc(c.issued_on) : "";
+        const state = !c ? "" : c.status || (c.is_valid ? "valid" : "revoked");
+        if (state === "valid") { box.innerHTML = "<b>" + esc(t("v_ok")) + "</b><span>" + who + (c.valid_until ? ", " + esc(t("v_until")) + " " + esc(c.valid_until) : "") + "</span>"; box.classList.add("ok"); }
+        else if (state === "expired") { box.innerHTML = "<b>" + esc(t("v_expired")) + "</b><span>" + who + ", " + esc(t("v_expired_on")) + " " + esc(c.valid_until || "") + "</span>"; box.classList.add("no"); }
+        else if (state === "revoked") { box.innerHTML = "<b>" + esc(t("v_revoked")) + "</b><span>" + who + "</span>"; box.classList.add("no"); }
         else { box.textContent = t("v_no"); box.classList.add("no"); }
       } catch(e) { box.textContent = t("v_err"); box.classList.add("no"); }
     }

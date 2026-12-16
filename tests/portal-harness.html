@@ -77,7 +77,7 @@
       lesson("l8", "sl-self", 2, "Quick check", "اختبار سريع", "quiz", { quiz:quiz.slice(0, 2) })
     ],
     enrollments:[
-      { id:"e1", user_id:"u-l1", course_id:"hr-101", cohort_id:null, org_id:"o-acme", status:"active", progress_pct:40, score:null, enrolled_at:at(-20 * day), completed_at:null },
+      { id:"e1", user_id:"u-l1", course_id:"hr-101", cohort_id:null, org_id:"o-acme", assigned_by:"u-lead", status:"active", progress_pct:40, score:null, enrolled_at:at(-20 * day), completed_at:null },
       { id:"e2", user_id:"u-l1", course_id:"lead-201", cohort_id:null, org_id:"o-acme", status:"completed", progress_pct:100, score:90, enrolled_at:at(-60 * day), completed_at:at(-30 * day) },
       { id:"e3", user_id:"u-l1", course_id:"pm-live", cohort_id:"k1", org_id:"o-acme", status:"active", progress_pct:0, score:null, enrolled_at:at(-5 * day), completed_at:null },
       { id:"e4", user_id:"u-l2", course_id:"hr-101", cohort_id:null, org_id:"o-acme", status:"active", progress_pct:80, score:null, enrolled_at:at(-9 * day), completed_at:null },
@@ -124,7 +124,7 @@
     switch (table) {
       case "profiles": return r.id === id || (lead && r.org_id === p.org_id) || F.enrollments.some(function(e){ return e.user_id === r.id && trains.indexOf(e.cohort_id) >= 0; });
       case "organizations": return r.id === p.org_id;
-      case "courses": return r.is_published || r.trainer_id === id || F.enrollments.some(function(e){ return e.user_id === id && e.course_id === r.id; });
+      case "courses": return r.is_published || r.trainer_id === id || F.enrollments.some(function(e){ return e.user_id === id && e.course_id === r.id; });   // course_enrolled_read
       case "lessons": case "course_modules": return F.courses.some(function(c){ return c.id === r.course_id && (c.is_published || c.trainer_id === id); });
       case "enrollments": return r.user_id === id || (lead && r.org_id === p.org_id) || trains.indexOf(r.cohort_id) >= 0;
       case "lesson_progress": return F.enrollments.some(function(e){ return e.id === r.enrollment_id && canRead("enrollments", e); });

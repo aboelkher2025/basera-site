@@ -49,6 +49,30 @@
   }
   .menu-btn{display:none;font-size:1.4rem;line-height:1}
   .nav-out{display:none}
+  h1[tabindex="-1"]:focus{outline:none}
+  .fine{font-size:.8rem;color:var(--ink-2)}
+  .panel-list .fine{padding:10px 16px;border-top:1px solid var(--line);margin:0}
+  .ann p a{text-decoration:underline}
+  .live{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:100px;background:var(--ok);color:#fff;font-size:.72rem;font-weight:600;vertical-align:middle}
+  .meta span.off{background:#FBEDE9;color:var(--bad)}
+  a.stat{display:block;transition:border-color .15s var(--ease)} a.stat:hover{border-color:var(--petrol)}
+  .btn-sub{display:block;font-weight:400;font-size:.82rem;opacity:.9;margin-top:2px}
+  .toc-row{display:flex;gap:10px;align-items:flex-start;padding:11px 16px;border-top:1px solid var(--line);font-size:.93rem}
+  .row-btns{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px}
+  .done-tag{display:inline-block;padding:9px 16px;border-radius:var(--radius);background:#E9F3EE;color:var(--ok);font-weight:600}
+  .cert.off{opacity:.78} .cert.off .code{text-decoration:line-through}
+  .cert-state{font-weight:600} .cert-state.valid{color:var(--ok)} .cert-state.expired,.cert-state.revoked{color:var(--bad)}
+  .cert-line{font-size:.9rem;color:var(--ink-2)}
+  .cert-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:1}
+  .print-only{display:none}
+  .foot-links{display:flex;flex-wrap:wrap;gap:6px 18px} .foot-links a{text-decoration:underline}
+  @media print{
+    header,footer,.cert-actions,.fine{display:none !important}
+    .print-only{display:block}
+    body.print-cert .page-head,body.print-cert .cert:not(.print-me){display:none}
+    body.print-cert .grid{display:block}
+    .cert{break-inside:avoid;border:2px solid #101750;opacity:1}
+  }
   .linkish{font:inherit;color:inherit;text-decoration:underline;font-weight:600;padding:0;cursor:pointer}
   .linkish:disabled{opacity:.6;cursor:default}
 
@@ -156,7 +180,7 @@
 
   /* ---------- Lesson ---------- */
   .toc{border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;position:sticky;top:88px;background:#fff}
-  .toc h4{padding:13px 16px;background:var(--mint);font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--petrol)}
+  .toc h4,.toc h2{padding:13px 16px;background:var(--mint);font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--petrol)}
   [dir="rtl"] .toc h4{letter-spacing:0}
   .toc a{
     display:flex;gap:10px;align-items:flex-start;padding:12px 16px;
@@ -176,6 +200,14 @@
   /* ---------- Quiz ---------- */
   .q{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
   .q h4{font-size:1rem;font-weight:600;margin-bottom:12px}
+  fieldset.q{min-width:0;scroll-margin-top:96px}
+  .q legend{float:inline-start;width:100%;padding:0;font-size:1rem;font-weight:600;margin-bottom:12px}
+  .q legend + *{clear:both}
+  .q.need{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+  .opt .mark{margin-inline-start:auto;padding-inline-start:12px;font-size:.8rem;font-weight:600;white-space:nowrap}
+  .opt.right .mark{color:var(--ok)} .opt.wrong .mark{color:var(--bad)}
+  #quizMsg{scroll-margin-top:96px;outline:none}
+  #quizNeed .note{margin-bottom:14px}
   .opt{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:var(--radius);cursor:pointer;transition:background .15s var(--ease)}
   .opt:hover{background:var(--mint)}
   .opt input{margin-top:4px;flex:none;accent-color:var(--petrol)}
@@ -192,7 +224,7 @@
     width:120px;height:120px;border-radius:50%;background:rgba(45,91,255,.18);
   }
   .cert .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.05rem;font-weight:600;color:var(--petrol);letter-spacing:.04em}
-  .cert h3{font-size:1.15rem;font-weight:600;margin:6px 0 2px}
+  .cert h3,.cert h2{font-size:1.15rem;font-weight:600;margin:6px 0 2px}
 
   .empty{text-align:center;padding:56px 24px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--ink-2)}
   .empty h3{font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:6px}
@@ -206,6 +238,7 @@
   @media(max-width:900px){
     .split{grid-template-columns:1fr}
     .toc{position:static}
+    .lesson-split > .toc{order:2}        /* on a phone the lesson comes first, the list of lessons after it */
     .g3{grid-template-columns:repeat(2,1fr)}
   }
   @media(max-width:680px){
@@ -217,6 +250,8 @@
       border-bottom:1px solid var(--line-light);
     }
     .menu-btn{display:block;min-width:44px;min-height:44px}
+    .btn-sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+    .opt{padding-block:12px}
     .lang button{min-width:40px;min-height:40px}
     /* On a phone the avatar stays in the bar and Sign out moves into the menu. */
     .who #signOut{display:none}
@@ -236,7 +271,7 @@
   .session-card .btn{justify-self:start;margin-top:4px}
   .dash-split{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start}
   .panel-list{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--paper);margin-bottom:18px;overflow:hidden}
-  .panel-list h4{padding:12px 16px;background:var(--mint);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--petrol);font-weight:600}
+  .panel-list h4,.panel-list h2{padding:12px 16px;background:var(--mint);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--petrol);font-weight:600}
   [dir="rtl"] .panel-list h4{letter-spacing:0}
   .ann{padding:12px 16px;border-top:1px solid var(--line)}
   .ann b{display:block;font-size:.95rem;margin-bottom:3px}

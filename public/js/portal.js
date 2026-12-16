@@ -90,6 +90,29 @@
       fm_live:"Live online", fm_self:"Self-paced", fm_site:"On site",
       hrs:"hrs", sar:"SAR", cert:"Certificate", min:"min",
       menu:"Menu",
+      view_course:"View course", review:"Review", back_cat:"Back to the catalogue", cat_found:"{n} courses shown",
+      enrol_now:"Enrol in this course", enrol_fail:"We could not enrol you. Please try again.",
+      preview_lessons:"What the course covers", start_with:"Start the course", kind_quiz:"Quiz",
+      live_note:"This course is delivered by a trainer on set dates. Bassera confirms your place in a group, and your sessions then appear here.",
+      live_cta:"Ask about dates",
+      no_lessons:"The lessons for this course are not on the portal yet.",
+      course_done_plain:"You have finished every lesson.", see_cert:"See your certificate",
+      leave:"Leave this course", leave_q:"Leave this course? It is removed from your learning. You can enrol again later.", leave_yes:"Yes, leave", leave_no:"Keep it",
+      closed_note:"This course is no longer offered. Your record of it stays here.", closed_tag:"No longer offered",
+      now_live:"Happening now", then_session:"After that", times_local:"Times are shown in your device's time zone.",
+      cohort_cancelled:"This group was cancelled. Bassera will contact you about a new date.",
+      open_doc:"Open the document", open_video:"Watch the video", new_tab:"opens in a new tab",
+      lesson_fail:"We could not save this. Please try again.",
+      q_missing:"Answer the highlighted questions, then check again.", q_right:"Correct", q_wrong:"Not correct",
+      q_passed_before:"You have passed this quiz.",
+      cert_valid:"Valid", cert_verify:"Verification page", cert_copy:"Copy the link", cert_copied:"Link copied", cert_print:"Print",
+      cert_check_at:"Check this certificate at",
+      cert_share_hint:"Anyone with a certificate's link or code can check that it is genuine. They see the name, the course and the dates, nothing else.",
+      join_h:"Link to your company", join_p:"If your employer gave you a company code, enter it here.", join_btn:"Link my account",
+      join_ok:"Your account is now linked to {name}.", join_bad:"No company uses this code. Check it with the person who gave it to you.",
+      join_missed:"The company code you entered when signing up was not recognised, so your account is not linked to a company yet. You can enter the right code on the page",
+      help_h:"Need help?", help_p:"For a wrong name on a certificate, a different sign-in email, or to have your account deleted, write to Bassera.",
+      help_contact:"Contact Bassera", help_faq:"Questions and answers", help_privacy:"Privacy",
       note_ended:"Your session ended. Sign in again to carry on where you were.",
       note_link:"This link has expired or was already used. Enter your email and we will send you a new one.",
       note_confirmed:"Your email is confirmed. Welcome.",
@@ -176,6 +199,29 @@
       fm_live:"أونلاين مباشر", fm_self:"ذاتي", fm_site:"في الموقع",
       hrs:"ساعة", sar:"ريال", cert:"شهادة", min:"دقيقة",
       menu:"القائمة",
+      view_course:"عرض الدورة", review:"مراجعة", back_cat:"العودة إلى الدورات", cat_found:"عدد الدورات المعروضة: {n}",
+      enrol_now:"سجّل في هذه الدورة", enrol_fail:"تعذّر تسجيلك. حاول مرة أخرى.",
+      preview_lessons:"محتوى الدورة", start_with:"ابدأ الدورة", kind_quiz:"اختبار",
+      live_note:"يقدّم هذه الدورة مدرب في مواعيد محددة. تؤكد بصيرة مقعدك في مجموعة، ثم تظهر جلساتك هنا.",
+      live_cta:"اسأل عن المواعيد",
+      no_lessons:"دروس هذه الدورة غير متاحة على المنصة بعد.",
+      course_done_plain:"أنهيت جميع الدروس.", see_cert:"اعرض شهادتك",
+      leave:"انسحب من هذه الدورة", leave_q:"هل تريد الانسحاب من هذه الدورة؟ ستُحذف من قائمة تعلّمك، ويمكنك التسجيل فيها لاحقاً.", leave_yes:"نعم، انسحب", leave_no:"أبقِها",
+      closed_note:"لم تعد هذه الدورة متاحة. سجلّك فيها محفوظ هنا.", closed_tag:"لم تعد متاحة",
+      now_live:"تُعقد الآن", then_session:"ثم", times_local:"المواعيد معروضة بتوقيت جهازك.",
+      cohort_cancelled:"أُلغيت هذه المجموعة. ستتواصل معك بصيرة لتحديد موعد جديد.",
+      open_doc:"افتح المستند", open_video:"شاهد الفيديو", new_tab:"يفتح في تبويب جديد",
+      lesson_fail:"تعذّر الحفظ. حاول مرة أخرى.",
+      q_missing:"أجب عن الأسئلة المظلّلة ثم تحقق مرة أخرى.", q_right:"صحيح", q_wrong:"غير صحيح",
+      q_passed_before:"لقد اجتزت هذا الاختبار.",
+      cert_valid:"سارية", cert_verify:"صفحة التحقق", cert_copy:"انسخ الرابط", cert_copied:"تم نسخ الرابط", cert_print:"طباعة",
+      cert_check_at:"تحقق من هذه الشهادة على",
+      cert_share_hint:"يستطيع أي شخص لديه رابط الشهادة أو رمزها أن يتحقق من صحتها. يرى الاسم والدورة والتواريخ فقط.",
+      join_h:"اربط حسابك بشركتك", join_p:"إذا أعطتك جهة عملك رمز الشركة فأدخله هنا.", join_btn:"اربط حسابي",
+      join_ok:"تم ربط حسابك بـ {name}.", join_bad:"لا توجد شركة بهذا الرمز. تحقق منه مع من أعطاك إياه.",
+      join_missed:"لم نتعرّف على رمز الشركة الذي أدخلته عند إنشاء الحساب، لذا لم يُربط حسابك بشركة بعد. يمكنك إدخال الرمز الصحيح في صفحة",
+      help_h:"تحتاج مساعدة؟", help_p:"لتصحيح الاسم على الشهادة، أو تغيير بريد الدخول، أو حذف حسابك، راسل بصيرة.",
+      help_contact:"تواصل مع بصيرة", help_faq:"الأسئلة والأجوبة", help_privacy:"الخصوصية",
       note_ended:"انتهت جلستك. سجّل الدخول مرة أخرى لتكمل من حيث توقفت.",
       note_link:"انتهت صلاحية هذا الرابط أو سبق استخدامه. أدخل بريدك الإلكتروني وسنرسل لك رابطاً جديداً.",
       note_confirmed:"تم تأكيد بريدك الإلكتروني. أهلاً بك.",
@@ -370,14 +416,15 @@
   }
   function getCourses(){
     if (cache.courses) return Promise.resolve(cache.courses);
-    return rest("courses?select=id,title_en,title_ar,summary_en,summary_ar,domain,level,format,hours,price_sar,has_certificate&is_published=eq.true&order=sort_order")
+    // Published courses, plus any course this account is enrolled in (it may have left the catalogue since).
+    return rest("courses?select=id,title_en,title_ar,summary_en,summary_ar,keywords,domain,level,format,hours,price_sar,has_certificate,is_published&order=sort_order")
       .then(function(rows){ cache.courses = rows || []; return cache.courses; });
   }
   function getEnrollments(){
-    return rest("enrollments?select=id,course_id,cohort_id,org_id,status,progress_pct,score,enrolled_at,completed_at" + own("user_id") + "&order=enrolled_at.desc");
+    return rest("enrollments?select=id,course_id,cohort_id,org_id,status,progress_pct,score,assigned_by,enrolled_at,completed_at" + own("user_id") + "&order=enrolled_at.desc");
   }
   function getLessons(courseId){
-    return rest("lessons?select=id,course_id,title_en,title_ar,kind,body_en,body_ar,media_url,duration_min,quiz,sort_order&course_id=eq." +
+    return rest("lessons?select=id,course_id,module_id,title_en,title_ar,kind,body_en,body_ar,media_url,duration_min,quiz,sort_order&course_id=eq." +
       encodeURIComponent(courseId) + "&order=sort_order");
   }
   function getProgress(enrollmentId){
@@ -387,7 +434,7 @@
     return rest("course_modules?select=*&course_id=eq." + encodeURIComponent(courseId) + "&order=sort_order").catch(function(){ return []; });
   }
   function getCohorts(){
-    return rest("cohorts?select=*&order=starts_at.asc.nullslast").catch(function(){ return []; });
+    return rest("cohorts?select=id,course_id,title,format,starts_at,ends_at,location,meeting_url,status&order=starts_at.asc.nullslast").catch(function(){ return []; });
   }
   function getSessions(){
     return rest("cohort_sessions?select=*&order=starts_at.asc").catch(function(){ return []; });
@@ -463,7 +510,16 @@
     // the sign-in form that the hash change already drew.
     if (!signedIn() && html.indexOf('id="authForm"') === -1) return;
     view.innerHTML = html; paintChrome();
+    // The tab title and the keyboard focus follow the screen, so a screen reader announces each new page.
+    var h = view.querySelector("h1"), here = location.hash.replace(/^#\/?/, "");
+    document.title = (h ? h.textContent + " — " : "") + t("brand") + " · " + t("si_kicker");
+    if (h && here !== lastScreen) {
+      h.setAttribute("tabindex", "-1");
+      if (lastScreen !== null) { try { h.focus({ preventScroll: true }); } catch (e) {} window.scrollTo(0, 0); }
+    }
+    lastScreen = here;
   }
+  var lastScreen = null;
   function busy(){ view.innerHTML = '<div class="loading"><span class="spin"></span></div>'; }
 
   // ---------- Auth ----------
@@ -735,7 +791,7 @@
         var dept = (el("f_dept").value || "").trim();
         var join = (el("f_join").value || "").trim();
         if (dept) meta.department = dept;
-        if (join) meta.join_code = join.toUpperCase();
+        if (join) { meta.join_code = join.toUpperCase(); try { localStorage.setItem("basera_join_tried", "1"); } catch (e) {} }
         data = await auth("signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { email: email, password: pass, data: meta });
         // With email confirmation on, signup returns a user but no token.
         if (!data.access_token) {
@@ -760,79 +816,109 @@
   // ---------- Dashboard ----------
   async function viewDashboard(){
     busy();
-    var res = await Promise.all([getEnrollments(), getCourses(), getCertificates(), getAnnouncements(), getCohorts(), getSessions()]);
-    var enrs = res[0] || [], courses = res[1] || [], certs = res[2] || [], anns = res[3] || [], cohorts = res[4] || [], sessions = res[5] || [];
+    var res = await Promise.all([getEnrollments(), getCourses(), getCertificates(), getAnnouncements(), getCohorts(), getSessions(), getProfile().catch(function(){ return null; })]);
+    var enrs = res[0] || [], courses = res[1] || [], certs = res[2] || [], anns = res[3] || [], cohorts = res[4] || [], sessions = res[5] || [], me = res[6];
     var byId = {};
     courses.forEach(function(c){ byId[c.id] = c; });
 
     var active = enrs.filter(function(e){ return e.status !== "completed"; });
     var done   = enrs.filter(function(e){ return e.status === "completed"; });
 
-    var body;
-    if (!enrs.length) {
-      body = '<div class="empty">' +
-        '<h3>' + esc(t("no_courses")) + '</h3>' +
-        '<p style="margin-bottom:18px">' + esc(t("no_courses_p")) + '</p>' +
-        '<a class="btn btn-primary" href="#/catalogue">' + esc(t("browse")) + '</a>' +
-      '</div>';
-    } else {
-      body = '<div class="grid g3">' + enrs.map(function(e){
-        var c = byId[e.course_id];
-        if (!c) return "";
-        var pct = e.progress_pct || 0;
-        return '<article class="card">' +
-          '<div class="meta"><span>' + esc(t("lv_" + c.level)) + '</span><span>' + esc(t("fm_" + c.format)) + '</span></div>' +
-          '<h3>' + esc(L(c, "title")) + '</h3>' +
-          '<div class="prog-row">' +
-            '<div class="prog' + (pct >= 100 ? " done" : "") + '"><i style="width:' + pct + '%"></i></div>' +
-            '<span>' + pct + '% ' + esc(t("complete_label")) + '</span>' +
-          '</div>' +
-          '<div class="foot">' +
-            '<a class="btn btn-dark btn-sm" href="#/course/' + encodeURIComponent(c.id) + '">' +
-              esc(pct > 0 ? t("resume") : t("start")) +
-            '</a>' +
-          '</div>' +
-        '</article>';
-      }).join("") + '</div>';
-    }
+    var cards = enrs.map(function(e){
+      var c = byId[e.course_id];
+      if (!c) return "";
+      var pct = e.progress_pct || 0;
+      return '<article class="card">' +
+        '<div class="meta"><span>' + esc(t("lv_" + c.level)) + '</span><span>' + esc(t("fm_" + c.format)) + '</span>' +
+          (c.is_published === false ? '<span class="off">' + esc(t("closed_tag")) + '</span>' : "") + '</div>' +
+        '<h3>' + esc(L(c, "title")) + '</h3>' +
+        '<div class="prog-row">' +
+          '<div class="prog' + (pct >= 100 ? " done" : "") + '"><i style="width:' + pct + '%"></i></div>' +
+          '<span>' + pct + '% ' + esc(t("complete_label")) + '</span>' +
+        '</div>' +
+        '<div class="foot">' +
+          '<a class="btn btn-dark btn-sm" href="#/course/' + encodeURIComponent(c.id) + '">' +
+            esc(pct >= 100 ? t("review") : pct > 0 ? t("resume") : t("start")) +
+          '</a>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+    var body = cards
+      ? '<div class="grid g3">' + cards + '</div>'
+      : '<div class="empty">' +
+          '<h3>' + esc(t("no_courses")) + '</h3>' +
+          '<p style="margin-bottom:18px">' + esc(t("no_courses_p")) + '</p>' +
+          '<a class="btn btn-primary" href="#/catalogue">' + esc(t("browse")) + '</a>' +
+        '</div>';
 
+    // Sessions of my own groups: the one in progress first, then what is next. Cancelled groups are left out.
     var myCohorts = {}; enrs.forEach(function(e){ if (e.cohort_id) myCohorts[e.cohort_id] = e; });
+    var open = {}; cohorts.forEach(function(k){ if (k.status !== "cancelled") open[k.id] = k; });
     var now = Date.now();
-    var upcoming = sessions.filter(function(s){ return myCohorts[s.cohort_id] && new Date(s.starts_at).getTime() >= now; }).slice(0, 4);
+    var upcoming = sessions.filter(function(s){ return myCohorts[s.cohort_id] && open[s.cohort_id] && sessionEnd(s) >= now; }).slice(0, 4);
     var side = "";
-    if (anns.length) side += '<div class="panel-list"><h4>' + esc(t("announcements")) + '</h4>' + anns.slice(0, 5).map(function(a){
-      return '<div class="ann"><b>' + esc(L(a, "title")) + '</b>' + (L(a, "body") ? '<p>' + esc(L(a, "body")) + '</p>' : "") + '<small>' + esc(fmtDate(a.published_at)) + '</small></div>';
+    if (anns.length) side += '<div class="panel-list"><h2>' + esc(t("announcements")) + '</h2>' + anns.slice(0, 5).map(function(a){
+      return '<div class="ann"><b>' + esc(L(a, "title")) + '</b>' + (L(a, "body") ? paras(L(a, "body")) : "") + '<small>' + esc(fmtDate(a.published_at)) + '</small></div>';
     }).join("") + '</div>';
-    if (upcoming.length) side += '<div class="panel-list"><h4>' + esc(t("upcoming")) + '</h4>' + upcoming.map(function(s){
-      var k = cohorts.filter(function(x){ return x.id === s.cohort_id; })[0] || {};
-      return '<div class="ann"><b>' + esc(fmtDate(s.starts_at)) + '</b><p>' + esc(L(byId[k.course_id] || {}, "title") || "") + (s.title ? " · " + esc(s.title) : "") + (k.location ? " · " + esc(k.location) : "") + '</p></div>';
-    }).join("") + '</div>';
-    var hello = takeNote();
+    if (upcoming.length) side += '<div class="panel-list"><h2>' + esc(t("upcoming")) + '</h2>' + upcoming.map(function(s, i){
+      var k = open[s.cohort_id] || {}, live = new Date(s.starts_at).getTime() <= now;
+      return '<div class="ann"><b>' + esc(fmtDate(s.starts_at)) + (live ? ' <span class="live">' + esc(t("now_live")) + '</span>' : "") + '</b>' +
+        '<p><a href="#/course/' + encodeURIComponent(k.course_id || "") + '">' + esc(L(byId[k.course_id] || {}, "title") || "") + '</a>' +
+          (s.title ? " · " + esc(s.title) : "") + (k.location ? " · " + esc(k.location) : "") + '</p>' +
+        ((live || i === 0) && safeUrl(k.meeting_url) ? '<p><a class="btn btn-primary btn-sm" href="' + esc(safeUrl(k.meeting_url)) + '" target="_blank" rel="noopener">' + esc(t("join_link")) + '</a></p>' : "") +
+      '</div>';
+    }).join("") + '<p class="fine">' + esc(t("times_local")) + '</p></div>';
+
+    // A company code typed at sign-up that matched nothing used to be dropped without a word.
+    var hello = takeNote(), missed = false;
+    try { missed = localStorage.getItem("basera_join_tried") === "1"; localStorage.removeItem("basera_join_tried"); } catch (e) {}
     show(
       '<div class="page-head"><h1>' + esc(t("dash_title")) + '</h1><p>' + esc(t("dash_sub")) + '</p></div>' +
       (hello === "note_confirmed" ? '<div class="note ok" role="status">' + esc(t(hello)) + '</div>' : "") +
+      (missed && me && !me.org_id ? '<div class="note" role="status">' + esc(t("join_missed")) + ' <a class="linkish" href="#/account">' + esc(t("nav_account")) + '</a></div>' : "") +
       '<div class="grid g3" style="margin-bottom:28px">' +
         stat(active.length, t("st_active")) +
         stat(done.length, t("st_done")) +
-        stat(certs.length, t("st_certs")) +
+        stat(certs.length, t("st_certs"), "#/certificates") +
       '</div>' + (side ? '<div class="dash-split"><div>' + body + '</div><aside>' + side + '</aside></div>' : body)
     );
   }
-  function stat(n, label){
-    return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + esc(label) + '</div></div>';
+  function stat(n, label, href){
+    var inner = '<div class="n">' + n + '</div><div class="l">' + esc(label) + '</div>';
+    return href ? '<a class="stat" href="' + href + '">' + inner + '</a>' : '<div class="stat">' + inner + '</div>';
+  }
+  function sessionEnd(s){
+    var end = new Date(s.ends_at || s.starts_at).getTime(), start = new Date(s.starts_at).getTime();
+    return isNaN(end) ? start : Math.max(end, start);
   }
 
   // ---------- Catalogue ----------
+  // Search reads Arabic the way people type it: no vowel marks, and the letter forms that are
+  // typed interchangeably (أ إ آ / ا, ى / ي, ة / ه) count as the same.
+  function fold(s){
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[ً-ٰٟـ]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")
+      .replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+  }
+  function matches(c, term){
+    var words = fold(term).split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    var hay = fold([c.title_en, c.title_ar, c.summary_en, c.summary_ar, c.keywords, c.domain].join(" "));
+    return words.every(function(w){ return hay.indexOf(w) !== -1; });
+  }
+
   async function viewCatalogue(){
     busy();
     var res = await Promise.all([getCourses(), getEnrollments(), getPaths()]);
-    var courses = res[0] || [], enrs = res[1] || [], paths = (res[2] && res[2][0]) || [], pathRows = (res[2] && res[2][1]) || [];
+    var all = res[0] || [], enrs = res[1] || [], paths = (res[2] && res[2][0]) || [], pathRows = (res[2] && res[2][1]) || [];
+    var courses = all.filter(function(c){ return c.is_published !== false; });
     var mine = {};
     enrs.forEach(function(e){ mine[e.course_id] = e; });
     var byCourse = {}; courses.forEach(function(c){ byCourse[c.id] = c; });
     function pathsBlock(){
       if (!paths.length) return "";
-      return '<div class="page-head" style="margin-top:8px"><div class="kicker">' + esc(t("paths_title")) + '</div><p>' + esc(t("paths_sub")) + '</p></div>' +
+      return '<div class="page-head" style="margin-top:8px"><h2 class="kicker">' + esc(t("paths_title")) + '</h2><p>' + esc(t("paths_sub")) + '</p></div>' +
         '<div class="grid g2" style="margin-bottom:34px">' + paths.map(function(p){
           var cs = pathRows.filter(function(r){ return r.path_id === p.id; }).map(function(r){ return byCourse[r.course_id]; }).filter(Boolean);
           var doneN = cs.filter(function(c){ return mine[c.id] && mine[c.id].status === "completed"; }).length;
@@ -842,8 +928,9 @@
         }).join("") + '</div>';
     }
 
+    // A card opens the course page. Enrolling is a decision taken there, after seeing what the course holds.
     function card(c){
-      var e = mine[c.id];
+      var e = mine[c.id], pct = e ? (e.progress_pct || 0) : 0;
       return '<article class="card">' +
         '<div class="meta">' +
           '<span>' + esc(t("lv_" + c.level)) + '</span>' +
@@ -855,156 +942,229 @@
         '<p>' + esc(L(c, "summary")) + '</p>' +
         '<div class="foot">' +
           (e
-            ? '<a class="btn btn-ghost btn-sm" href="#/course/' + encodeURIComponent(c.id) + '">' + esc(t("view")) + '</a>'
-            : '<button class="btn btn-primary btn-sm" data-enrol="' + esc(c.id) + '">' + esc(t("enrol")) + '</button>') +
+            ? '<a class="btn btn-ghost btn-sm" href="#/course/' + encodeURIComponent(c.id) + '">' + esc(pct >= 100 ? t("review") : pct > 0 ? t("resume") : t("start")) + '</a>' +
+              '<span class="fine">' + esc(t("enrolled")) + '</span>'
+            : '<a class="btn btn-primary btn-sm" href="#/course/' + encodeURIComponent(c.id) + '">' + esc(t("view_course")) + '</a>') +
         '</div>' +
       '</article>';
     }
-    function matches(c, term){
-      if (!term) return true;
-      var hay = [c.title_en, c.title_ar, c.summary_en, c.summary_ar, c.keywords, c.domain].join(" ").toLowerCase();
-      return hay.indexOf(term) !== -1;
-    }
     function grid(term){
       var list = courses.filter(function(c){ return matches(c, term); });
-      return list.length
+      return { n: list.length, html: list.length
         ? '<div class="grid g3">' + list.map(card).join("") + '</div>'
-        : '<div class="empty"><h3>' + esc(t("cat_none")) + '</h3></div>';
+        : '<div class="empty"><h3>' + esc(t("cat_none")) + '</h3></div>' };
     }
 
+    var first = grid("");
     show(
       '<div class="page-head"><h1>' + esc(t("cat_title")) + '</h1><p>' + esc(t("cat_sub")) + '</p></div>' +
       pathsBlock() +
       '<div class="cat-search"><input type="search" id="catSearch" placeholder="' + esc(t("cat_search")) + '" aria-label="' + esc(t("cat_search")) + '"></div>' +
-      '<div id="catGrid">' + grid("") + '</div>'
+      '<p class="sr" id="catCount" role="status" aria-live="polite"></p>' +
+      '<div id="catGrid">' + first.html + '</div>'
     );
-
-    function wireEnrol(){
-      view.querySelectorAll("[data-enrol]").forEach(function(btn){
-        btn.addEventListener("click", async function(){
-          btn.disabled = true;
-          btn.textContent = t("enrolling");
-          try {
-            await enrol(btn.dataset.enrol);
-            location.hash = "#/course/" + encodeURIComponent(btn.dataset.enrol);
-          } catch (err) {
-            btn.disabled = false;
-            btn.textContent = t("enrol");
-            alert(t("err_generic"));
-          }
-        });
-      });
-    }
-    wireEnrol();
     el("catSearch").addEventListener("input", function(){
-      el("catGrid").innerHTML = grid(el("catSearch").value.trim().toLowerCase());
-      wireEnrol();
+      var g = grid(el("catSearch").value);
+      el("catGrid").innerHTML = g.html;
+      el("catCount").textContent = t("cat_found").replace("{n}", g.n);
     });
   }
 
   // ---------- Course ----------
+  // The order lessons are read in: by module, then by their own order; lessons outside any module last.
+  // The outline, the lesson numbers and Previous / Next all follow this one order.
+  function ordered(lessons, modules){
+    var out = [], seen = {};
+    (modules || []).slice().sort(function(a, b){ return a.sort_order - b.sort_order; }).forEach(function(m){
+      lessons.forEach(function(l){ if (l.module_id === m.id && !seen[l.id]) { out.push(l); seen[l.id] = true; } });
+    });
+    lessons.forEach(function(l){ if (!seen[l.id]) out.push(l); });
+    return out;
+  }
+  function facts(c){
+    return '<div class="meta" style="margin-bottom:20px">' +
+      '<span>' + esc(t("lv_" + c.level)) + '</span>' +
+      '<span>' + esc(t("fm_" + c.format)) + '</span>' +
+      '<span>' + c.hours + " " + esc(t("hrs")) + '</span>' +
+      (c.has_certificate ? '<span>' + esc(t("cert")) + '</span>' : "") +
+    '</div>';
+  }
+  function certLine(course){
+    return course.has_certificate
+      ? esc(t("course_done_p")) + ' <a class="linkish" href="#/certificates">' + esc(t("see_cert")) + '</a>'
+      : esc(t("course_done_plain"));
+  }
+
   async function viewCourse(courseId){
     busy();
     var res = await Promise.all([getCourses(), getEnrollments(), getLessons(courseId), getModules(courseId), getCohorts(), getSessions()]);
-    var courses = res[0] || [], enrs = res[1] || [], lessons = res[2] || [], modules = res[3] || [], cohorts = res[4] || [], sessions = res[5] || [];
+    var courses = res[0] || [], enrs = res[1] || [], modules = res[3] || [], cohorts = res[4] || [], sessions = res[5] || [];
+    var lessons = ordered(res[2] || [], modules);
     var course = courses.filter(function(c){ return c.id === courseId; })[0];
-    if (!course) return show('<div class="empty"><h3>' + esc(t("not_found")) + '</h3></div>');
-
     var e = enrs.filter(function(x){ return x.course_id === courseId; })[0];
-    if (!e) {                                   // not enrolled — enrol, then reload
-      try { var created = await enrol(courseId); e = created && created[0]; }
-      catch (err) { return show('<div class="empty"><h3>' + esc(t("err_generic")) + '</h3></div>'); }
+    var closed = !!course && course.is_published === false;
+    if (!course || (closed && !e)) {
+      return show('<div class="empty"><h1 style="font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:14px">' + esc(t("not_found")) + '</h1>' +
+        '<a class="btn btn-primary" href="#/catalogue">' + esc(t("browse")) + '</a></div>');
+    }
+    var withTrainer = course.format !== "self";
+    var head = function(back, label){
+      return '<div class="page-head">' +
+        '<div class="kicker"><a href="' + back + '" style="text-decoration:underline">' + esc(label) + '</a></div>' +
+        '<h1>' + esc(L(course, "title")) + '</h1>' +
+        '<p>' + esc(L(course, "summary")) + '</p>' +
+      '</div>';
+    };
+
+    // Not enrolled yet: show what the course holds and let the reader decide.
+    if (!e) {
+      show(
+        head("#/catalogue", t("back_cat")) + facts(course) +
+        (withTrainer ? '<div class="note">' + esc(t("live_note")) + ' <a class="linkish" href="contact.html">' + esc(t("live_cta")) + '</a></div>' : "") +
+        '<div id="courseMsg"></div>' +
+        '<p style="margin-bottom:26px"><button class="btn btn-primary" type="button" id="enrolBtn">' + esc(t("enrol_now")) + '</button></p>' +
+        (lessons.length
+          ? '<div class="toc" style="max-width:640px;position:static"><h2>' + esc(t("preview_lessons")) + ' · ' + lessons.length + '</h2>' + outline(courseId, lessons, modules, {}, true) + '</div>'
+          : "")
+      );
+      el("enrolBtn").addEventListener("click", async function(){
+        var b = el("enrolBtn"); b.disabled = true; b.textContent = t("enrolling");
+        try { await enrol(courseId); render(); }
+        catch (err) {
+          b.disabled = false; b.textContent = t("enrol_now");
+          el("courseMsg").innerHTML = '<div class="note bad" role="alert">' + esc(err && err.offline ? t("err_offline") : t("enrol_fail")) + '</div>';
+        }
+      });
+      return;
     }
 
     var prog = await getProgress(e.id) || [];
     var doneSet = {};
     prog.forEach(function(p){ doneSet[p.lesson_id] = true; });
     var pct = e.progress_pct || 0;
+    var nextUp = lessons.filter(function(l){ return !doneSet[l.id]; })[0];
+    var canLeave = !closed && !pct && !prog.length && !e.cohort_id && !e.assigned_by;
+    var lessonUrl = function(l){ return "#/lesson/" + encodeURIComponent(courseId) + "/" + encodeURIComponent(l.id); };
 
     show(
-      '<div class="page-head">' +
-        '<div class="kicker"><a href="#/dashboard" style="text-decoration:underline">' + esc(t("back_dash")) + '</a></div>' +
-        '<h1>' + esc(L(course, "title")) + '</h1>' +
-        '<p>' + esc(L(course, "summary")) + '</p>' +
-      '</div>' +
-      (pct >= 100
-        ? '<div class="note ok"><b>' + esc(t("course_done")) + '.</b> ' + esc(t("course_done_p")) + '</div>'
-        : '') +
-      '<div class="prog-row" style="margin-bottom:26px;max-width:460px">' +
+      head("#/dashboard", t("back_dash")) + facts(course) +
+      (pct >= 100 ? '<div class="note ok"><b>' + esc(t("course_done")) + '.</b> ' + certLine(course) + '</div>' : "") +
+      (closed ? '<div class="note">' + esc(t("closed_note")) + '</div>' : "") +
+      '<div class="prog-row" style="margin-bottom:22px;max-width:460px">' +
         '<div class="prog' + (pct >= 100 ? " done" : "") + '"><i style="width:' + pct + '%"></i></div>' +
         '<span>' + pct + '% ' + esc(t("complete_label")) + '</span>' +
       '</div>' +
       sessionBlock(e, cohorts, sessions) +
-      '<div class="toc" style="max-width:640px;position:static">' +
-        '<h4>' + esc(t("lessons")) + ' · ' + lessons.length + '</h4>' +
-        outline(courseId, lessons, modules, doneSet) +
-      '</div>'
+      (nextUp
+        ? '<p style="margin-bottom:24px"><a class="btn btn-primary" id="resumeBtn" href="' + lessonUrl(nextUp) + '">' +
+            esc(prog.length ? t("resume") : t("start_with")) + '<span class="btn-sub">' + esc(L(nextUp, "title")) + '</span></a></p>'
+        : "") +
+      (lessons.length
+        ? '<div class="toc" style="max-width:640px;position:static"><h2>' + esc(t("lessons")) + ' · ' + lessons.length + '</h2>' + outline(courseId, lessons, modules, doneSet) + '</div>'
+        : (closed || e.cohort_id ? "" : '<div class="empty" style="max-width:640px">' +
+            (withTrainer
+              ? '<p style="margin-bottom:16px">' + esc(t("live_note")) + '</p><a class="btn btn-primary" href="contact.html">' + esc(t("live_cta")) + '</a>'
+              : '<p>' + esc(t("no_lessons")) + '</p>') + '</div>')) +
+      (canLeave ? '<div id="courseMsg" style="margin-top:22px"><button class="linkish fine" type="button" id="leaveBtn">' + esc(t("leave")) + '</button></div>' : "")
     );
+
+    if (canLeave) el("leaveBtn").addEventListener("click", function(){
+      el("courseMsg").innerHTML = '<div class="note" role="alertdialog" aria-label="' + esc(t("leave")) + '">' + esc(t("leave_q")) +
+        '<div class="row-btns"><button class="btn btn-dark btn-sm" type="button" id="leaveYes">' + esc(t("leave_yes")) + '</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" id="leaveNo">' + esc(t("leave_no")) + '</button></div></div>';
+      el("leaveNo").focus();
+      el("leaveNo").addEventListener("click", function(){ render(); });
+      el("leaveYes").addEventListener("click", async function(){
+        el("leaveYes").disabled = true;
+        try { await rest("rpc/withdraw_enrolment", { method: "POST", body: { p_enrollment: e.id } }); location.hash = "#/dashboard"; }
+        catch (err) { el("courseMsg").innerHTML = '<div class="note bad" role="alert">' + esc(err && err.offline ? t("err_offline") : t("err_generic")) + '</div>'; }
+      });
+    });
   }
 
-  // Lessons grouped by module, in module order; ungrouped lessons last.
-  function outline(courseId, lessons, modules, doneSet){
-    var groups = modules.slice().sort(function(a,b){ return a.sort_order - b.sort_order; }).map(function(m){ return { title: L(m, "title"), items: lessons.filter(function(l){ return l.module_id === m.id; }) }; });
-    var rest_ = lessons.filter(function(l){ return !l.module_id || !modules.some(function(m){ return m.id === l.module_id; }); });
+  // Lessons grouped by module, in reading order. As a preview the titles are plain text, not links.
+  function outline(courseId, lessons, modules, doneSet, preview){
+    var groups = (modules || []).slice().sort(function(a,b){ return a.sort_order - b.sort_order; })
+      .map(function(m){ return { title: L(m, "title"), items: lessons.filter(function(l){ return l.module_id === m.id; }) }; })
+      .filter(function(g){ return g.items.length; });
+    var rest_ = lessons.filter(function(l){ return !l.module_id || !(modules || []).some(function(m){ return m.id === l.module_id; }); });
     if (rest_.length) groups.push({ title: groups.length ? t("ungrouped") : "", items: rest_ });
     var n = 0;
     return groups.map(function(g){
       var done = g.items.filter(function(l){ return doneSet[l.id]; }).length;
-      return (g.title ? '<div class="toc-group"><span>' + esc(g.title) + '</span><span>' + done + " / " + g.items.length + '</span></div>' : "") +
+      return (g.title ? '<div class="toc-group"><span>' + esc(g.title) + '</span>' + (preview ? "" : '<span>' + done + " / " + g.items.length + '</span>') + '</div>' : "") +
         g.items.map(function(l){
           n++;
-          return '<a href="#/lesson/' + encodeURIComponent(courseId) + '/' + encodeURIComponent(l.id) + '">' +
-            '<span class="tick' + (doneSet[l.id] ? " done" : "") + '">' + (doneSet[l.id] ? "✓" : "") + '</span>' +
-            '<span style="flex:1">' + esc(L(l, "title")) +
+          var inner = '<span class="tick' + (doneSet[l.id] ? " done" : "") + '">' + (doneSet[l.id] ? "✓" : "") + '</span>' +
+            '<span style="flex:1">' + esc(L(l, "title")) + (doneSet[l.id] ? '<span class="sr"> (' + esc(t("done")) + ')</span>' : "") +
               '<span style="display:block;color:var(--ink-2);font-size:.8rem">' + n + " " + esc(t("of")) + " " + lessons.length + " · " +
-                (l.kind === "quiz" ? esc(t("q_check")) : (l.duration_min + " " + esc(t("min")))) + '</span></span></a>';
+                (l.kind === "quiz" ? esc(t("kind_quiz")) : (l.duration_min + " " + esc(t("min")))) + '</span></span>';
+          return preview
+            ? '<div class="toc-row">' + inner + '</div>'
+            : '<a href="#/lesson/' + encodeURIComponent(courseId) + '/' + encodeURIComponent(l.id) + '">' + inner + '</a>';
         }).join("");
     }).join("");
   }
-  // The cohort this enrolment sits in, with its next session.
+  // The group this enrolment sits in: the session in progress or the next ones, the place and the link.
   function sessionBlock(e, cohorts, sessions){
     var k = e && e.cohort_id ? cohorts.filter(function(x){ return x.id === e.cohort_id; })[0] : null;
     if (!k) return "";
+    if (k.status === "cancelled") return '<div class="session-card"><div class="kicker">' + esc(k.title || t("sessions")) + '</div><p>' + esc(t("cohort_cancelled")) + '</p></div>';
     var now = Date.now();
-    var mine = sessions.filter(function(s){ return s.cohort_id === k.id; });
-    var next = mine.filter(function(s){ return new Date(s.starts_at).getTime() >= now; })[0];
+    var ahead = sessions.filter(function(s){ return s.cohort_id === k.id && sessionEnd(s) >= now; }).slice(0, 5);
     return '<div class="session-card">' +
       '<div class="kicker">' + esc(k.title || t("sessions")) + '</div>' +
-      '<div class="session-row"><b>' + esc(t("next_session")) + '</b><span>' + (next ? esc(fmtDate(next.starts_at)) + (next.title ? " · " + esc(next.title) : "") : esc(t("no_sessions"))) + '</span></div>' +
+      (ahead.length
+        ? ahead.map(function(s, i){
+            var live = new Date(s.starts_at).getTime() <= now;
+            return '<div class="session-row"><b>' + esc(live ? t("now_live") : i === 0 ? t("next_session") : t("then_session")) + '</b><span>' + esc(fmtDate(s.starts_at)) + (s.title ? " · " + esc(s.title) : "") + '</span></div>';
+          }).join("")
+        : '<div class="session-row"><b>' + esc(t("next_session")) + '</b><span>' + esc(t("no_sessions")) + '</span></div>') +
       (k.location ? '<div class="session-row"><b>' + esc(t("venue")) + '</b><span>' + esc(k.location) + '</span></div>' : "") +
       (safeUrl(k.meeting_url) ? '<a class="btn btn-primary btn-sm" href="' + esc(safeUrl(k.meeting_url)) + '" target="_blank" rel="noopener">' + esc(t("join_link")) + '</a>' : "") +
+      (ahead.length ? '<p class="fine">' + esc(t("times_local")) + '</p>' : "") +
     '</div>';
   }
+  // Dates follow the calendar the training is booked in (Gregorian), in the reader's language.
+  function locale(){ return CUR === "ar" ? "ar-SA-u-ca-gregory" : "en-GB"; }
   function fmtDate(s){
     var d = new Date(s); if (isNaN(d.getTime())) return "";
-    try { return d.toLocaleString(CUR === "ar" ? "ar-SA" : "en-GB", { weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }); } catch(e){ return d.toISOString().slice(0,16).replace("T"," "); }
+    try { return d.toLocaleString(locale(), { weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }); } catch(e){ return d.toISOString().slice(0,16).replace("T"," "); }
+  }
+  function fmtDay(s){
+    var d = new Date(String(s || "").length === 10 ? s + "T12:00:00" : s); if (isNaN(d.getTime())) return String(s || "");
+    try { return d.toLocaleDateString(locale(), { day:"numeric", month:"long", year:"numeric" }); } catch(e){ return String(s); }
   }
 
   // ---------- Lesson ----------
   async function viewLesson(courseId, lessonId){
     busy();
-    var res = await Promise.all([getCourses(), getEnrollments(), getLessons(courseId)]);
-    var courses = res[0] || [], enrs = res[1] || [], lessons = res[2] || [];
+    var res = await Promise.all([getCourses(), getEnrollments(), getLessons(courseId), getModules(courseId)]);
+    var courses = res[0] || [], enrs = res[1] || [], lessons = ordered(res[2] || [], res[3] || []);
     var course = courses.filter(function(c){ return c.id === courseId; })[0];
     var e = enrs.filter(function(x){ return x.course_id === courseId; })[0];
     var idx = lessons.map(function(l){ return l.id; }).indexOf(lessonId);
-    if (!course || !e || idx < 0) return show('<div class="empty"><h3>' + esc(t("not_found")) + '</h3></div>');
+    if (course && !e) { location.hash = "#/course/" + encodeURIComponent(courseId); return; }   // the course page offers to enrol
+    if (!course || idx < 0) {
+      return show('<div class="empty"><h1 style="font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:14px">' + esc(t("not_found")) + '</h1>' +
+        '<a class="btn btn-primary" href="#/dashboard">' + esc(t("back_dash")) + '</a></div>');
+    }
 
     var lesson = lessons[idx];
     var prog = await getProgress(e.id) || [];
-    var doneSet = {};
-    prog.forEach(function(p){ doneSet[p.lesson_id] = true; });
+    var doneSet = {}, scores = {};
+    prog.forEach(function(p){ doneSet[p.lesson_id] = true; scores[p.lesson_id] = p.score; });
 
-    var toc = '<div class="toc">' +
-      '<h4>' + esc(L(course, "title")) + '</h4>' +
+    var toc = '<nav class="toc" aria-label="' + esc(t("lessons")) + '">' +
+      '<h2>' + esc(L(course, "title")) + '</h2>' +
       lessons.map(function(l){
-        return '<a class="' + (l.id === lessonId ? "on" : "") + '" href="#/lesson/' +
+        return '<a class="' + (l.id === lessonId ? "on" : "") + '"' + (l.id === lessonId ? ' aria-current="page"' : "") + ' href="#/lesson/' +
             encodeURIComponent(courseId) + '/' + encodeURIComponent(l.id) + '">' +
           '<span class="tick' + (doneSet[l.id] ? " done" : "") + '">' + (doneSet[l.id] ? "✓" : "") + '</span>' +
-          '<span style="flex:1">' + esc(L(l, "title")) + '</span>' +
+          '<span style="flex:1">' + esc(L(l, "title")) + (doneSet[l.id] ? '<span class="sr"> (' + esc(t("done")) + ')</span>' : "") + '</span>' +
         '</a>';
       }).join("") +
-    '</div>';
+    '</nav>';
 
     var main =
       '<div class="kicker">' +
@@ -1013,137 +1173,189 @@
           esc(t("back_course")) + '</a>' +
       '</div>' +
       '<h1 style="font-size:1.6rem;font-weight:600;margin-bottom:18px">' + esc(L(lesson, "title")) + '</h1>' +
+      '<div id="lessonMsg"></div>' +
       '<div id="lessonMain"></div>';
 
-    show('<div class="split">' + toc + '<div>' + main + '</div></div>');
+    show('<div class="split lesson-split">' + toc + '<div>' + main + '</div></div>');
 
-    var host = el("lessonMain");
-    if (lesson.kind === "quiz") renderQuiz(host, lesson, e, lessons, idx, doneSet);
-    else renderText(host, lesson, e, lessons, idx, doneSet);
+    var host = el("lessonMain"), ctx = { course: course, enrollment: e, lessons: lessons, idx: idx, doneSet: doneSet, scores: scores };
+    if (lesson.kind === "quiz") renderQuiz(host, lesson, ctx);
+    else renderText(host, lesson, ctx);
   }
 
-  function navRow(lessons, idx, courseId){
+  function navRow(lessons, idx, courseId, primaryNext){
     var prev = idx > 0 ? lessons[idx-1] : null;
     var next = idx < lessons.length - 1 ? lessons[idx+1] : null;
+    var back = CUR === "ar" ? "→" : "←", fwd = CUR === "ar" ? "←" : "→", cls = primaryNext ? "btn-primary" : "btn-ghost";
     return '<div class="lesson-nav">' +
       (prev
-        ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + encodeURIComponent(courseId) + '/' + encodeURIComponent(prev.id) + '">← ' + esc(t("prev")) + '</a>'
+        ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + encodeURIComponent(courseId) + '/' + encodeURIComponent(prev.id) + '"><span aria-hidden="true">' + back + '</span> ' + esc(t("prev")) + '</a>'
         : '<span></span>') +
       (next
-        ? '<a class="btn btn-ghost btn-sm" href="#/lesson/' + encodeURIComponent(courseId) + '/' + encodeURIComponent(next.id) + '">' + esc(t("next")) + ' →</a>'
-        : '<a class="btn btn-ghost btn-sm" href="#/course/' + encodeURIComponent(courseId) + '">' + esc(t("back_course")) + '</a>') +
+        ? '<a class="btn ' + cls + ' btn-sm next" href="#/lesson/' + encodeURIComponent(courseId) + '/' + encodeURIComponent(next.id) + '">' + esc(t("next")) + ' <span aria-hidden="true">' + fwd + '</span></a>'
+        : '<a class="btn ' + cls + ' btn-sm next" href="#/course/' + encodeURIComponent(courseId) + '">' + esc(t("back_course")) + '</a>') +
     '</div>';
   }
+  // A lesson was just completed: tick it, make "Next" the obvious step, and say so if the course is now finished.
+  async function lessonCleared(ctx){
+    var tick = view.querySelector('.toc a[aria-current="page"] .tick');
+    if (tick) { tick.classList.add("done"); tick.textContent = "✓"; }
+    var nx = view.querySelector(".lesson-nav .next");
+    if (nx) { nx.classList.remove("btn-ghost"); nx.classList.add("btn-primary"); }
+    try {
+      var mine = (await getEnrollments() || []).filter(function(x){ return x.id === ctx.enrollment.id; })[0];
+      if (mine && (mine.progress_pct || 0) >= 100 && el("lessonMsg")) {
+        el("lessonMsg").innerHTML = '<div class="note ok" role="status"><b>' + esc(t("course_done")) + '.</b> ' + certLine(ctx.course) + '</div>';
+      }
+    } catch (err) { /* the tick is already shown; the course page has the full picture */ }
+  }
+  // A film the browser can play is shown in the page; a link to a video site opens in a new tab.
+  function isVideoFile(u){ return /\.(mp4|webm|m4v|mov|ogv|ogg)(\?|#|$)/i.test(String(u || "")); }
+  function media(lesson){
+    var u = safeUrl(lesson.media_url);
+    if (!u) return "";
+    if (lesson.kind === "video" && isVideoFile(u))
+      return '<div style="margin-bottom:20px"><video controls preload="metadata" style="width:100%;border-radius:var(--radius)" src="' + esc(u) + '"></video></div>';
+    return '<p style="margin-bottom:18px"><a class="btn btn-ghost btn-sm" href="' + esc(u) + '" target="_blank" rel="noopener">' +
+      esc(lesson.kind === "video" ? t("open_video") : t("open_doc")) + ' <span aria-hidden="true">↗</span><span class="sr"> (' + esc(t("new_tab")) + ')</span></a></p>';
+  }
 
-  function renderText(host, lesson, enrollment, lessons, idx, doneSet){
-    var isDone = !!doneSet[lesson.id];
+  function renderText(host, lesson, ctx){
+    var isDone = !!ctx.doneSet[lesson.id];
     host.innerHTML =
-      (safeUrl(lesson.media_url) && lesson.kind === "video"
-        ? '<div style="margin-bottom:20px"><video controls style="width:100%;border-radius:var(--radius)" src="' + esc(safeUrl(lesson.media_url)) + '"></video></div>'
-        : "") +
-      (safeUrl(lesson.media_url) && lesson.kind === "pdf"
-        ? '<p style="margin-bottom:18px"><a class="btn btn-ghost btn-sm" href="' + esc(safeUrl(lesson.media_url)) + '" target="_blank" rel="noopener">PDF ↗</a></p>'
-        : "") +
+      media(lesson) +
       '<div class="lesson-body">' + paras(L(lesson, "body")) + '</div>' +
-      '<div style="margin-top:28px">' +
-        '<button class="btn ' + (isDone ? "btn-ghost" : "btn-primary") + '" id="doneBtn"' + (isDone ? " disabled" : "") + '>' +
-          (isDone ? "✓ " + esc(t("done")) : esc(t("mark_done"))) +
-        '</button>' +
+      '<div style="margin-top:28px" id="doneWrap">' +
+        (isDone
+          ? '<span class="done-tag">✓ ' + esc(t("done")) + '</span>'
+          : '<button class="btn btn-primary" type="button" id="doneBtn">' + esc(t("mark_done")) + '</button>') +
       '</div>' +
-      navRow(lessons, idx, lesson.course_id);
+      navRow(ctx.lessons, ctx.idx, lesson.course_id, isDone);
 
     if (!isDone) {
       el("doneBtn").addEventListener("click", async function(){
         var b = el("doneBtn");
         b.disabled = true;
         b.innerHTML = '<span class="spin"></span>';
+        el("lessonMsg").innerHTML = "";
         try {
-          await submitLesson(enrollment.id, lesson.id, null);
-          render();                       // re-read so ticks and % refresh
+          await submitLesson(ctx.enrollment.id, lesson.id, null);
+          ctx.doneSet[lesson.id] = true;
+          el("doneWrap").innerHTML = '<span class="done-tag" role="status">✓ ' + esc(t("done")) + '</span>';
+          await lessonCleared(ctx);
+          var nx = view.querySelector(".lesson-nav .next"); if (nx) nx.focus();
         } catch (err) {
           b.disabled = false;
           b.textContent = t("mark_done");
-          alert(t("err_generic"));
+          el("lessonMsg").innerHTML = '<div class="note bad" role="alert">' + esc(err && err.offline ? t("err_offline") : t("lesson_fail")) + '</div>';
         }
       });
     }
   }
 
-  function renderQuiz(host, lesson, enrollment, lessons, idx, doneSet){
+  function renderQuiz(host, lesson, ctx){
     var qs = Array.isArray(lesson.quiz) ? lesson.quiz : [];
-    var isDone = !!doneSet[lesson.id];
+    var isDone = !!ctx.doneSet[lesson.id], before = ctx.scores[lesson.id], again = false;
 
     host.innerHTML =
-      '<div id="quizMsg"></div>' +
-      '<form id="quizForm">' +
+      (isDone ? '<div class="note ok">' + esc(t("q_passed_before")) + (typeof before === "number" ? " " + esc(t("q_score")) + " " + before + "%." : "") + '</div>' : "") +
+      '<div id="quizMsg" tabindex="-1"></div>' +
+      '<form id="quizForm" novalidate>' +
         qs.map(function(q, qi){
           var opts = q["options_" + CUR] || q.options_en || [];
-          return '<div class="q" data-q="' + qi + '">' +
-            '<h4>' + (qi + 1) + '. ' + esc(q["q_" + CUR] || q.q_en) + '</h4>' +
+          return '<fieldset class="q" data-q="' + qi + '">' +
+            '<legend>' + (qi + 1) + '. ' + esc(q["q_" + CUR] || q.q_en) + '</legend>' +
             opts.map(function(o, oi){
               return '<label class="opt" data-opt="' + oi + '">' +
                 '<input type="radio" name="q' + qi + '" value="' + oi + '">' +
                 '<span>' + esc(o) + '</span>' +
               '</label>';
             }).join("") +
-          '</div>';
+          '</fieldset>';
         }).join("") +
-        '<button class="btn btn-primary" type="submit" id="quizBtn">' +
-          esc(isDone ? t("q_retry") : t("q_check")) +
-        '</button>' +
+        '<div id="quizNeed"></div>' +
+        '<button class="btn btn-primary" type="submit" id="quizBtn">' + esc(t("q_check")) + '</button>' +
       '</form>' +
-      navRow(lessons, idx, lesson.course_id);
+      navRow(ctx.lessons, ctx.idx, lesson.course_id, isDone);
+
+    function clearMarks(){
+      host.querySelectorAll(".opt").forEach(function(o){
+        o.classList.remove("right", "wrong");
+        var m = o.querySelector(".mark"); if (m) m.parentNode.removeChild(m);
+      });
+      host.querySelectorAll(".q").forEach(function(b){ b.classList.remove("need"); });
+    }
 
     el("quizForm").addEventListener("submit", async function(ev){
       ev.preventDefault();
-      var answers = [], missing = false;
-      qs.forEach(function(q, qi){
-        var picked = host.querySelector('input[name="q' + qi + '"]:checked');
-        if (!picked) missing = true;
-        answers.push(picked ? parseInt(picked.value, 10) : -1);
-      });
-      if (missing) {
-        el("quizMsg").innerHTML = '<div class="note bad">' + esc(t("q_pick")) + '</div>';
+      var b = el("quizBtn");
+      if (again) {                                   // "Try again" clears the sheet first
+        again = false; clearMarks();
+        host.querySelectorAll("input[type=radio]").forEach(function(i){ i.checked = false; });
+        el("quizMsg").innerHTML = ""; b.textContent = t("q_check");
+        var top = host.querySelector(".q"); if (top) { top.scrollIntoView({ block: "start", behavior: "smooth" }); var f = top.querySelector("input"); if (f) f.focus({ preventScroll: true }); }
         return;
       }
+      var answers = [], firstMissing = null;
+      qs.forEach(function(q, qi){
+        var block = host.querySelector('[data-q="' + qi + '"]'), picked = block.querySelector("input:checked");
+        block.classList.toggle("need", !picked);
+        if (!picked && !firstMissing) firstMissing = block;
+        answers.push(picked ? parseInt(picked.value, 10) : -1);
+      });
+      if (firstMissing) {
+        el("quizNeed").innerHTML = '<div class="note bad" role="alert">' + esc(t("q_missing")) + '</div>';
+        firstMissing.scrollIntoView({ block: "center", behavior: "smooth" });
+        var first = firstMissing.querySelector("input"); if (first) first.focus({ preventScroll: true });
+        return;
+      }
+      el("quizNeed").innerHTML = "";
 
       // The server marks the quiz and records a pass.
-      var b = el("quizBtn"), res;
+      var res;
       b.disabled = true;
       b.innerHTML = '<span class="spin"></span>';
       try {
-        res = await submitLesson(enrollment.id, lesson.id, answers);
+        res = await submitLesson(ctx.enrollment.id, lesson.id, answers);
       } catch (err) {
         b.disabled = false;
         b.textContent = t("q_check");
-        el("quizMsg").innerHTML = '<div class="note bad">' +
-          esc(err && (err.offline || err instanceof TypeError) ? t("err_offline") : t("err_generic")) + '</div>';
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        el("quizNeed").innerHTML = '<div class="note bad" role="alert">' +
+          esc(err && (err.offline || err instanceof TypeError) ? t("err_offline") : t("lesson_fail")) + '</div>';
         return;
       }
       var v = quizVerdict(res, PASS_MARK);
 
+      // After a pass every right answer is shown. After a miss only the reader's own answers are
+      // marked, so a second try is still a test.
+      clearMarks();
       qs.forEach(function(q, qi){
         var block = host.querySelector('[data-q="' + qi + '"]');
         var correct = v.key[qi];
         block.querySelectorAll(".opt").forEach(function(o){
-          var oi = parseInt(o.dataset.opt, 10);
-          o.classList.remove("right","wrong");
-          if (oi === correct) o.classList.add("right");
-          else if (oi === answers[qi]) o.classList.add("wrong");
+          var oi = parseInt(o.dataset.opt, 10), mine = oi === answers[qi], right = oi === correct;
+          if (!(mine || (v.passed && right))) return;
+          o.classList.add(right ? "right" : "wrong");
+          o.insertAdjacentHTML("beforeend", '<span class="mark">' + (right ? "✓ " + esc(t("q_right")) : "✗ " + esc(t("q_wrong"))) + '</span>');
         });
       });
 
       el("quizMsg").innerHTML =
-        '<div class="note ' + (v.passed ? "ok" : "bad") + '">' +
+        '<div class="note ' + (v.passed ? "ok" : "bad") + '" role="status">' +
           '<b>' + esc(t("q_score")) + " " + v.score + '%</b>' +
           (v.passed ? " — " + esc(t("q_pass")) + "." : " — " + esc(t("q_need").replace("{n}", v.need))) +
         '</div>';
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      el("quizMsg").scrollIntoView({ block: "start", behavior: "smooth" });
+      try { el("quizMsg").focus({ preventScroll: true }); } catch (e2) {}
 
       if (v.passed) {
-        setTimeout(render, 700);          // let the reader see the result first
+        // The result stays on screen. The reader moves on when ready.
+        ctx.doneSet[lesson.id] = true;
+        host.querySelectorAll("input[type=radio]").forEach(function(i){ i.disabled = true; });
+        b.hidden = true;
+        lessonCleared(ctx);
       } else {
+        again = true;
         b.disabled = false;
         b.textContent = t("q_retry");
       }
@@ -1151,35 +1363,79 @@
   }
 
   // ---------- Certificates ----------
+  // A certificate is valid, expired (past its "valid until" date) or withdrawn by Bassera.
+  function certState(c, today){
+    if (c.is_valid === false) return "revoked";
+    return c.valid_until && String(c.valid_until).slice(0, 10) < String(today).slice(0, 10) ? "expired" : "valid";
+  }
+  function verifyUrl(code){
+    try { return new URL("verify.html?code=" + encodeURIComponent(code), location.href.split("#")[0]).href; }
+    catch (e) { return "verify.html?code=" + encodeURIComponent(code); }
+  }
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function(ok, no){
+      var i = document.createElement("textarea"); i.value = text; i.setAttribute("readonly", ""); i.style.position = "fixed"; i.style.opacity = "0";
+      document.body.appendChild(i); i.select();
+      try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(e); }
+      i.parentNode.removeChild(i);
+    });
+  }
+
   async function viewCertificates(){
     busy();
     var res = await Promise.all([getCertificates(), getCourses()]);
     var certs = res[0] || [], courses = res[1] || [];
     var byId = {};
     courses.forEach(function(c){ byId[c.id] = c; });
+    var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
     show(
       '<div class="page-head"><h1>' + esc(t("certs_title")) + '</h1><p>' + esc(t("certs_sub")) + '</p></div>' +
       (certs.length
         ? '<div class="grid g2">' + certs.map(function(c){
-            var course = byId[c.course_id];
-            return '<div class="cert">' +
-              '<div class="kicker">' + esc(t("cert")) +
-                (c.is_valid === false ? ' · ' + esc(t("revoked")) : (c.valid_until ? ' · ' + (new Date(c.valid_until) < new Date() ? esc(t("expired")) : esc(t("expires")) + " " + esc(c.valid_until)) : "")) +
-              '</div>' +
+            var course = byId[c.course_id], state = certState(c, today), link = verifyUrl(c.code);
+            var label = state === "revoked" ? t("revoked") : state === "expired" ? t("expired") + (c.valid_until ? " " + fmtDay(c.valid_until) : "") : t("cert_valid");
+            return '<div class="cert' + (state === "valid" ? "" : " off") + '">' +
+              '<div class="kicker">' + esc(t("cert")) + ' · <span class="cert-state ' + state + '">' + esc(label) + '</span></div>' +
               '<div class="code">' + esc(c.code) + '</div>' +
-              '<h3>' + esc(course ? L(course, "title") : c.course_id) + '</h3>' +
-              '<p style="font-size:.9rem;color:var(--ink-2)">' + esc(t("holder")) + ": " + esc(c.holder_name) + '</p>' +
-              '<p style="font-size:.9rem;color:var(--ink-2)">' + esc(t("issued")) + ": " + esc(c.issued_on) +
+              '<h2>' + esc(course ? L(course, "title") : c.course_id) + '</h2>' +
+              '<p class="cert-line">' + esc(t("holder")) + ": " + esc(c.holder_name) + '</p>' +
+              '<p class="cert-line">' + esc(t("issued")) + ": " + esc(fmtDay(c.issued_on)) +
                 (c.score != null ? " · " + esc(t("score")) + ": " + c.score + "%" : "") + '</p>' +
+              (state === "valid" && c.valid_until ? '<p class="cert-line">' + esc(t("expires")) + " " + esc(fmtDay(c.valid_until)) + '</p>' : "") +
+              '<p class="cert-line print-only">' + esc(t("cert_check_at")) + " " + esc(link) + '</p>' +
+              '<div class="cert-actions">' +
+                '<a class="btn btn-ghost btn-sm" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(t("cert_verify")) + '</a>' +
+                '<button class="btn btn-ghost btn-sm" type="button" data-copy="' + esc(link) + '">' + esc(t("cert_copy")) + '</button>' +
+                '<button class="btn btn-ghost btn-sm" type="button" data-print>' + esc(t("cert_print")) + '</button>' +
+              '</div>' +
             '</div>';
-          }).join("") + '</div>'
+          }).join("") + '</div>' +
+          '<p class="fine" style="margin-top:16px">' + esc(t("cert_share_hint")) + '</p>'
         : '<div class="empty">' +
-            '<h3>' + esc(t("no_certs")) + '</h3>' +
+            '<h2 style="font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:6px">' + esc(t("no_certs")) + '</h2>' +
             '<p style="margin-bottom:18px">' + esc(t("no_certs_p")) + '</p>' +
             '<a class="btn btn-primary" href="#/catalogue">' + esc(t("browse")) + '</a>' +
           '</div>')
     );
+    view.querySelectorAll("[data-copy]").forEach(function(b){
+      b.addEventListener("click", function(){
+        copyText(b.getAttribute("data-copy")).then(function(){
+          b.textContent = t("cert_copied");
+          setTimeout(function(){ b.textContent = t("cert_copy"); }, 2200);
+        }, function(){ window.prompt(t("cert_copy"), b.getAttribute("data-copy")); });
+      });
+    });
+    view.querySelectorAll("[data-print]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var card = b.closest(".cert");
+        document.body.classList.add("print-cert"); card.classList.add("print-me");
+        var undo = function(){ document.body.classList.remove("print-cert"); card.classList.remove("print-me"); window.removeEventListener("afterprint", undo); };
+        window.addEventListener("afterprint", undo);
+        window.print();
+      });
+    });
   }
 
   // ---------- Account ----------
@@ -1231,6 +1487,16 @@
             field("npass2", t("f_pass2"),    "password", "", true, "new-password")) +
           '<button class="btn" style="width:100%" type="submit" id="pwBtn">' + esc(t("acc_pass_btn")) + '</button>' +
         '</form>' +
+        (!p.org_id && p.role === "learner"
+          ? '<form id="joinForm" novalidate style="margin-top:26px">' +
+              group(t("join_h"), '<p class="fine" style="margin-bottom:12px">' + esc(t("join_p")) + '</p>' + field("joincode", t("f_join"), "text", "", true)) +
+              '<button class="btn" style="width:100%" type="submit" id="joinBtn">' + esc(t("join_btn")) + '</button>' +
+            '</form>'
+          : "") +
+        '<div class="note" style="margin-top:26px"><b>' + esc(t("help_h")) + '</b> ' + esc(t("help_p")) +
+          '<div class="row-btns"><a class="linkish" href="contact.html">' + esc(t("help_contact")) + '</a>' +
+          '<a class="linkish" href="faq.html">' + esc(t("help_faq")) + '</a>' +
+          '<a class="linkish" href="privacy.html">' + esc(t("help_privacy")) + '</a></div></div>' +
         (PANEL_ROLES.indexOf(p.role) >= 0
           ? '<div class="note" style="margin-top:26px">' + esc(t("acc_panel_p")) + ' ' +
             '<a href="admin.html" style="color:var(--petrol);font-weight:500;text-decoration:underline">' +
@@ -1275,6 +1541,24 @@
         accMsg(err.offline ? t("err_offline") : t("err_generic"), "bad");
       }
       var b2 = el("accBtn"); if (b2) b2.disabled = false;
+    });
+
+    if (el("joinForm")) el("joinForm").addEventListener("submit", async function(ev){
+      ev.preventDefault();
+      clearErrors();
+      var code = (el("f_joincode").value || "").trim();
+      if (!code) { fieldErr("joincode", t("err_fields")); el("f_joincode").focus(); return; }
+      var btn = el("joinBtn"); btn.disabled = true;
+      try {
+        var name = await rest("rpc/join_company", { method: "POST", body: { p_code: code } });
+        cache.profile = null;
+        await viewAccount();
+        accMsg(t("join_ok").replace("{name}", String(name || "")), "ok");
+      } catch (err) {
+        btn.disabled = false;
+        if (/No company uses/.test(String(err && err.message))) { fieldErr("joincode", t("join_bad")); el("f_joincode").focus(); }
+        else accMsg(err && err.offline ? t("err_offline") : t("err_generic"), "bad");
+      }
     });
 
     el("pwForm").addEventListener("submit", async function(ev){

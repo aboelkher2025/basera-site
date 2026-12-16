@@ -129,6 +129,32 @@ eq("email with a space refused", P.validEmail("a b@c.com"), false);
   w.store.basera_next = "javascript:alert(1)"; eq("a remembered address is never a script", w.api.wanted(), "#/dashboard");
 }
 
+// The order lessons are read in, the catalogue search and the state of a certificate.
+{
+  const api = vm.runInNewContext(
+    cut(portal, "  function ordered(lessons, modules){", "\n  function facts(c){") + "\n" +
+    cut(portal, "  function fold(s){", "\n\n  async function viewCatalogue(){") + "\n" +
+    cut(portal, "  function certState(c, today){", "\n  function verifyUrl(code){") + "\n" +
+    cut(portal, "  function isVideoFile(u){", "\n") + "\n" +
+    cut(portal, "  function sessionEnd(s){", "\n  }\n") + "\n  }\n" +
+    "({ ordered, fold, matches, certState, isVideoFile, sessionEnd })");
+  const ls = [{ id: "a", module_id: "m2" }, { id: "b", module_id: null }, { id: "c", module_id: "m1" }, { id: "d", module_id: "m2" }, { id: "e", module_id: "gone" }];
+  const ms = [{ id: "m2", sort_order: 2 }, { id: "m1", sort_order: 1 }];
+  eq("lessons are read module by module, loose ones last", api.ordered(ls, ms).map(l => l.id).join(""), "cadbe");
+  eq("without modules the lesson order is kept", api.ordered(ls, []).map(l => l.id).join(""), "abcde");
+  const c = { title_en: "Leading a team", title_ar: "قيادة الفريق", summary_en: "", summary_ar: "إدارة الأداء", keywords: "coaching feedback", domain: "lead" };
+  eq("search finds a keyword", api.matches(c, "Coaching"), true);
+  eq("search needs every word", [api.matches(c, "team coaching"), api.matches(c, "team budget")], [true, false]);
+  eq("Arabic search ignores hamza and vowel marks", [api.matches(c, "ادارة"), api.matches(c, "قِيادة"), api.matches(c, "اداره الاداء")], [true, true, true]);
+  eq("an empty search shows everything", api.matches(c, "   "), true);
+  eq("certificate states", [api.certState({ is_valid: true }, "2026-12-17"), api.certState({ is_valid: true, valid_until: "2026-12-17" }, "2026-12-17"),
+    api.certState({ is_valid: true, valid_until: "2026-12-16" }, "2026-12-17"), api.certState({ is_valid: false, valid_until: "2030-01-01" }, "2026-12-17")], ["valid", "valid", "expired", "revoked"]);
+  eq("only a film file plays in the page", [api.isVideoFile("https://x.example/a.mp4"), api.isVideoFile("https://x.example/a.MP4?t=1"), api.isVideoFile("https://youtu.be/abc"), api.isVideoFile("")], [true, true, false, false]);
+  eq("a session with no end time ends when it starts", api.sessionEnd({ starts_at: "2026-12-17T10:00:00Z" }), Date.parse("2026-12-17T10:00:00Z"));
+  eq("opening a course no longer enrols by itself", /if \(!e\) \{\s*\/\/ not enrolled — enrol/.test(portal), false);
+  eq("the portal has no blocking alert boxes left", /\balert\(/.test(portal), false);
+}
+
 const core = src("admin/core.js");
 const A = {};
 vm.runInNewContext(cut(core, "  var RULES = {", "  A.rest = ") + cut(core, "  A.csv = function", "  A.download = "), { A });
