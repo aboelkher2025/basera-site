@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bassera — Learning portal (mock)</title>
+<link rel="stylesheet" href="../public/fonts/fonts.css">
+<link rel="stylesheet" href="../public/css/tokens.css">
+<link rel="stylesheet" href="../public/css/portal.css">
+</head>
+<body>
+<script>
+// ---- Mock backend for the learner portal. Not deployed. ----
+// Open /tests/portal-harness.html?as=<who>. The page body is copied from public/learn.html and
+// public/js/portal.js runs unchanged against the fixture below, so no account is needed.
+//   as=learner  a company learner with three courses (default)
+//   as=new      an individual who has just signed up: nothing enrolled, no company
+//   as=lead     a company lead, who may read every row of the company (the portal must show only their own)
+//   as=trainer  a trainer, who may read the learners of their cohort
+//   as=admin    staff, who may read everything
+//   as=out      nobody signed in
+// Add &link=invite | recovery | signup | expired to arrive as if from an email link.
+// window.__calls lists every request; window.__F is the fixture; window.__fail = "offline" | 500 makes requests fail.
+(async function(){
+  var q = function(k){ var m = location.search.match(new RegExp("[?&]" + k + "=([a-z_0-9-]+)")); return m ? m[1] : ""; };
+  var AS = q("as") || "learner", LINK = q("link");
+  var b64 = function(o){ return btoa(JSON.stringify(o)).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_"); };
+  var WHO = { learner:"u-l1", "new":"u-new", lead:"u-lead", trainer:"u-tr", admin:"u-admin" }[AS];
+  var token = function(sub){ return "x." + b64({ sub:sub, role:"authenticated" }) + ".y"; };
+  var day = 864e5, at = function(ms){ return new Date(Date.now() + ms).toISOString(); };
+  if (sessionStorage.getItem("harness_boot") !== location.search) {
+    sessionStorage.setItem("harness_boot", location.search);
+    sessionStorage.removeItem("basera_next"); sessionStorage.removeItem("basera_note"); sessionStorage.removeItem("basera_link");
+    localStorage.removeItem("basera_session");
+    if (WHO && !LINK) localStorage.setItem("basera_session", JSON.stringify({ access_token:token(WHO), refresh_token:"r", user:{ id:WHO, email:WHO + "@example.com" } }));
+    if (LINK === "expired") location.hash = "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired";
+    else if (LINK) location.hash = "#access_token=" + token(WHO || "u-new") + "&refresh_token=r&expires_in=3600&token_type=bearer&type=" + LINK;
+  }
+
+  var quiz = [
+    { q_en:"Which comes first?", q_ar:"ما الذي يأتي أولاً؟", options_en:["The result", "The gap", "The course"], options_ar:["النتيجة", "الفجوة", "الدورة"], answer:1 },
+    { q_en:"What is measured after the course?", q_ar:"ما الذي يُقاس بعد الدورة؟", options_en:["Change", "Attendance only"], options_ar:["التغيّر", "الحضور فقط"], answer:0 },
+    { q_en:"Who receives the results report?", q_ar:"من يستلم تقرير النتائج؟", options_en:["Nobody", "The client", "The trainer only"], options_ar:["لا أحد", "العميل", "المدرب فقط"], answer:1 }
+  ];
+  var course = function(id, en, ar, o){ return Object.assign({ id:id, title_en:en, title_ar:ar, summary_en:"A short summary of " + en + ".", summary_ar:"ملخص قصير عن " + ar + ".", domain:"hr", level:"b", format:"self", hours:12, price_sar:1500, has_certificate:true, keywords:"", is_published:true, sort_order:1, trainer_id:null, valid_for_months:null }, o || {}); };
+  var lesson = function(id, c, n, en, ar, kind, o){ return Object.assign({ id:id, course_id:c, title_en:en, title_ar:ar, kind:kind, body_en:"First paragraph of " + en + ".\n\nSecond paragraph.", body_ar:"الفقرة الأولى.\n\nالفقرة الثانية.", media_url:null, duration_min:10, quiz:null, sort_order:n, module_id:null }, o || {}); };
+  var F = window.__F = {
+    organizations:[ { id:"o-acme", name:"Acme Logistics", type:"client", join_code:"ACME24" }, { id:"o-nour", name:"Nour Retail Group", type:"client", join_code:"NOUR1" } ],
+    profiles:[
+      { id:"u-l1", email:"ali@acme.example", full_name:"Ali Learner", role:"learner", org_id:"o-acme", department:"Warehouse", lang:"en" },
+      { id:"u-l2", email:"huda@acme.example", full_name:"Huda Learner", role:"learner", org_id:"o-acme", department:"Finance", lang:"ar" },
+      { id:"u-lead", email:"hr@acme.example", full_name:"Mona Lead", role:"client_admin", org_id:"o-acme", department:"HR", lang:"en" },
+      { id:"u-tr", email:"trainer@bassera.example", full_name:"Khalid Trainer", role:"trainer", org_id:null, department:null, lang:"en" },
+      { id:"u-admin", email:"staff@bassera.example", full_name:"Sara Staff", role:"admin", org_id:null, department:null, lang:"en" },
+      { id:"u-new", email:"new@person.example", full_name:"Noor New", role:"learner", org_id:null, department:null, lang:"en" }
+    ],
+    courses:[
+      course("hr-101", "HR foundations", "أساسيات الموارد البشرية", { keywords:"people onboarding payroll" }),
+      course("lead-201", "Leading a team", "قيادة الفريق", { domain:"lead", level:"i", sort_order:2, valid_for_months:24 }),
+      course("pm-live", "Project planning workshop", "ورشة تخطيط المشاريع", { domain:"pm", format:"live", sort_order:3, trainer_id:"u-tr" }),
+      course("sl-self", "Sales conversations", "محادثات البيع", { domain:"sales", sort_order:4, has_certificate:false, keywords:"negotiation closing" }),
+      course("fn-site", "Finance for managers", "المالية للمديرين", { domain:"fin", format:"site", sort_order:5 }),
+      course("old-1", "Retired course", "دورة متوقفة", { is_published:false, sort_order:9 })
+    ],
+    course_modules:[
+      { id:"m2", course_id:"hr-101", title_en:"Module 2: Practice", title_ar:"الوحدة ٢: التطبيق", sort_order:2 },
+      { id:"m1", course_id:"hr-101", title_en:"Module 1: Basics", title_ar:"الوحدة ١: الأساسيات", sort_order:1 }
+    ],
+    lessons:[
+      lesson("l1", "hr-101", 1, "Welcome", "مرحباً", "text", { module_id:"m1" }),
+      lesson("l2", "hr-101", 2, "The employee journey", "رحلة الموظف", "video", { module_id:"m1", media_url:"https://example.com/video.mp4" }),
+      lesson("l3", "hr-101", 3, "Policy handbook", "دليل السياسات", "pdf", { module_id:"m2", media_url:"https://example.com/handbook.pdf" }),
+      lesson("l4", "hr-101", 4, "Check your understanding", "اختبر فهمك", "quiz", { module_id:"m2", quiz:quiz }),
+      lesson("l5", "hr-101", 5, "Next steps", "الخطوات التالية", "text"),
+      lesson("l6", "lead-201", 1, "One lesson", "درس واحد", "text"),
+      lesson("l7", "sl-self", 1, "Opening a conversation", "بدء المحادثة", "text"),
+      lesson("l8", "sl-self", 2, "Quick check", "اختبار سريع", "quiz", { quiz:quiz.slice(0, 2) })
+    ],
+    enrollments:[
+      { id:"e1", user_id:"u-l1", course_id:"hr-101", cohort_id:null, org_id:"o-acme", status:"active", progress_pct:40, score:null, enrolled_at:at(-20 * day), completed_at:null },
+      { id:"e2", user_id:"u-l1", course_id:"lead-201", cohort_id:null, org_id:"o-acme", status:"completed", progress_pct:100, score:90, enrolled_at:at(-60 * day), completed_at:at(-30 * day) },
+      { id:"e3", user_id:"u-l1", course_id:"pm-live", cohort_id:"k1", org_id:"o-acme", status:"active", progress_pct:0, score:null, enrolled_at:at(-5 * day), completed_at:null },
+      { id:"e4", user_id:"u-l2", course_id:"hr-101", cohort_id:null, org_id:"o-acme", status:"active", progress_pct:80, score:null, enrolled_at:at(-9 * day), completed_at:null },
+      { id:"e5", user_id:"u-l2", course_id:"pm-live", cohort_id:"k1", org_id:"o-acme", status:"active", progress_pct:0, score:null, enrolled_at:at(-4 * day), completed_at:null },
+      { id:"e6", user_id:"u-l1", course_id:"old-1", cohort_id:null, org_id:"o-acme", status:"completed", progress_pct:100, score:null, enrolled_at:at(-300 * day), completed_at:at(-280 * day) }
+    ],
+    lesson_progress:[
+      { enrollment_id:"e1", lesson_id:"l1", score:null, completed_at:at(-19 * day) },
+      { enrollment_id:"e1", lesson_id:"l2", score:null, completed_at:at(-18 * day) },
+      { enrollment_id:"e2", lesson_id:"l6", score:null, completed_at:at(-30 * day) }
+    ],
+    cohorts:[
+      { id:"k1", course_id:"pm-live", title:"Riyadh cohort, winter", format:"live", starts_at:at(-7 * day), ends_at:at(21 * day), location:"Riyadh, training room 2", meeting_url:"https://meet.example/k1", trainer_id:"u-tr", org_id:null, capacity:16, status:"running", notes:"staff note" },
+      { id:"k2", course_id:"fn-site", title:"Nour private run", format:"site", starts_at:at(10 * day), ends_at:at(12 * day), location:"Jeddah", meeting_url:"https://meet.example/k2", trainer_id:null, org_id:"o-nour", capacity:12, status:"scheduled", notes:"other company" }
+    ],
+    cohort_sessions:[
+      { id:"s0", cohort_id:"k1", title:"Session 1", starts_at:at(-7 * day), ends_at:at(-7 * day + 2 * 36e5), sort_order:1 },
+      { id:"s1", cohort_id:"k1", title:"Session 2", starts_at:at(-20 * 6e4), ends_at:at(100 * 6e4), sort_order:2 },
+      { id:"s2", cohort_id:"k1", title:"Session 3", starts_at:at(7 * day), ends_at:at(7 * day + 2 * 36e5), sort_order:3 },
+      { id:"s9", cohort_id:"k2", title:"Private session", starts_at:at(10 * day), ends_at:at(10 * day + 36e5), sort_order:1 }
+    ],
+    announcements:[
+      { id:"a1", title_en:"Portal maintenance on Friday", title_ar:"صيانة المنصة يوم الجمعة", body_en:"The portal is offline from 02:00 to 03:00.\nSaved progress is not affected.", body_ar:"المنصة متوقفة من ٢ إلى ٣ صباحاً.\nالتقدم المحفوظ لا يتأثر.", audience:"all", org_id:null, cohort_id:null, published_at:at(-2 * day), expires_at:null },
+      { id:"a2", title_en:"Scheduled for next week", title_ar:"مجدول للأسبوع القادم", body_en:"Not yet.", body_ar:"ليس بعد.", audience:"all", org_id:null, cohort_id:null, published_at:at(7 * day), expires_at:null }
+    ],
+    learning_paths:[ { id:"p1", slug:"new-manager", title_en:"New manager path", title_ar:"مسار المدير الجديد", summary_en:"Three courses, in order.", summary_ar:"ثلاث دورات بالترتيب.", is_published:true, sort_order:1 } ],
+    learning_path_courses:[ { path_id:"p1", course_id:"hr-101", sort_order:1 }, { path_id:"p1", course_id:"lead-201", sort_order:2 }, { path_id:"p1", course_id:"sl-self", sort_order:3 } ],
+    certificates:[
+      { code:"BSR-2026-00412", holder_name:"Ali Learner", course_id:"lead-201", issued_on:at(-30 * day).slice(0, 10), is_valid:true, user_id:"u-l1", enrollment_id:"e2", score:90, valid_until:at(700 * day).slice(0, 10) },
+      { code:"BSR-2025-00090", holder_name:"Ali Learner", course_id:"old-1", issued_on:at(-280 * day).slice(0, 10), is_valid:true, user_id:"u-l1", enrollment_id:"e6", score:null, valid_until:at(-10 * day).slice(0, 10) },
+      { code:"BSR-2026-00500", holder_name:"Huda Learner", course_id:"lead-201", issued_on:at(-3 * day).slice(0, 10), is_valid:true, user_id:"u-l2", enrollment_id:null, score:75, valid_until:null }
+    ]
+  };
+
+  // What each account may read, roughly as the database rules decide it.
+  var me = function(){ var s = null; try { s = JSON.parse(localStorage.getItem("basera_session")); } catch (e) {} if (!s) return null; try { return JSON.parse(atob(s.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub; } catch (e) { return null; } };
+  var prof = function(id){ return F.profiles.filter(function(p){ return p.id === id; })[0] || {}; };
+  function canRead(table, r){
+    var id = me(), p = prof(id), staff = p.role === "admin" || p.role === "super_admin", lead = p.role === "client_admin";
+    if (!id) return table === "courses" ? r.is_published : false;
+    if (staff) return true;
+    var myCohorts = F.enrollments.filter(function(e){ return e.user_id === id && e.cohort_id; }).map(function(e){ return e.cohort_id; });
+    var trains = F.cohorts.filter(function(k){ return k.trainer_id === id; }).map(function(k){ return k.id; });
+    switch (table) {
+      case "profiles": return r.id === id || (lead && r.org_id === p.org_id) || F.enrollments.some(function(e){ return e.user_id === r.id && trains.indexOf(e.cohort_id) >= 0; });
+      case "organizations": return r.id === p.org_id;
+      case "courses": return r.is_published || r.trainer_id === id || F.enrollments.some(function(e){ return e.user_id === id && e.course_id === r.id; });
+      case "lessons": case "course_modules": return F.courses.some(function(c){ return c.id === r.course_id && (c.is_published || c.trainer_id === id); });
+      case "enrollments": return r.user_id === id || (lead && r.org_id === p.org_id) || trains.indexOf(r.cohort_id) >= 0;
+      case "lesson_progress": return F.enrollments.some(function(e){ return e.id === r.enrollment_id && canRead("enrollments", e); });
+      case "certificates": return r.user_id === id || (lead && prof(r.user_id).org_id === p.org_id);
+      case "cohorts": return myCohorts.indexOf(r.id) >= 0 || trains.indexOf(r.id) >= 0 || (lead && r.org_id === p.org_id);
+      case "cohort_sessions": return F.cohorts.some(function(k){ return k.id === r.cohort_id && canRead("cohorts", k); });
+      case "announcements": return new Date(r.published_at) <= new Date() && (!r.expires_at || new Date(r.expires_at) > new Date());
+      case "learning_paths": return r.is_published;
+      case "learning_path_courses": return true;
+    }
+    return false;
+  }
+  function recompute(e){
+    var total = F.lessons.filter(function(l){ return l.course_id === e.course_id; }).length;
+    var done = F.lesson_progress.filter(function(x){ return x.enrollment_id === e.id; }).length;
+    e.progress_pct = total ? Math.min(100, Math.floor(done * 100 / total)) : 0;
+    e.status = e.progress_pct === 100 ? "completed" : "active";
+    var c = F.courses.filter(function(x){ return x.id === e.course_id; })[0];
+    if (e.progress_pct === 100 && c.has_certificate && !F.certificates.some(function(x){ return x.enrollment_id === e.id; }))
+      F.certificates.unshift({ code:"BSR-2026-0" + (1000 + F.certificates.length), holder_name:prof(e.user_id).full_name, course_id:e.course_id, issued_on:at(0).slice(0, 10), is_valid:true, user_id:e.user_id, enrollment_id:e.id, score:null, valid_until:null });
+  }
+
+  window.__calls = []; window.__fail = null;
+  var real = window.fetch.bind(window);
+  var ok = function(body, status){ return new Response(body == null ? null : JSON.stringify(body), { status: status || 200, headers:{ "Content-Type":"application/json" } }); };
+  var err = function(status, msg){ return ok({ message:msg, msg:msg, error_description:msg }, status); };
+  var mock = async function(url, opts){
+    opts = opts || {}; var m = (opts.method || "GET").toUpperCase(), body = null;
+    try { body = opts.body ? JSON.parse(opts.body) : null; } catch (e) {}
+    window.__calls.push({ m:m, url:url.replace(/^https:\/\/[^/]+/, ""), body:body });
+    if (window.__fail === "offline") throw new TypeError("Failed to fetch");
+    if (typeof window.__fail === "number") return err(window.__fail, "mock failure");
+    var a = url.match(/\/auth\/v1\/([a-z]+)/);
+    if (a) {
+      if (a[1] === "token" && /grant_type=password/.test(url)) {
+        var hit = F.profiles.filter(function(p){ return p.email === body.email; })[0];
+        if (!hit || body.password !== "right-password") return err(400, "Invalid login credentials");
+        if (hit.unconfirmed) return err(400, "Email not confirmed");
+        return ok({ access_token:token(hit.id), refresh_token:"r", user:{ id:hit.id, email:hit.email } });
+      }
+      if (a[1] === "token") return ok({ access_token:token(me() || "u-l1"), refresh_token:"r2", user:{ id:me() } });
+      if (a[1] === "signup") {
+        if (F.profiles.some(function(p){ return p.email === body.email; })) return err(422, "User already registered");
+        var org = F.organizations.filter(function(o){ return o.join_code === String((body.data || {}).join_code || "").toUpperCase(); })[0];
+        F.profiles.push({ id:"u-s" + F.profiles.length, email:body.email, full_name:(body.data || {}).full_name, role:"learner", org_id:org ? org.id : null, department:(body.data || {}).department || null, lang:(body.data || {}).lang || "en", unconfirmed:true });
+        return ok({ id:"u-s", email:body.email });
+      }
+      if (a[1] === "user" && m === "PUT") return String(body.password || "").length < 8 ? err(422, "Password should be at least 8 characters") : ok({ id:me() });
+      return ok({});   // recover, resend, logout
+    }
+    var rpc = url.match(/\/rest\/v1\/rpc\/([a-z_]+)/);
+    if (rpc) {
+      var id = me();
+      if (rpc[1] === "submit_lesson") {
+        var e = F.enrollments.filter(function(x){ return x.id === body.p_enrollment && x.user_id === id; })[0];
+        if (!e) return err(403, "This enrolment is not yours");
+        var l = F.lessons.filter(function(x){ return x.id === body.p_lesson && x.course_id === e.course_id; })[0];
+        if (!l) return err(400, "This lesson is not part of the course");
+        var res = { done:true }, pass = true;
+        if (l.kind === "quiz") {
+          var right = l.quiz.filter(function(qq, i){ return body.p_answers && body.p_answers[i] === qq.answer; }).length, score = Math.round(right * 100 / l.quiz.length);
+          pass = score >= 70; res = { score:score, passed:pass, pass_mark:70, correct:l.quiz.map(function(qq){ return qq.answer; }) };
+        }
+        if (pass && !F.lesson_progress.some(function(x){ return x.enrollment_id === e.id && x.lesson_id === l.id; })) F.lesson_progress.push({ enrollment_id:e.id, lesson_id:l.id, score:res.score == null ? null : res.score, completed_at:at(0) });
+        recompute(e); return ok(res);
+      }
+      if (rpc[1] === "company_for_code") { var o1 = F.organizations.filter(function(o){ return o.join_code === String(body.p_code || "").trim().toUpperCase(); })[0]; return ok(o1 ? o1.name : null); }
+      if (rpc[1] === "join_company") {
+        var o2 = F.organizations.filter(function(o){ return o.join_code === String(body.p_code || "").trim().toUpperCase(); })[0], p2 = prof(id);
+        if (!o2) return err(400, "No company has this code");
+        if (p2.org_id) return err(400, "This account already belongs to a company");
+        p2.org_id = o2.id; return ok(o2.name);
+      }
+      if (rpc[1] === "withdraw_enrolment") { var w = F.enrollments.filter(function(x){ return x.id === body.p_enrollment && x.user_id === id; })[0]; if (!w || w.progress_pct > 0) return err(400, "Cannot withdraw"); F.enrollments = F.enrollments.filter(function(x){ return x !== w; }); return ok(true); }
+      return err(404, "unmocked rpc " + rpc[1]);
+    }
+    var mm = url.match(/\/rest\/v1\/([a-z_]+)\??(.*)$/); if (!mm) return err(404, "unmocked " + url);
+    var table = mm[1], qs = mm[2] || ""; if (!F[table]) return err(404, "relation " + table + " does not exist");
+    var filters = [], order = null, limit = 0;
+    qs.split("&").forEach(function(kv){
+      var i = kv.indexOf("="), k = kv.slice(0, i), v = decodeURIComponent(kv.slice(i + 1));
+      if (k === "order") order = v; else if (k === "limit") limit = +v;
+      else if (/^(eq|lte|gte)\./.test(v)) filters.push([k, v.slice(0, v.indexOf(".")), v.slice(v.indexOf(".") + 1)]);
+    });
+    var match = function(r){ return filters.every(function(f){ var x = r[f[0]]; return f[1] === "eq" ? String(x) === f[2] : f[1] === "lte" ? String(x) <= f[2] : String(x) >= f[2]; }); };
+    if (m === "GET") {
+      var rows = F[table].filter(function(r){ return canRead(table, r) && match(r); });
+      if (order) { var col = order.split(".")[0], desc = /\.desc/.test(order); rows.sort(function(x, y){ return (x[col] > y[col] ? 1 : x[col] < y[col] ? -1 : 0) * (desc ? -1 : 1); }); }
+      return ok(limit ? rows.slice(0, limit) : rows);
+    }
+    if (m === "POST" && table === "enrollments") {
+      var uid2 = me(), c2 = F.courses.filter(function(c){ return c.id === body.course_id && c.is_published; })[0];
+      if (!c2) return err(403, "This course is not open for enrolment");
+      if (c2.self_enrol === false) return err(403, "This course is not open for self-enrolment");
+      if (F.enrollments.some(function(x){ return x.user_id === uid2 && x.course_id === body.course_id; })) return err(409, "duplicate key value");
+      var row = { id:"e-new" + F.enrollments.length, user_id:uid2, course_id:body.course_id, cohort_id:null, org_id:prof(uid2).org_id, status:"active", progress_pct:0, score:null, enrolled_at:at(0), completed_at:null };
+      F.enrollments.unshift(row); return ok([row], 201);
+    }
+    if (m === "PATCH" && table === "profiles") { var out = []; F.profiles.forEach(function(r){ if (match(r) && (r.id === me() || prof(me()).role === "client_admin" && r.org_id === prof(me()).org_id)) { Object.assign(r, body); out.push(r); } }); return ok(out); }
+    return err(400, "unmocked " + m + " " + table);
+  };
+  window.fetch = function(url, opts){ return /supabase\.co/.test(String(url)) ? mock(String(url), opts) : real(url, opts); };
+
+  // Copy the page body from the real learn.html, then run the real script.
+  var doc = new DOMParser().parseFromString(await (await real("../public/learn.html")).text(), "text/html");
+  Array.prototype.forEach.call(doc.body.querySelectorAll("script"), function(s){ s.parentNode.removeChild(s); });
+  Array.prototype.forEach.call(doc.body.querySelectorAll("[src],[href]"), function(n){
+    ["src", "href"].forEach(function(k){ var v = n.getAttribute(k); if (v && !/^(#|https?:|mailto:|data:)/.test(v)) n.setAttribute(k, "../public/" + v); });
+  });
+  var holder = document.createElement("div"); holder.style.display = "contents"; holder.innerHTML = doc.body.innerHTML;
+  document.body.appendChild(holder);
+  var s = document.createElement("script"); s.src = "../public/js/portal.js?" + Date.now(); document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

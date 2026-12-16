@@ -88,7 +88,16 @@
       not_found:"That page does not exist.",
       lv_b:"Beginner", lv_i:"Intermediate", lv_a:"Advanced",
       fm_live:"Live online", fm_self:"Self-paced", fm_site:"On site",
-      hrs:"hrs", sar:"SAR", cert:"Certificate", min:"min"
+      hrs:"hrs", sar:"SAR", cert:"Certificate", min:"min",
+      menu:"Menu",
+      note_ended:"Your session ended. Sign in again to carry on where you were.",
+      note_link:"This link has expired or was already used. Enter your email and we will send you a new one.",
+      note_confirmed:"Your email is confirmed. Welcome.",
+      resend:"Send the confirmation email again",
+      resend_done:"Sent. It can take a few minutes; check the junk folder too.",
+      err_pass_weak:"Choose a stronger password: at least 8 characters, and not one that is easy to guess.",
+      err_pass_same:"The new password must be different from the current one.",
+      sp_name_hint:"This is the name printed on your certificates."
     },
     ar: {
       brand:"بصيرة", nav_dash:"تعلّمي", nav_cat:"الدورات", nav_certs:"الشهادات",
@@ -165,27 +174,52 @@
       not_found:"هذه الصفحة غير موجودة.",
       lv_b:"مبتدئ", lv_i:"متوسط", lv_a:"متقدم",
       fm_live:"أونلاين مباشر", fm_self:"ذاتي", fm_site:"في الموقع",
-      hrs:"ساعة", sar:"ريال", cert:"شهادة", min:"دقيقة"
+      hrs:"ساعة", sar:"ريال", cert:"شهادة", min:"دقيقة",
+      menu:"القائمة",
+      note_ended:"انتهت جلستك. سجّل الدخول مرة أخرى لتكمل من حيث توقفت.",
+      note_link:"انتهت صلاحية هذا الرابط أو سبق استخدامه. أدخل بريدك الإلكتروني وسنرسل لك رابطاً جديداً.",
+      note_confirmed:"تم تأكيد بريدك الإلكتروني. أهلاً بك.",
+      resend:"أعد إرسال رسالة التأكيد",
+      resend_done:"أُرسلت. قد تستغرق بضع دقائق؛ تحقق من مجلد الرسائل غير المرغوب فيها أيضاً.",
+      err_pass_weak:"اختر كلمة مرور أقوى: ٨ أحرف على الأقل، وليست سهلة التخمين.",
+      err_pass_same:"يجب أن تختلف كلمة المرور الجديدة عن الحالية.",
+      sp_name_hint:"هذا هو الاسم الذي يُطبع على شهاداتك."
     }
   };
 
-  var CUR = localStorage.getItem("basera_lang") || "en";
+  // The language: an address with ?lang=, else what this browser chose before, else English until
+  // the account's own preference is known (see applyProfileLang).
+  var ASKED = (location.search.match(/[?&]lang=(ar|en)\b/) || [])[1] || "";
+  var CHOSEN = ASKED || localStorage.getItem("basera_lang") || "";
+  var CUR = CHOSEN || "en";
   function t(k){ return (T[CUR] && T[CUR][k]) || T.en[k] || k; }
 
-  function setLang(lang){
+  function setLang(lang, keep){
     CUR = lang;
-    localStorage.setItem("basera_lang", lang);
+    if (!keep) { CHOSEN = lang; localStorage.setItem("basera_lang", lang); }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach(function(el){
       var v = T[lang][el.dataset.i18n];
       if (v !== undefined) el.textContent = v;
     });
+    document.querySelectorAll("[data-i18n-label]").forEach(function(el){
+      var v = T[lang][el.getAttribute("data-i18n-label")];
+      if (v !== undefined) { el.setAttribute("aria-label", v); if (el.hasAttribute("title")) el.setAttribute("title", v); }
+    });
     document.querySelectorAll(".lang button").forEach(function(b){
       b.classList.toggle("active", b.dataset.lang === lang);
+      b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
     });
     render();
   }
+  // A browser that has never chosen a language follows the account's preference after sign-in.
+  function applyProfileLang(p){
+    if (!CHOSEN && p && (p.lang === "ar" || p.lang === "en") && p.lang !== CUR) setLang(p.lang, true);
+  }
+  // One-off messages that must survive a change of screen (the session ended, the link expired).
+  function note(key){ try { if (key) sessionStorage.setItem("basera_note", key); else sessionStorage.removeItem("basera_note"); } catch (e) {} }
+  function takeNote(){ var k = ""; try { k = sessionStorage.getItem("basera_note") || ""; sessionStorage.removeItem("basera_note"); } catch (e) {} return k; }
 
   // ============================================================
   // Small helpers
@@ -230,6 +264,7 @@
   // read other people's rows, so every "my" request names this id.
   function uid(){
     try {
+      if (!session) return "";
       var part = String(session.access_token).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
       return String(JSON.parse(atob(part + "===".slice((part.length + 3) % 4))).sub || "");
     } catch (e) { return String((session && session.user && session.user.id) || ""); }
@@ -273,6 +308,7 @@
     if (r.status === 401 && !retried && session) {
       if (await refreshSession()) return rest(path, opts, true);
       saveSession(null);
+      note("note_ended");
       location.hash = "#/signin";
       throw new Error("signed out");
     }
@@ -282,6 +318,19 @@
     }
     if (r.status === 204) return null;
     return r.json().catch(function(){ return null; });
+  }
+
+  // Change something on the signed-in account (its password). Refreshes an old token once.
+  async function putUser(body, retried){
+    var r = await fetchT(SB_URL + "/auth/v1/user", { method: "PUT", headers: authHeaders(), body: JSON.stringify(body) });
+    if (r.status === 401 && !retried && await refreshSession()) return putUser(body, true);
+    var data = await r.json().catch(function(){ return {}; });
+    if (!r.ok) {
+      var e = new Error(data.error_description || data.msg || data.message || "auth error");
+      e.status = r.status; e.code = data.error_code || data.code || "";
+      throw e;
+    }
+    return data;
   }
 
   async function auth(endpoint, body){
@@ -459,6 +508,21 @@
       ev.preventDefault();
       submitAuth(isUp);
     });
+    var k = takeNote(); if (k) authMsg(t(k), k === "note_ended" ? "" : "ok");
+  }
+
+  // "Check your email" and "not confirmed yet" both end with a way to get the email again.
+  function offerResend(email, text, kind){
+    var box = el("authMsg"); if (!box) return;
+    box.innerHTML = '<div class="note ' + (kind || "") + '" role="status">' + esc(text) +
+      ' <button type="button" class="linkish" id="resendBtn">' + esc(t("resend")) + '</button></div>';
+    el("resendBtn").addEventListener("click", async function(){
+      var b = el("resendBtn"); b.disabled = true;
+      try {
+        await auth("resend?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { type: "signup", email: email });
+        authMsg(t("resend_done"), "ok");
+      } catch (err) { authMsg(authError(err), "bad"); }
+    });
   }
 
   // Ask for a password-reset link. The answer is the same whether or not the address has an
@@ -479,6 +543,7 @@
         '<p style="text-align:center;margin-top:16px;font-size:.9rem"><a href="#/signin" style="color:var(--petrol);font-weight:500;text-decoration:underline">' + esc(t("rs_back")) + '</a></p>' +
       '</div>'
     );
+    var k = takeNote(); if (k) authMsg(t(k), "bad");
     el("authForm").addEventListener("submit", async function(ev){
       ev.preventDefault();
       clearErrors();
@@ -547,16 +612,20 @@
     if (err instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(msg)) return t("err_offline");
     if (status === 429 || /rate limit|too many/i.test(msg)) return t("err_rate");
     if (/already registered|already exists/i.test(msg)) return t("err_exists");
+    if (/same_password|different from the old/i.test(msg + " " + ((err && err.code) || ""))) return t("err_pass_same");
+    if (/weak_password|password should|password is too|pwned|at least \d+ char/i.test(msg + " " + ((err && err.code) || ""))) return t("err_pass_weak");
     if (/not confirmed/i.test(msg)) return t("err_unconfirmed");
     if (/invalid|credential|grant/i.test(msg)) return t("err_creds");
     return t("err_generic");
   }
   function authMsg(text, kind){
-    el("authMsg").innerHTML = '<div class="note ' + (kind || "") + '">' + esc(text) + '</div>';
+    el("authMsg").innerHTML = '<div class="note ' + (kind || "") + '" role="' + (kind === "bad" ? "alert" : "status") + '">' + esc(text) + '</div>';
   }
 
   // Invitation and password-reset links land here with the session in the URL.
-  function viewSetPassword(){
+  async function viewSetPassword(){
+    var invited = false; try { invited = sessionStorage.getItem("basera_link") === "invite"; } catch (e) {}
+    var p = invited ? await getProfile().catch(function(){ return null; }) : null;
     show(
       '<div class="form">' +
         '<div class="page-head" style="text-align:center">' +
@@ -566,6 +635,7 @@
         '</div>' +
         '<div id="authMsg"></div>' +
         '<form id="authForm" novalidate>' +
+          (p ? field("name", t("f_name"), "text", t("sp_name_hint"), true, "name") : "") +
           field("pass", t("f_pass"), "password", t("f_pass_hint"), true) +
           field("pass2", t("sp_confirm"), "password", "", true) +
           '<button class="btn btn-primary" style="width:100%;margin-top:6px" type="submit" id="authBtn">' + esc(t("sp_btn")) + '</button>' +
@@ -573,22 +643,26 @@
       '</div>');
     el("f_pass").setAttribute("autocomplete", "new-password");
     if (el("f_pass2")) el("f_pass2").setAttribute("autocomplete", "new-password");
+    if (p && el("f_name")) el("f_name").value = p.full_name || "";
     el("authForm").addEventListener("submit", async function(ev){
       ev.preventDefault();
-      var pass = el("f_pass").value || "";
-      if (pass.length < 8) return authMsg(t("err_pass_short"), "bad");
-      if (el("f_pass2") && el("f_pass2").value !== pass) return authMsg(t("err_pass_match"), "bad");
+      clearErrors();
+      var pass = el("f_pass").value || "", nm = el("f_name") ? (el("f_name").value || "").trim() : "";
+      if (el("f_name") && !nm) { fieldErr("name", t("err_name")); el("f_name").focus(); return; }
+      if (pass.length < 8) { fieldErr("pass", t("err_pass_short")); el("f_pass").focus(); return; }
+      if (el("f_pass2") && el("f_pass2").value !== pass) { fieldErr("pass2", t("err_pass_match")); el("f_pass2").focus(); return; }
       var btn = el("authBtn"); btn.disabled = true;
       try {
-        var r = await fetchT(SB_URL + "/auth/v1/user", {
-          method: "PUT", headers: authHeaders(), body: JSON.stringify({ password: pass })
-        });
-        var data = await r.json().catch(function(){ return {}; });
-        if (!r.ok) throw new Error(data.error_description || data.msg || data.message || "Could not save password");
+        await putUser({ password: pass });
+        if (nm && p && nm !== p.full_name) {
+          await rest("profiles?id=eq." + encodeURIComponent(uid()), { method: "PATCH", body: { full_name: nm } }).catch(function(){});
+          cache.profile = null;
+        }
+        try { sessionStorage.removeItem("basera_link"); } catch (e) {}
         authMsg(t("sp_done"), "ok");
-        setTimeout(function(){ location.hash = "#/dashboard"; }, 700);
+        setTimeout(function(){ go(wanted()); }, 700);
       } catch (err) {
-        authMsg(err.message, "bad"); btn.disabled = false;
+        authMsg(authError(err), "bad"); btn.disabled = false;
       }
     });
   }
@@ -597,17 +671,34 @@
   // URL fragment. Capture them into the session and go set a password.
   function captureAuthRedirect(){
     var h = location.hash || "";
-    if (h.indexOf("access_token=") === -1) return false;
+    if (!/(^#|&)(access_token|error|error_code)=/.test(h)) return false;
     var p = {};
     h.replace(/^#/, "").split("&").forEach(function(kv){
-      var i = kv.indexOf("="); if (i > 0) p[dec(kv.slice(0, i))] = dec(kv.slice(i + 1));
+      var i = kv.indexOf("="); if (i > 0) p[dec(kv.slice(0, i))] = dec(kv.slice(i + 1).replace(/\+/g, " "));
     });
-    if (!p.access_token) return false;
+    // A link that has expired or was used before comes back with an error instead of a session.
+    if (!p.access_token) {
+      if (!p.error && !p.error_code) return false;
+      if (!signedIn()) note("note_link");
+      history.replaceState(null, "", location.pathname + location.search + (signedIn() ? "#/dashboard" : "#/reset"));
+      return true;
+    }
     saveSession({ access_token: p.access_token, refresh_token: p.refresh_token || null, token_type: p.token_type || "bearer", expires_in: Number(p.expires_in) || 3600 });
     cache.profile = null;
-    var needsPassword = p.type === "invite" || p.type === "recovery" || p.type === "magiclink" || p.type === "signup";
-    history.replaceState(null, "", location.pathname + (needsPassword ? "#/setpassword" : "#/dashboard"));
+    // Invitation and reset links choose a password. A confirmation link already has one.
+    var needsPassword = p.type === "invite" || p.type === "recovery";
+    try { if (needsPassword) sessionStorage.setItem("basera_link", p.type); } catch (e) {}
+    if (p.type === "signup") note("note_confirmed");
+    history.replaceState(null, "", location.pathname + location.search + (needsPassword ? "#/setpassword" : "#/dashboard"));
     return true;
+  }
+  // Open a page. The address may already be the one asked for (a course link opened while signed
+  // out keeps its address under the sign-in form), and then nothing would redraw by itself.
+  function go(hash){ if (location.hash === hash) render(); else location.hash = hash; }
+  // Where to go after signing in: the page that was asked for, else the dashboard.
+  function wanted(){
+    var h = ""; try { h = sessionStorage.getItem("basera_next") || ""; sessionStorage.removeItem("basera_next"); } catch (e) {}
+    return /^#\/(dashboard|catalogue|certificates|account|course|lesson)(\/|$)/.test(h) ? h : "#/dashboard";
   }
 
   async function submitAuth(isUp){
@@ -645,23 +736,24 @@
         var join = (el("f_join").value || "").trim();
         if (dept) meta.department = dept;
         if (join) meta.join_code = join.toUpperCase();
-        data = await auth("signup", { email: email, password: pass, data: meta });
+        data = await auth("signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { email: email, password: pass, data: meta });
         // With email confirmation on, signup returns a user but no token.
         if (!data.access_token) {
           btn.disabled = false; btn.textContent = original;
-          return authMsg(t("check_email"), "ok");
+          el("authForm").reset();
+          return offerResend(email, t("check_email"), "ok");
         }
       } else {
         data = await auth("token?grant_type=password", { email: email, password: pass });
       }
       saveSession(data);
       cache.profile = null;
-      await getProfile().catch(function(){});
-      location.hash = "#/dashboard";
+      applyProfileLang(await getProfile().catch(function(){ return null; }));
+      go(wanted());
     } catch (err) {
       btn.disabled = false; btn.textContent = original;
-      var msg = String(err.message || "");
-      authMsg(authError(err), "bad");
+      var said = authError(err);
+      if (said === t("err_unconfirmed")) offerResend(email, said, "bad"); else authMsg(said, "bad");
     }
   }
 
@@ -715,8 +807,10 @@
       var k = cohorts.filter(function(x){ return x.id === s.cohort_id; })[0] || {};
       return '<div class="ann"><b>' + esc(fmtDate(s.starts_at)) + '</b><p>' + esc(L(byId[k.course_id] || {}, "title") || "") + (s.title ? " · " + esc(s.title) : "") + (k.location ? " · " + esc(k.location) : "") + '</p></div>';
     }).join("") + '</div>';
+    var hello = takeNote();
     show(
       '<div class="page-head"><h1>' + esc(t("dash_title")) + '</h1><p>' + esc(t("dash_sub")) + '</p></div>' +
+      (hello === "note_confirmed" ? '<div class="note ok" role="status">' + esc(t(hello)) + '</div>' : "") +
       '<div class="grid g3" style="margin-bottom:28px">' +
         stat(active.length, t("st_active")) +
         stat(done.length, t("st_done")) +
@@ -1091,7 +1185,7 @@
   // ---------- Account ----------
   function accMsg(text, kind){
     var w = el("accMsg");
-    if (w) w.innerHTML = '<div class="note ' + (kind || "") + '">' + esc(text) + '</div>';
+    if (w) w.innerHTML = '<div class="note ' + (kind || "") + '" role="' + (kind === "bad" ? "alert" : "status") + '">' + esc(text) + '</div>';
   }
 
   async function viewAccount(){
@@ -1147,7 +1241,7 @@
 
     el("f_fullname").value   = p.full_name  || "";
     el("f_department").value = p.department || "";
-    el("f_lang").value       = (p.lang === "ar" ? "ar" : "en");
+    el("f_lang").value       = CUR;      // the language on screen; saving keeps it
 
     el("accForm").addEventListener("submit", async function(ev){
       ev.preventDefault();
@@ -1178,7 +1272,7 @@
         accMsg(t("acc_saved"), "ok");
         paintChrome();
       } catch (err) {
-        accMsg(err.message || t("err_generic"), "bad");
+        accMsg(err.offline ? t("err_offline") : t("err_generic"), "bad");
       }
       var b2 = el("accBtn"); if (b2) b2.disabled = false;
     });
@@ -1191,15 +1285,11 @@
       if (a !== b) { fieldErr("npass2", t("err_pass_match")); el("f_npass2").focus(); return; }
       var btn = el("pwBtn"); btn.disabled = true;
       try {
-        var r = await fetchT(SB_URL + "/auth/v1/user", {
-          method: "PUT", headers: authHeaders(), body: JSON.stringify({ password: a })
-        });
-        var data = await r.json().catch(function(){ return {}; });
-        if (!r.ok) throw new Error(data.error_description || data.msg || data.message || t("err_generic"));
+        await putUser({ password: a });
         el("f_npass").value = ""; el("f_npass2").value = "";
         accMsg(t("acc_pass_done"), "ok");
       } catch (err) {
-        accMsg(err.message || t("err_generic"), "bad");
+        accMsg(authError(err), "bad");
       }
       btn.disabled = false;
     });
@@ -1213,6 +1303,9 @@
     var route = parts[0] || "";
 
     if (!signedIn()) {
+      if (/^(dashboard|catalogue|certificates|account|course|lesson)$/.test(route)) {
+        try { sessionStorage.setItem("basera_next", location.hash); } catch (e) {}
+      }
       if (route === "reset") return viewReset();
       if (route !== "signup") route = "signin";
       return route === "signup" ? viewAuth("signup") : viewAuth("signin");
@@ -1224,7 +1317,7 @@
     }
 
     try {
-      await getProfile().catch(function(){});
+      applyProfileLang(await getProfile().catch(function(){ return null; }));
       if (route === "dashboard")         await viewDashboard();
       else if (route === "catalogue")    await viewCatalogue();
       else if (route === "certificates") await viewCertificates();
@@ -1247,15 +1340,36 @@
   // Wiring
   // ============================================================
   document.querySelectorAll(".lang button").forEach(function(b){
-    b.addEventListener("click", function(){ setLang(b.dataset.lang); });
+    b.addEventListener("click", function(){
+      setLang(b.dataset.lang);
+      if (signedIn() && cache.profile && cache.profile.lang !== b.dataset.lang) {
+        cache.profile.lang = b.dataset.lang;
+        rest("profiles?id=eq." + encodeURIComponent(uid()), { method: "PATCH", body: { lang: b.dataset.lang } }).catch(function(){});
+      }
+    });
   });
-  el("signOut").addEventListener("click", function(){
+  // Signing out ends the session on the server as well, so a copied token stops working, and
+  // other open tabs (the control panel shares this sign-in) follow through the storage event.
+  function signOut(){
+    if (signedIn()) fetchT(SB_URL + "/auth/v1/logout?scope=local", { method: "POST", headers: authHeaders() }).catch(function(){});
     saveSession(null);
-    cache.profile = null;
+    cache.profile = null; cache.courses = null;
+    try { sessionStorage.removeItem("basera_next"); } catch (e) {}
+    el("nav").classList.remove("open");
     location.hash = "#/signin";
     render();
+  }
+  el("signOut").addEventListener("click", signOut);
+  if (el("navOut")) el("navOut").addEventListener("click", signOut);
+  window.addEventListener("storage", function(ev){
+    if (ev.key !== SESSION_KEY) return;
+    var was = uid();
+    try { session = JSON.parse(ev.newValue || "null"); } catch (e) { session = null; }
+    if (uid() !== was) { cache.profile = null; cache.courses = null; render(); }
   });
-  el("menuBtn").addEventListener("click", function(){ el("nav").classList.toggle("open"); });
+  el("menuBtn").addEventListener("click", function(){
+    el("menuBtn").setAttribute("aria-expanded", el("nav").classList.toggle("open") ? "true" : "false");
+  });
   view.addEventListener("click", function(ev){
     var a = ev.target.closest && ev.target.closest("a[href^='#/']");
     if (a) el("nav").classList.remove("open");

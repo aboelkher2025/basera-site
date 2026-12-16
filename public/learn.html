@@ -14,9 +14,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261218i">
-<link rel="stylesheet" href="css/tokens.css?v=20261218i">
-<link rel="stylesheet" href="css/portal.css?v=20261218i">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261218j">
+<link rel="stylesheet" href="css/tokens.css?v=20261218j">
+<link rel="stylesheet" href="css/portal.css?v=20261218j">
 </head>
 <body>
 
@@ -29,17 +29,18 @@
       <a href="#/certificates" data-nav="certificates" data-i18n="nav_certs">Certificates</a>
       <a href="#/account" data-nav="account" data-i18n="nav_account">Account</a>
       <a href="admin.html" id="panelLink" data-i18n="nav_panel" hidden>Control panel</a>
+      <button type="button" class="nav-out" id="navOut" data-i18n="sign_out">Sign out</button>
     </nav>
     <div class="tools">
       <div class="lang">
-        <button data-lang="en" class="active">EN</button>
-        <button data-lang="ar">ع</button>
+        <button data-lang="en" class="active" lang="en" aria-label="English">EN</button>
+        <button data-lang="ar" lang="ar" aria-label="العربية">ع</button>
       </div>
       <div class="who" id="who" hidden>
         <span class="avatar" id="avatar">—</span>
-        <button id="signOut" title="Sign out"><span data-i18n="sign_out">Sign out</span></button>
+        <button id="signOut" type="button"><span data-i18n="sign_out">Sign out</span></button>
       </div>
-      <button class="menu-btn" id="menuBtn" aria-label="Menu" hidden>☰</button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" data-i18n-label="menu" aria-expanded="false" aria-controls="nav" hidden>☰</button>
     </div>
   </div>
 </header>
@@ -55,6 +56,6 @@
   </div>
 </footer>
 
-<script src="js/portal.js?v=20261218i"></script>
+<script src="js/portal.js?v=20261218j"></script>
 </body>
 </html>

@@ -93,6 +93,42 @@ eq("email with a space refused", P.validEmail("a b@c.com"), false);
   eq("the portal never takes the id from session.user alone", /user_id: session\.user\.id/.test(portal), false);
 }
 
+// Email links. An expired link must say so; only invitation and reset links ask for a password.
+{
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64").replace(/=+$/, "");
+  const run = (hash, signed) => {
+    const store = {}, st = { hash, replaced: "", saved: null };
+    const ctx = {
+      location: { get hash(){ return st.hash; }, pathname: "/learn.html", search: "" },
+      history: { replaceState(a, b, u){ st.replaced = u; } },
+      sessionStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+      decodeURIComponent,
+    };
+    const code = "var cache = {}; var session = " + (signed ? '{"access_token":"t"}' : "null") + ";\n" +
+      "function signedIn(){ return !!session; } function saveSession(s){ session = s; }\n" +
+      cut(portal, "  function dec(s){", "\n") + "\n" +
+      cut(portal, "  function note(key){", "\n") + "\n" +
+      cut(portal, "  function captureAuthRedirect(){", "\n  // Where to go after signing in") + "\n" +
+      cut(portal, "  function wanted(){", "\n  }\n") + "\n  }\n" +
+      "({ go: captureAuthRedirect, wanted, session: () => session })";
+    const api = vm.runInNewContext(code, ctx);
+    return { did: api.go(), to: st.replaced, note: store.basera_note || "", link: store.basera_link || "", session: api.session(), api, store };
+  };
+  const tok = "access_token=aa.bb.cc&refresh_token=r&expires_in=3600&token_type=bearer&type=";
+  eq("an invitation link asks for a password", [run("#" + tok + "invite").to, run("#" + tok + "invite").link], ["/learn.html#/setpassword", "invite"]);
+  eq("a reset link asks for a password", run("#" + tok + "recovery").to, "/learn.html#/setpassword");
+  eq("a confirmation link goes straight in", [run("#" + tok + "signup").to, run("#" + tok + "signup").note], ["/learn.html#/dashboard", "note_confirmed"]);
+  eq("a link session is stored", run("#" + tok + "invite").session.access_token, "aa.bb.cc");
+  const dead = run("#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired");
+  eq("an expired link opens the reset screen with a reason", [dead.did, dead.to, dead.note, dead.session], [true, "/learn.html#/reset", "note_link", null]);
+  eq("an expired link does not sign anyone out", run("#error=access_denied&error_code=otp_expired", true).to, "/learn.html#/dashboard");
+  eq("an ordinary address is left alone", run("#/course/hr-101").did, false);
+  const w = run("#/x"); w.store.basera_next = "#/course/hr-101";
+  eq("after sign-in the asked-for page opens, once", [w.api.wanted(), w.api.wanted()], ["#/course/hr-101", "#/dashboard"]);
+  w.store.basera_next = "#/signin"; eq("only content pages are remembered", w.api.wanted(), "#/dashboard");
+  w.store.basera_next = "javascript:alert(1)"; eq("a remembered address is never a script", w.api.wanted(), "#/dashboard");
+}
+
 const core = src("admin/core.js");
 const A = {};
 vm.runInNewContext(cut(core, "  var RULES = {", "  A.rest = ") + cut(core, "  A.csv = function", "  A.download = "), { A });

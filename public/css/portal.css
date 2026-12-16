@@ -48,6 +48,9 @@
     display:grid;place-items:center;font-weight:600;font-size:.8rem;
   }
   .menu-btn{display:none;font-size:1.4rem;line-height:1}
+  .nav-out{display:none}
+  .linkish{font:inherit;color:inherit;text-decoration:underline;font-weight:600;padding:0;cursor:pointer}
+  .linkish:disabled{opacity:.6;cursor:default}
 
   /* ---------- Buttons ---------- */
   .btn{
@@ -213,8 +216,11 @@
       flex-direction:column;background:var(--petrol);padding:14px 24px;gap:12px;
       border-bottom:1px solid var(--line-light);
     }
-    .menu-btn{display:block}
-    .who span{display:none}
+    .menu-btn{display:block;min-width:44px;min-height:44px}
+    .lang button{min-width:40px;min-height:40px}
+    /* On a phone the avatar stays in the bar and Sign out moves into the menu. */
+    .who #signOut{display:none}
+    .bar nav.open .nav-out{display:block;text-align:start;color:inherit;opacity:.9;font:inherit;font-size:1.05rem;padding:14px 0;cursor:pointer}
   }
 
   /* ---------- Catalogue search ---------- */
