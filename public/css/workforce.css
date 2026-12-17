@@ -177,3 +177,15 @@ header.top{position:static;padding:10px 14px}.hide-m{display:none}main{padding:1
 .sys-grid .card{padding:16px;display:flex;flex-direction:column;gap:8px}
 .sys-grid code{font-size:12px;background:var(--sf2);border-radius:5px;padding:1px 5px}
 .price{font-variant-numeric:tabular-nums}
+/* six teams */
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tcard{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--bd);border-top:4px solid var(--tc);border-radius:12px;padding:10px 12px;background:var(--sf);color:var(--ink);font:inherit;cursor:pointer}
+.tcard:hover,.tcard.on{box-shadow:0 0 0 2px var(--tc)}
+.room{padding:6px 16px 10px;max-height:460px;overflow:auto}
+.org6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;margin-top:4px}
+.ot{border:1.5px dashed var(--bd2);border-top:4px solid var(--tc);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.oth{font-weight:700;color:var(--tc);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.ot .onode{min-width:0}.ot .onode.lead{border-color:var(--tc)}
+.otm{display:flex;flex-direction:column;gap:6px;padding-left:14px;border-left:2px solid var(--bd2)}
+@media (max-width:900px){.org6{grid-template-columns:1fr}}
