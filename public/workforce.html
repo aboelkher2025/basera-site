@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#101750">
+<title>Bassera — AI workforce (demo)</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=20261218m">
+<link rel="stylesheet" href="css/workforce.css?v=20261218m">
+</head>
+<body>
+<div class="app">
+<nav class="side" id="side" aria-label="Workforce"></nav>
+<div>
+<header class="top">
+<a class="btn sm" href="admin.html">Control panel</a>
+<span class="note hide-m">Demo with sample clients. Courses and prices come from the live catalogue; the AI replies are scripted, so nothing leaves your browser.</span>
+<span style="margin-left:auto" class="pill"><span class="dot" id="engdot"></span><span id="engtxt">Engine live</span></span>
+<span class="pill hide-m">Simulated model</span>
+<button class="btn sm" id="reset" title="Reset the demo">Reset demo</button>
+</header>
+<div class="dawn"></div>
+<main id="main"><p>Loading the demo…</p></main>
+</div>
+</div>
+<div id="layer"></div>
+<script src="js/config.js?v=20261218m"></script>
+<script src="js/catalogue.js?v=20261218m"></script>
+<script src="js/workforce.js?v=20261218m"></script>
+</body>
+</html>
