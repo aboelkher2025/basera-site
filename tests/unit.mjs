@@ -289,5 +289,15 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
   eq("the portal can only join through the database function", /rest\("cohorts[^"]*", \{ method: "(POST|PATCH)"/.test(portal), false);
 }
 
+// ---- enquiry reference ----
+{
+  const site = src("site.js");
+  const M = vm.runInNewContext(cut(site, "  const makeRef = ", "\n") + "\n({ makeRef })", {});
+  const a = M.makeRef(), b = M.makeRef();
+  eq("an enquiry reference looks like BSR-yymmdd-XXXX", /^BSR-\d{6}-[A-Z0-9]{4}$/.test(a), true);
+  eq("two references differ", a !== b, true);
+  eq("the reference is written into the enquiry text", /message:leadText\(\(ref \? \["Reference: " \+ ref\]/.test(site), true);
+}
+
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
 process.exit(failed ? 1 : 0);
