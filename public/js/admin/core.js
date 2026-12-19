@@ -622,6 +622,7 @@ window.BA = (function(){
   // actually read once it is open — this only controls what is offered.
   var STAFF_ONLY = ["super_admin", "admin"];
   A.ROUTES = [
+    { id:"home",         label:"Home",          group:"Platform",  roles:["trainer","client_admin"] },
     { id:"dashboard",    label:"Dashboard",     group:"Platform",  roles:STAFF_ONLY },
     { id:"reports",      label:"Reports",       group:"Platform",  roles:STAFF_ONLY },
     { id:"access",       label:"Users & access",group:"People",    roles:["super_admin"] },

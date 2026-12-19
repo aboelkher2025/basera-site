@@ -168,6 +168,34 @@
       : '<div class="empty">No sessions are scheduled. Add a cohort with dates and it shows here.</div>') + "</div>";
   }
 
+  // The first page for a trainer or a company lead: their own groups, people and what to do next.
+  A.views.home = function(){
+    var d = D(), me = A.me, lead = me.role === "client_admin";
+    var live = d.cohorts.filter(function(k){ return k.status === "scheduled" || k.status === "running"; });
+    var html = A.pageHead(lead ? "Your company" : "Your groups", lead
+      ? (A.orgName(me.org_id) || "No company is linked to this account yet") : "The groups you teach, and who is in them.");
+    if (lead && !me.org_id) html += '<div class="panel"><div class="empty">This account is not linked to a company yet, so there is nobody to show. Ask Bassera to link it.</div></div>';
+    if (lead) {
+      var people = d.profiles.filter(function(p){ return p.org_id === me.org_id && p.id !== me.id; });
+      var mine = d.enrols.filter(function(e){ return e.org_id === me.org_id; });
+      var notStarted = people.filter(function(p){ return !mine.some(function(e){ return e.user_id === p.id && Number(e.progress_pct) > 0; }); });
+      html += '<div class="tiles">' + A.tile(people.length, "People", true, "#/enrolments") + A.tile(mine.length, "Enrolments", false, "#/enrolments") +
+        A.tile(mine.filter(function(e){ return e.status === "completed"; }).length, "Completed", false, "#/progress") +
+        A.tile(d.certs.filter(A.certOk).length, "Valid certificates", false, "#/certificates") + A.tile(live.length, "Live groups", false, "#/cohorts") + "</div>";
+      html += '<div class="panel"><h3>People who have not started<span class="spacer"></span><a class="btn sm light" href="#/enrolments">Enrol people</a></h3>' + (notStarted.length
+        ? '<div class="scroll"><table><tbody>' + notStarted.slice(0, 10).map(function(p){
+            return "<tr><td>" + esc(p.full_name || "—") + '</td><td class="muted">' + esc(p.email || "") + '</td><td class="num muted">' + (mine.filter(function(e){ return e.user_id === p.id; }).length) + " course(s)</td></tr>";
+          }).join("") + "</tbody></table></div>" : '<div class="pad muted">Everyone in your company has started a course.</div>') + "</div>";
+    } else {
+      var members = d.enrols.filter(function(e){ return d.cohortById[e.cohort_id]; });
+      var seats = A.countBy(members, "cohort_id");
+      html += '<div class="tiles">' + A.tile(live.length, "Live groups", true, "#/cohorts") + A.tile(Object.keys(seats).length ? members.length : 0, "Learners in your groups") +
+        A.tile(d.cohorts.filter(function(k){ return k.status === "completed"; }).length, "Finished groups") + "</div>";
+    }
+    html += upcoming(d);
+    A.out.innerHTML = html;
+  };
+
   A.views.dashboard = function(){
     var d = D(), out = A.out;
     var completed = d.enrols.filter(function(e){ return e.status === "completed"; }).length;
