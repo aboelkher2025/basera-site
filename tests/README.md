@@ -5,6 +5,11 @@ view and every account type can be exercised without credentials. Serve the repo
 root and open `/tests/panel-harness.html?role=super_admin` (roles: super_admin, admin,
 trainer, client_admin, learner, partner). It is never deployed.
 
+`portal-harness.html` does the same for the learner portal: `/tests/portal-harness.html?as=learner` (also
+`new`, `lead`, `trainer`, `admin`, `out`; add `&link=...` for an email-link sign-in). It mocks sign-in,
+enrolments, quizzes, certificates, company codes, open live groups (`open_runs`, `join_run`,
+`leave_run`) and tracks (`enrol_track`). `window.__calls` lists the requests it saw.
+
 `check.mjs` is the static test suite: `node tests/check.mjs` from the repository root. It checks that
 every script parses, every page has its basics (title, description, one h1, canonical, share image),
 every local link and asset exists, every text key has Arabic, the catalogue is complete in both

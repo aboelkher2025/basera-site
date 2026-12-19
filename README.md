@@ -119,7 +119,9 @@ Serve the repository root and open `/public/index.html`:
 python3 -m http.server 8099
 ```
 
-The panel harness is at `/tests/panel-harness.html?role=super_admin`.
+The panel harness is at `/tests/panel-harness.html?role=super_admin`, and the learner portal harness at
+`/tests/portal-harness.html?as=learner`. `docs/roles-and-flows.md` records how each kind of person uses the
+platform, what changed and what is still open.
 
 ## Tests
 
@@ -140,7 +142,7 @@ stamp. If a run fails, re-run it from the Actions tab or with
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261218o`, used everywhere).
+`20261218p`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.

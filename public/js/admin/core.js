@@ -453,7 +453,17 @@ window.BA = (function(){
     document.body.appendChild(ov);
     var opener = document.activeElement;
     function close(){ ov.remove(); document.removeEventListener("keydown", esc); if (opener && opener.focus && document.contains(opener)) { try { opener.focus(); } catch(e){} } }
-    function esc(e){ if (e.key === "Escape") { close(); if (ov._cancel) ov._cancel(); } }
+    function esc(e){
+      if (e.key === "Escape") { close(); if (ov._cancel) ov._cancel(); return; }
+      // Tab stays inside the dialog: from the last control it wraps to the first, and back.
+      if (e.key !== "Tab") return;
+      var items = [].slice.call(ov.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(function(x){ return !x.disabled && !x.hidden && x.offsetParent !== null; });
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1], at = document.activeElement;
+      if (!ov.contains(at)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+    }
     document.addEventListener("keydown", esc);
     ov.addEventListener("click", function(e){ if (e.target === ov) { close(); if (ov._cancel) ov._cancel(); } });
     ov.close = close;

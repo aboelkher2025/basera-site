@@ -86,3 +86,13 @@ dl.facts dd{margin:0;overflow-wrap:anywhere}
 .msg{white-space:pre-wrap;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--mint);font-size:13.5px;line-height:1.5;max-height:46vh;overflow:auto}
 .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .row-btns a.btn{text-decoration:none;display:inline-block}
+
+/* ---------- phones: the page menu gets its own row, so several sections show at once ---------- */
+@media (max-width:640px){
+  .top{height:auto;flex-wrap:wrap;row-gap:0;padding:8px 12px 0}
+  .top .brand{flex:0 0 auto}
+  .top .spacer{flex:1 1 0}
+  .top .pages{order:5;flex:1 0 100%;margin:6px -4px 0;padding:0 0 8px;mask-image:linear-gradient(to right,#000 92%,transparent);-webkit-mask-image:linear-gradient(to right,#000 92%,transparent)}
+  .top .pages a{padding:8px 12px;min-height:36px}
+  .shell{min-height:calc(100vh - 104px)}
+}
