@@ -24,8 +24,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/home/hero.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261220b">
-<link rel="stylesheet" href="css/site.css?v=20261220b">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261220c">
+<link rel="stylesheet" href="css/site.css?v=20261220c">
 </head>
 <body data-page="home">
 <div id="chrome-top"></div>
@@ -47,18 +47,24 @@
   </div>
 </section>
 
-<section class="strip strip-light" id="fields">
+<section class="strip strip-paper calband" id="calBand" aria-labelledby="calBandTitle">
   <div class="wrap">
     <div class="strip-head">
-      <div><h2 data-i18n="fl_h">Ten fields, 59 courses</h2><p data-i18n="fl_p">Choose a field to see its courses, levels and prices.</p></div>
-      <div class="rail-nav">
-        <button type="button" id="fieldsPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button type="button" id="fieldsNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <a href="categories.html" data-i18n="m_cats">All categories</a>
-      </div>
+      <div><h2 id="calBandTitle" data-i18n="cb_h">Upcoming training dates</h2><p data-i18n="cb_p">The next open dates for classroom, live online and blended courses.</p></div>
+      <div class="calband-all"><a class="btn btn-primary" href="calendar.html"><span data-i18n="cb_all">Open the full calendar</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </div>
+    <div class="calband-list" id="calBandList" aria-live="polite"></div>
   </div>
-  <div class="rail" id="fieldRail" tabindex="0" role="group" aria-label="Course fields"></div>
+</section>
+
+<section class="strip strip-light" id="fields">
+  <div class="wrap">
+    <div class="strip-head center">
+      <div><h2 data-i18n="fl_h">Ten fields, 59 courses</h2><p data-i18n="fl_p">Choose a field to see its courses, levels and prices.</p></div>
+    </div>
+    <div class="fgrid" id="fieldGrid"></div>
+    <p class="fgrid-more"><a class="btn" href="categories.html"><span data-i18n="m_cats">All categories</span></a></p>
+  </div>
 </section>
 
 <section class="strip strip-night">
@@ -140,11 +146,11 @@
 </main>
 
 <div id="chrome-foot"></div>
-<script src="js/config.js?v=20261220b"></script>
-<script src="js/catalogue.js?v=20261220b"></script>
-<script src="js/content.js?v=20261220b"></script>
-<script src="js/live.js?v=20261220b"></script>
-<script src="js/i18n.js?v=20261220b"></script>
-<script src="js/site.js?v=20261220b"></script>
+<script src="js/config.js?v=20261220c"></script>
+<script src="js/catalogue.js?v=20261220c"></script>
+<script src="js/content.js?v=20261220c"></script>
+<script src="js/live.js?v=20261220c"></script>
+<script src="js/i18n.js?v=20261220c"></script>
+<script src="js/site.js?v=20261220c"></script>
 </body>
 </html>

@@ -63,6 +63,7 @@
     c_dates:"Upcoming dates", c_nodates:"No dates are published for this course yet. Register your interest and we will send you the next one.",
     fm_classroom:"Classroom", fm_online:"Live online", fm_blended:"Blended", lg_ar:"Arabic", lg_en:"English",
     n_calendar:"Training calendar", cal_lead:"Open dates for classroom, live online and blended courses. Filter by field, format and language, then register or add a date to your calendar.",
+    cb_h:"Upcoming training dates", cb_p:"The next open dates for classroom, live online and blended courses.", cb_all:"Open the full calendar",
     cal_prev:"Previous month", cal_next:"Next month", cal_today:"Today", cal_month:"Month", cal_list:"List", cal_view:"View",
     cal_f_format:"All formats", cal_f_lang:"All languages", cal_print:"Print or save as PDF", cal_ics:"Add to calendar", cal_ics_all:"Add all to calendar",
     cal_register:"Register", cal_portal:"Register in the portal", cal_course:"Course details", cal_more:"+{n} more",
@@ -323,12 +324,12 @@
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
-  const MORE_PAGES = ["faq", "calendar", "downloads", "sitemap", "contact"];
+  const MORE_PAGES = ["faq", "downloads", "sitemap", "contact"];
   const here = p => (PAGE === p ? ' class="on" aria-current="page"' : "");
   const link = (href, key, extra) => '<a href="' + href + '"' + (extra || "") + ">" + esc(t(key)) + "</a>";
   // The About menu lists a people page only once that page has something real to show.
   const aboutLinks = () => [["about.html","ab_about",1], ["methodology.html","ab_method",1], ["team.html","ab_team",hasTeam()], ["clients.html","ab_clients",filled(data("clients"))], ["testimonials.html","ab_testimonials",filled(data("testimonials"))], ["careers.html","ab_careers",1]].filter(x => x[2]);
-  const moreLinks = () => [["faq.html","n_faq"], ["calendar.html","n_calendar"], ["downloads.html","u_downloads"], ["sitemap.html","mo_sitemap"], ["contact.html","n_contact"]];
+  const moreLinks = () => [["faq.html","n_faq"], ["downloads.html","u_downloads"], ["sitemap.html","mo_sitemap"], ["contact.html","n_contact"]];
   const menu = (id, key, on, inner, cls) => '<div class="has-menu"><button type="button" aria-expanded="false" aria-controls="' + id + '"' + (on ? ' class="on"' : "") + ">" + esc(t(key)) + ICON.down + '</button><div class="menu' + (cls || "") + '" id="' + id + '">' + inner + "</div></div>";
   const socialLinks = () => Object.keys(CFG.social || {}).filter(k => CFG.social[k] && ICON[k]).map(k => '<a href="' + esc(CFG.social[k]) + '" target="_blank" rel="noopener" aria-label="' + (k === "x" ? "X" : k.charAt(0).toUpperCase() + k.slice(1)) + '">' + ICON[k] + "</a>").join("");
 
@@ -352,6 +353,7 @@
             '<a class="mega-pdf" href="' + PROFILE_PDF + '">' + esc(t("m_profile")) + "</a></div>", " mega") +
           menu("menuServices", "n_services", ["services","proposal","verify"].includes(PAGE),
             link("services.html", "s_all") + SERVICES.map(s => '<a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a>").join("") + '<hr>' + link("find.html", "s_find") + link("verify.html", "u_verify")) +
+          '<a href="calendar.html" class="nav-cal' + (PAGE === "calendar" ? ' on" aria-current="page' : "") + '">' + esc(t("n_calendar")) + "</a>" +
           menu("menuAbout", "n_about", ABOUT_PAGES.includes(PAGE), aboutLinks().map(x => link(x[0], x[1])).join("")) +
           menu("menuMore", "n_more", MORE_PAGES.includes(PAGE), moreLinks().map(x => link(x[0], x[1])).join("")) +
           '<a class="nav-contact" href="contact.html">' + esc(t("n_contact")) + "</a>" +
@@ -642,10 +644,9 @@
   }
 
   pages.home = function(){
-    const rail = $("#fieldRail");
-    rail.innerHTML = CAT.fields.map(f => '<a class="fcard" href="courses.html?field=' + f.code + '" draggable="false"><img src="img/fields/' + f.code.toLowerCase() + '.webp" alt="" width="640" height="800" loading="lazy" decoding="async" draggable="false">' +
+    $("#fieldGrid").innerHTML = CAT.fields.map(f => '<a class="fcard" href="courses.html?field=' + f.code + '" draggable="false"><img src="img/fields/' + f.code.toLowerCase() + '.webp" alt="" width="640" height="800" loading="lazy" decoding="async">' +
       '<span class="fcard-code" aria-hidden="true">' + f.code + '</span><span class="fcard-text"><b>' + esc(fname(f)) + "</b><small>" + esc(ncourses(inField(f.code).length)) + '</small></span><span class="fcard-go" aria-hidden="true">' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>') + "</span></a>").join("");
-    rail.scrollLeft = 0;
+    calLoad().then(calBand);
 
     $("#numbers").innerHTML = [[CAT.courses.length, "nm_courses"], [CAT.fields.length, "nm_fields"], [CAT.courses.filter(c => c.cert).length, "nm_cert"], [4, "nm_levels"], [3, "nm_formats"], [2, "nm_langs"]]
       .map(n => '<div class="num"><b>' + n[0] + "</b><span>" + esc(t(n[1])) + "</span></div>").join("");
@@ -668,26 +669,6 @@
     const step = dir => track.scrollBy({ left:dir * (document.documentElement.dir === "rtl" ? -1 : 1) * track.clientWidth });
     $("#quotesPrev").addEventListener("click", () => step(-1));
     $("#quotesNext").addEventListener("click", () => step(1));
-    // the field cards: arrows, and dragging with a mouse (touch and trackpads scroll the row themselves)
-    const prev = $("#fieldsPrev"), next = $("#fieldsNext");
-    const ends = () => { const max = rail.scrollWidth - rail.clientWidth, at = Math.abs(rail.scrollLeft); prev.disabled = at < 4; next.disabled = at > max - 4; };
-    const move = dir => rail.scrollBy({ left:dir * (document.documentElement.dir === "rtl" ? -1 : 1) * Math.max(250, rail.clientWidth * 0.8), behavior:"smooth" });
-    prev.addEventListener("click", () => move(-1));
-    next.addEventListener("click", () => move(1));
-    rail.addEventListener("scroll", ends, { passive:true });
-    addEventListener("resize", ends, { passive:true });
-    ends();
-    let held = false, dragged = false, x0 = 0, s0 = 0;
-    rail.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; held = true; dragged = false; x0 = e.clientX; s0 = rail.scrollLeft; });
-    addEventListener("pointermove", e => {
-      if (!held) return;
-      const dx = e.clientX - x0;
-      if (!dragged && Math.abs(dx) > 6) { dragged = true; rail.classList.add("dragging"); }
-      if (dragged) rail.scrollLeft = s0 - dx;
-    });
-    addEventListener("pointerup", () => { if (!held) return; held = false; rail.classList.toggle("dragging", false); });
-    rail.addEventListener("click", e => { if (dragged) { e.preventDefault(); dragged = false; } }, true);
-    rail.addEventListener("dragstart", e => e.preventDefault());
   };
 
   pages.courses = function(){
@@ -986,26 +967,10 @@
 
     if (!st.asked) {
       st.asked = true;
-      calLive().then(r => { st.live = r; if (PAGE === "calendar") pages.calendar(); });
+      calLoad().then(r => { st.live = r; if (PAGE === "calendar") pages.calendar(); });
     }
 
-    function events(){
-      const out = [];
-      (data("sessions") || []).forEach(s => {
-        const c = course(s.course); if (!c) return;
-        out.push({ id:"s-" + s.course + "-" + s.start, code:c.code, field:c.code.slice(0, 2), title:{ en:c.en.t, ar:c.ar.t }, start:s.start, end:s.end || s.start, format:s.format, lang:s.lang, place:s.place || null,
-          href:"register.html?course=" + c.code, hrefKey:"cal_register", course:courseUrl(c), sample:isSample("sessions") });
-      });
-      if (st.live) st.live.runs.forEach(r => {
-        if (!r.starts_at) return;
-        const co = st.live.courses[r.course_id] || {};
-        out.push({ id:"r-" + r.id, code:"", field:"", title:{ en:co.title_en || r.title || "", ar:co.title_ar || co.title_en || r.title || "" }, sub:r.title || "", start:riyadh.format(new Date(r.starts_at)), end:riyadh.format(new Date(r.ends_at || r.starts_at)),
-          format:r.format === "live" ? "online" : "classroom", lang:null, place:r.location ? { en:r.location, ar:r.location } : null, seats:r.capacity == null ? null : r.seats_left, kind:r.kind,
-          href:"learn.html#/course/" + encodeURIComponent(r.course_id), hrefKey:"cal_portal", course:"" });
-      });
-      return out.filter(e => e.end >= today).sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : (a.id < b.id ? -1 : 1));
-    }
-    const all = events();
+    const all = calEvents(st.live);
     if (st.y == null) { const d = new Date((all[0] ? all[0].start : today) + "T00:00:00Z"); st.y = d.getUTCFullYear(); st.m = d.getUTCMonth(); }
     const shown = all.filter(e => (!st.field || e.field === st.field) && (!st.format || e.format === st.format) && (!st.lang || !e.lang || e.lang === st.lang));
     const byId = {}; all.forEach(e => { byId[e.id] = e; });
@@ -1117,6 +1082,48 @@
       else if (one && cur.byId[one.dataset.ics]) download("bassera-" + cur.byId[one.dataset.ics].start + ".ics", [cur.byId[one.dataset.ics]]);
     });
   };
+  // Every upcoming date the site can show: the dates published in content.js and the groups open for sign-up in the portal.
+  const calRiyadh = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Riyadh" });
+  function calEvents(live){
+    const out = [];
+    (data("sessions") || []).forEach(s => {
+      const c = course(s.course); if (!c) return;
+      out.push({ id:"s-" + s.course + "-" + s.start, code:c.code, field:c.code.slice(0, 2), title:{ en:c.en.t, ar:c.ar.t }, start:s.start, end:s.end || s.start, format:s.format, lang:s.lang, place:s.place || null,
+        href:"register.html?course=" + c.code, hrefKey:"cal_register", course:courseUrl(c), sample:isSample("sessions") });
+    });
+    if (live) live.runs.forEach(r => {
+      if (!r.starts_at) return;
+      const co = live.courses[r.course_id] || {};
+      out.push({ id:"r-" + r.id, code:"", field:"", title:{ en:co.title_en || r.title || "", ar:co.title_ar || co.title_en || r.title || "" }, sub:r.title || "", start:calRiyadh.format(new Date(r.starts_at)), end:calRiyadh.format(new Date(r.ends_at || r.starts_at)),
+        format:r.format === "live" ? "online" : "classroom", lang:null, place:r.location ? { en:r.location, ar:r.location } : null, seats:r.capacity == null ? null : r.seats_left, kind:r.kind,
+        href:"learn.html#/course/" + encodeURIComponent(r.course_id), hrefKey:"cal_portal", course:"" });
+    });
+    return out.filter(e => e.end >= today).sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : (a.id < b.id ? -1 : 1));
+  }
+  // The portal groups are fetched once per page load and shared by the home band and the calendar page.
+  let calPromise = null;
+  const calLoad = () => calPromise || (calPromise = calLive());
+  // The next dates, on the home page: four cards, or an invitation to ask when nothing is published.
+  function calBand(live){
+    const box = $("#calBandList"); if (!box) return;
+    const list = calEvents(live).slice(0, 4);
+    const fD = new Intl.DateTimeFormat(LANG === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day:"numeric", month:"short", timeZone:"UTC" });
+    const fW = new Intl.DateTimeFormat(LANG === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { weekday:"short", timeZone:"UTC" });
+    if (!list.length) {
+      box.className = "calband-list is-empty";
+      box.innerHTML = '<div class="calband-none"><div><h3>' + esc(t("cal_none_h")) + "</h3><p>" + esc(t("cal_none_p")) + '</p></div><div class="cal-none-act"><a class="btn btn-primary" href="contact.html">' + esc(t("cal_none_a")) +
+        '</a><a class="btn btn-ghost" href="proposal.html">' + esc(t("cal_none_b")) + "</a></div></div>";
+      return;
+    }
+    box.className = "calband-list";
+    box.innerHTML = list.map(e => {
+      const d = new Date(e.start + "T00:00:00Z"), title = loc(e.title) || e.sub || e.code, venue = loc(e.place), seats = e.seats == null ? "" : e.seats <= 0 ? t("cal_full") : e.seats === 1 ? t("cal_seat1") : t("cal_seats").replace("{n}", e.seats);
+      return '<a class="cb f-' + esc(e.format) + '" href="' + esc(e.href) + '"><span class="cb-date"><b>' + Number(e.start.slice(8)) + "</b><span>" + esc(fD.format(d).replace(/[\d\s]+/g, "")) + "</span><small>" + esc(fW.format(d)) + "</small></span>" +
+        '<span class="cb-body">' + (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + "<b>" + esc(title) + (e.sample ? sampleTag("sessions") : "") + "</b><small>" + esc(dateRange(e)) + " · " + esc(t("fm_" + e.format)) + (venue && venue !== t("fm_" + e.format) ? " · " + esc(venue) : "") + "</small>" +
+        (seats ? '<small class="' + (e.seats <= 0 ? "full" : "") + '">' + esc(seats) + "</small>" : "") + "</span></a>";
+    }).join("");
+  }
+
   // Groups that are open for sign-up in the learner portal. They are public by design (no link, no notes), and a failure only means the calendar shows the published dates.
   async function calLive(){
     try {
@@ -1134,7 +1141,7 @@
   }
 
   pages.sitemap = function(){
-    const pagesList = [["index.html","n_home"], ["categories.html","m_cats"], ["courses.html","m_all"], ["courses.html?cert=1","m_cert"], ["find.html","s_find"], ["register.html","a_book"], ["proposal.html","a_inhouse"], ["services.html","n_services"]]
+    const pagesList = [["index.html","n_home"], ["categories.html","m_cats"], ["courses.html","m_all"], ["courses.html?cert=1","m_cert"], ["find.html","s_find"], ["calendar.html","n_calendar"], ["register.html","a_book"], ["proposal.html","a_inhouse"], ["services.html","n_services"]]
       .concat(aboutLinks(), moreLinks(), [["verify.html","u_verify"], ["learn.html","u_lms"], ["privacy.html","ft_privacy"], ["terms.html","ft_terms"]]);
     $("#sitemapOut").innerHTML = '<section class="panel"><h2>' + esc(t("sm_pages")) + '</h2><ul class="sm-list">' + pagesList.map(p => "<li>" + link(p[0], p[1]) + "</li>").join("") + "</ul></section>" +
       '<section class="panel"><h2>' + esc(t("sm_courses")) + '</h2><div class="sm-fields">' + CAT.fields.map(f => '<div><h3><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + "</a></h3><ul>" + inField(f.code).map(c => '<li><a href="' + courseUrl(c) + '">' + esc(c[LANG].t) + "</a></li>").join("") + "</ul></div>").join("") + "</div></section>";
