@@ -1422,6 +1422,46 @@ main{padding-bottom:calc(40px + var(--lap))}
   .banner h1{color:#000}
 }
 
+/* ---------- Home: calendar band and the centred field grid ---------- */
+.strip-head.center{justify-content:center;text-align:center}
+.strip-head.center p{margin-inline:auto}
+.fgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;max-width:1320px;margin-inline:auto}
+.fgrid .fcard{flex:none;width:100%}
+.fgrid-more{display:flex;justify-content:center;margin-top:34px}
+.calband{padding-bottom:calc(56px + var(--lap))}
+.calband-all{flex:none}
+.calband-all .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff}
+.calband-all .btn:hover{color:#fff}
+.calband-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cb{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:18px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--c,var(--navy));border-radius:var(--r-lg);box-shadow:var(--shadow-card);transition:transform var(--t) var(--ease-out),box-shadow var(--t) var(--ease-out)}
+.cb-date{display:grid;justify-items:center;min-width:54px;padding:8px 6px;border-radius:12px;background:var(--bg,var(--sky));line-height:1.1;text-align:center}
+.cb-date b{font-size:1.7rem;font-weight:700;color:var(--navy)}
+.cb-date span{font-size:.82rem;font-weight:600;color:var(--ink-2)}
+.cb-date small{font-size:.72rem;color:var(--ink-3)}
+.cb-body{display:grid;gap:3px;min-width:0}
+.cb-body>b{font-size:1rem;line-height:1.4;color:var(--navy)}
+.cb-body small{font-size:.85rem;line-height:1.5;color:var(--ink-2)}
+.cb-body small.full{color:var(--bad);font-weight:600}
+.cb-body .code{justify-self:start}
+.calband-none{grid-column:1/-1;display:flex;gap:18px 32px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:24px 28px;background:var(--ground);border:1px dashed var(--line-2);border-radius:var(--r-lg)}
+.calband-none h3{font-family:var(--serif);font-size:1.4rem;color:var(--navy);margin-bottom:4px}
+.calband-none p{max-width:60ch;color:var(--ink-2)}
+.calband-list.is-empty{grid-template-columns:1fr}
+@media (hover:hover){ .cb:hover{transform:translate3d(0,-4px,0);box-shadow:var(--shadow-pop)} }
+@media (max-width:1100px){ .calband-list{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:900px){ .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px} }
+@media (max-width:760px){
+  .calband-list{grid-template-columns:1fr}
+  .fgrid{gap:10px}
+  .fgrid .fcard{border-radius:16px}
+  .fgrid .fcard-text{inset-inline:12px 48px;bottom:12px}
+  .fgrid .fcard-text b{font-size:17px}
+  .fgrid .fcard-text small{font-size:12px}
+  .fgrid .fcard-go{width:30px;height:30px;inset-inline-end:10px;bottom:12px}
+  .fgrid .fcard-code{top:10px;inset-inline-start:10px}
+  .strip-head.center{align-items:center}
+}
+
 /* Scroll reveal. site.js adds .rv to a block that starts below the fold and .in when it is reached. */
 .rv{opacity:0;transform:translate3d(0,24px,0);transition:opacity var(--t-slow) var(--ease-out),transform var(--t-slow) var(--ease-out);transition-delay:calc(var(--i,0)*80ms)}
 .rv.in{opacity:1;transform:none}
