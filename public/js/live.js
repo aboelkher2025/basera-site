@@ -1,0 +1,114 @@
+/* Live content. The catalogue, the contact details and Bassera's own content (about, team, clients, quotes, course
+   dates) are kept in the database and managed from the Bassera Workforce program. This file runs before site.js:
+
+   1. at once, it puts the copy saved from the last visit over the bundled files (config.js, catalogue.js, content.js),
+      so the page is drawn with the latest known content and without waiting for the network;
+   2. then it asks the database for the current content. When that differs from what the page was drawn with, it saves
+      it and redraws the page once.
+
+   The bundled files stay as the fallback: with the database unreachable the site shows them, as before. */
+(function () {
+  "use strict";
+  var SB_URL = "https://brlhihishoilxyslwubj.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I";
+  var STORE = "basera_live_v1", RELOADED = "basera_live_reloaded";
+
+  var lines = function (s) { return String(s || "").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); };
+  var both = function (o) { o = o || {}; var en = String(o.en || "").trim(), ar = String(o.ar || "").trim(); return { en: en, ar: ar || en }; };
+  var duration = function (d) {
+    var m = /^(\d{1,2})(?:-(\d{1,2}))?$/.exec(String(d || ""));
+    return m ? [Number(m[1]), Number(m[2] || m[1])] : String(d || "arr");
+  };
+
+  /* Database rows in the shapes site.js reads. */
+  function shape(d) {
+    var s = d.settings || {}, val = function (k) { return String((s[k] || {}).en || "").trim(); };
+    var out = {};
+    if (Array.isArray(d.fields) && d.fields.length && Array.isArray(d.courses) && d.courses.length) {
+      out.fields = d.fields.map(function (f) {
+        return { code: f.code, en: [f.name_en, f.about_en || ""], ar: [f.name_ar || f.name_en, f.about_ar || f.about_en || ""] };
+      });
+      var known = {};
+      out.fields.forEach(function (f) { known[f.code] = 1; });
+      out.courses = d.courses.filter(function (c) { return known[c.field_code]; }).map(function (c) {
+        var o = { code: c.code, lv: c.level, d: duration(c.duration), p: Number(c.price_sar) || 0, ih: [Number(c.inhouse_min_sar) || 0, Number(c.inhouse_max_sar) || 0] };
+        if (c.exam_prep) o.cert = true;
+        o.en = { t: c.title_en, who: c.who_en || "", can: lines(c.can_en), covers: lines(c.covers_en) };
+        o.ar = { t: c.title_ar || c.title_en, who: c.who_ar || c.who_en || "", can: lines(c.can_ar).length ? lines(c.can_ar) : lines(c.can_en), covers: lines(c.covers_ar).length ? lines(c.covers_ar) : lines(c.covers_en) };
+        return o;
+      });
+    }
+    if (d.settings) {
+      var phone = val("contact_phone");
+      out.config = {
+        contactEmail: val("contact_email"), contactPhone: phone, contactPhoneHref: phone.replace(/[^\d+]/g, ""),
+        whatsapp: val("whatsapp").replace(/\D/g, ""), address: both(s.address), crNumber: val("cr_number"), vatNumber: val("vat_number"),
+        social: { linkedin: val("linkedin"), x: val("x"), youtube: val("youtube"), instagram: val("instagram") }
+      };
+      var person = function (p) { var o = { name: both(p.name), role: both(p.role), bio: both(p.bio) }; if (p.photo) o.photo = p.photo; return o; };
+      var team = d.team || [];
+      out.content = {
+        about: {
+          vision: val("vision") ? both(s.vision) : null,
+          mission: val("mission") ? both(s.mission) : null,
+          values: (d.values || []).map(both),
+          timeline: (d.timeline || []).map(function (x) { return { year: String(x.year || ""), text: both(x.text) }; })
+        },
+        team: {
+          management: team.filter(function (p) { return p.grp === "management"; }).map(person),
+          trainers: team.filter(function (p) { return p.grp === "trainers"; }).map(person)
+        },
+        clients: (d.clients || []).map(function (c) { return { industry: both(c.industry), names: lines(c.names) }; }).filter(function (c) { return c.names.length; }),
+        testimonials: (d.testimonials || []).map(function (q) { return { quote: both(q.quote), name: both(q.name), company: both(q.company) }; }),
+        sessions: (d.sessions || []).map(function (x) { return { course: x.course, start: x.start, end: x.end || x.start, format: x.format, lang: x.lang, place: both(x.place) }; })
+      };
+    }
+    return out;
+  }
+
+  /* Puts shaped content over the bundled objects. Things the database does not hold (home photographs, the edition)
+     stay as bundled. */
+  function apply(x) {
+    var CAT = window.BASERA_CATALOGUE, CFG = window.BASERA_CONFIG, CON = window.BASERA_CONTENT;
+    if (CAT && x.courses) { CAT.fields = x.fields; CAT.courses = x.courses; }
+    if (CFG && x.config) Object.keys(x.config).forEach(function (k) { CFG[k] = x.config[k]; });
+    if (CON && x.content) Object.keys(x.content).forEach(function (k) { CON[k] = x.content[k]; });
+  }
+
+  /* What the page is drawn with, as text, to tell whether fresh content changes anything. */
+  function drawn() {
+    var CAT = window.BASERA_CATALOGUE || {}, CFG = window.BASERA_CONFIG || {}, CON = window.BASERA_CONTENT || {};
+    var pick = function (o, keys) { var r = {}; keys.forEach(function (k) { r[k] = o[k]; }); return r; };
+    return JSON.stringify([CAT.fields, (CAT.courses || []).map(function (c) { return [c.code, c.lv, c.d, c.p, c.ih, !!c.cert, c.en, c.ar]; }),
+      pick(CFG, ["contactEmail", "contactPhone", "whatsapp", "address", "crNumber", "vatNumber", "social"]),
+      pick(CON, ["about", "team", "clients", "testimonials", "sessions"])]);
+  }
+
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+  if (saved && saved.data) { try { apply(shape(saved.data)); } catch (e) {} }
+  var before = drawn();
+
+  if (!window.fetch) return;
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+  fetch(SB_URL + "/rest/v1/rpc/site_public_content", {
+    method: "POST",
+    headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" },
+    body: "{}",
+    signal: ctl ? ctl.signal : undefined
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    clearTimeout(timer);
+    if (!d || typeof d !== "object") return;
+    try { localStorage.setItem(STORE, JSON.stringify({ at: Date.now(), data: d })); } catch (e) { return; }   // without storage a redraw would loop
+    apply(shape(d));
+    if (drawn() === before) { try { sessionStorage.removeItem(RELOADED); } catch (e) {} return; }
+    // the content changed: draw the page again, once, unless someone is already typing in a form
+    var typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    var last = 0;
+    try { last = Number(sessionStorage.getItem(RELOADED) || 0); } catch (e) {}
+    if (typing || Date.now() - last < 15000) return;
+    try { sessionStorage.setItem(RELOADED, String(Date.now())); } catch (e) { return; }
+    location.reload();
+  }).catch(function () { clearTimeout(timer); });
+})();

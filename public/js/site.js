@@ -614,8 +614,9 @@
 
     // the exams the catalogue prepares for, eight to a page
     const exam = x => '<a href="course.html?code=' + x[1] + '"><span><b>' + x[0] + "</b><small>" + esc(course(x[1])[LANG].t) + "</small></span></a>";
+    const exams = EXAMS.filter(x => course(x[1]));   // the catalogue is managed live: a course taken out of it drops its exam here
     let pagesHtml = "";
-    for (let i = 0; i < EXAMS.length; i += 8) pagesHtml += '<div class="assoc-page">' + EXAMS.slice(i, i + 8).map(exam).join("") + "</div>";
+    for (let i = 0; i < exams.length; i += 8) pagesHtml += '<div class="assoc-page">' + exams.slice(i, i + 8).map(exam).join("") + "</div>";
     $("#examPages").innerHTML = pagesHtml;
     slider($("#assocSlider"));
 

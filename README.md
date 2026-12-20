@@ -33,6 +33,10 @@ public/                 everything that is deployed (GitHub Pages serves this fo
   js/catalogue.js       the course catalogue, English and Arabic - edit here; every public page reads it
   js/content.js         what only Bassera can supply: team, clients, testimonials, vision/mission/values, timeline, course dates.
                         A section shows once its list has entries; open any page with ?preview=1 to see all of them with marked samples
+  js/live.js            live content: puts what the database holds (catalogue, contact details, about, team, clients,
+                        quotes, course dates; managed from the Bassera Workforce program) over the three files above.
+                        They remain the fallback when the database cannot be reached. See site_public_content() in
+                        supabase/migrations/20261220193000_site_content_in_database.sql.
   js/i18n.js            Arabic text for the public site (English lives in the markup and in site.js)
   js/site.js            public site: shared header/menus/search/footer, language, catalogue pages, enquiry form, certificate check
   js/portal.js          learner portal: auth, catalogue, lessons, quizzes, certificates, account
@@ -142,7 +146,7 @@ stamp. If a run fails, re-run it from the Actions tab or with
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261218p`, used everywhere).
+`20261220a`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.
