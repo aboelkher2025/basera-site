@@ -323,12 +323,12 @@
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
-  const MORE_PAGES = ["faq", "downloads", "sitemap", "contact"];
+  const MORE_PAGES = ["faq", "calendar", "downloads", "sitemap", "contact"];
   const here = p => (PAGE === p ? ' class="on" aria-current="page"' : "");
   const link = (href, key, extra) => '<a href="' + href + '"' + (extra || "") + ">" + esc(t(key)) + "</a>";
   // The About menu lists a people page only once that page has something real to show.
   const aboutLinks = () => [["about.html","ab_about",1], ["methodology.html","ab_method",1], ["team.html","ab_team",hasTeam()], ["clients.html","ab_clients",filled(data("clients"))], ["testimonials.html","ab_testimonials",filled(data("testimonials"))], ["careers.html","ab_careers",1]].filter(x => x[2]);
-  const moreLinks = () => [["faq.html","n_faq"], ["downloads.html","u_downloads"], ["sitemap.html","mo_sitemap"], ["contact.html","n_contact"]];
+  const moreLinks = () => [["faq.html","n_faq"], ["calendar.html","n_calendar"], ["downloads.html","u_downloads"], ["sitemap.html","mo_sitemap"], ["contact.html","n_contact"]];
   const menu = (id, key, on, inner, cls) => '<div class="has-menu"><button type="button" aria-expanded="false" aria-controls="' + id + '"' + (on ? ' class="on"' : "") + ">" + esc(t(key)) + ICON.down + '</button><div class="menu' + (cls || "") + '" id="' + id + '">' + inner + "</div></div>";
   const socialLinks = () => Object.keys(CFG.social || {}).filter(k => CFG.social[k] && ICON[k]).map(k => '<a href="' + esc(CFG.social[k]) + '" target="_blank" rel="noopener" aria-label="' + (k === "x" ? "X" : k.charAt(0).toUpperCase() + k.slice(1)) + '">' + ICON[k] + "</a>").join("");
 
@@ -345,7 +345,7 @@
         '<a class="logo" href="index.html">' + ICON.logo + ICON.logoLight + "</a>" +
         '<nav class="main" id="mainNav" aria-label="Main">' +
           '<a href="index.html" class="nav-home' + (PAGE === "home" ? ' on" aria-current="page' : "") + '">' + esc(t("n_home")) + "</a>" +
-          menu("menuCourses", "n_courses", ["courses","course","categories","find","register","calendar"].includes(PAGE),
+          menu("menuCourses", "n_courses", ["courses","course","categories","find","register"].includes(PAGE),
             '<div class="mega-fields"><h2>' + esc(t("m_fields")) + '</h2><div class="mega-list">' + fieldLinks + "</div></div>" +
             '<div class="mega-side"><h2>' + esc(t("m_browse")) + "</h2>" + link("categories.html", "m_cats") + link("courses.html", "m_all") + link("courses.html?cert=1", "m_cert") + link("find.html", "s_find") + link("calendar.html", "n_calendar") +
             "<h2>" + esc(t("m_levels")) + "</h2>" + ["F","P","A","E"].map(l => '<a href="courses.html?level=' + l + '">' + esc(t("lv_" + l)) + "</a>").join("") +
@@ -1133,7 +1133,7 @@
   }
 
   pages.sitemap = function(){
-    const pagesList = [["index.html","n_home"], ["categories.html","m_cats"], ["courses.html","m_all"], ["courses.html?cert=1","m_cert"], ["find.html","s_find"], ["calendar.html","n_calendar"], ["register.html","a_book"], ["proposal.html","a_inhouse"], ["services.html","n_services"]]
+    const pagesList = [["index.html","n_home"], ["categories.html","m_cats"], ["courses.html","m_all"], ["courses.html?cert=1","m_cert"], ["find.html","s_find"], ["register.html","a_book"], ["proposal.html","a_inhouse"], ["services.html","n_services"]]
       .concat(aboutLinks(), moreLinks(), [["verify.html","u_verify"], ["learn.html","u_lms"], ["privacy.html","ft_privacy"], ["terms.html","ft_terms"]]);
     $("#sitemapOut").innerHTML = '<section class="panel"><h2>' + esc(t("sm_pages")) + '</h2><ul class="sm-list">' + pagesList.map(p => "<li>" + link(p[0], p[1]) + "</li>").join("") + "</ul></section>" +
       '<section class="panel"><h2>' + esc(t("sm_courses")) + '</h2><div class="sm-fields">' + CAT.fields.map(f => '<div><h3><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + "</a></h3><ul>" + inField(f.code).map(c => '<li><a href="' + courseUrl(c) + '">' + esc(c[LANG].t) + "</a></li>").join("") + "</ul></div>").join("") + "</div></section>";
