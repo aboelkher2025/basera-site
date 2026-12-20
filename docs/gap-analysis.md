@@ -7,7 +7,7 @@ open.
 
 ## Where things stand
 
-- The live site is at cache stamp `20261216v` and matches the repository file for file.
+- The live site is at cache stamp `20261220c` and matches the repository file for file.
 - Two test files run before every deploy: the static suite over every page, and 56 logic tests. A
   failure publishes nothing.
 - The database has 15 tables, all with row-level security, 57 access rules, 37 value rules and
