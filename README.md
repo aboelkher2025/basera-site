@@ -19,7 +19,7 @@ public/                 everything that is deployed (GitHub Pages serves this fo
   proposal.html         in-house proposal request (?course=)
   services.html         all services: in-house, open courses, shared cohorts, diagnosis, platform, consulting, trainers
   about.html  methodology.html  team.html  clients.html  testimonials.html  careers.html
-  faq.html  downloads.html  sitemap.html  contact.html  verify.html
+  faq.html  calendar.html  downloads.html  sitemap.html  contact.html  verify.html
   privacy.html  terms.html   legal pages, bilingual
   learn.html            learner portal
   admin.html            control panel (staff)
@@ -146,7 +146,7 @@ stamp. If a run fails, re-run it from the Actions tab or with
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261220a`, used everywhere).
+`20261220b`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.

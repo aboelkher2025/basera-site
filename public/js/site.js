@@ -62,6 +62,14 @@
     c_cert_tag:"Exam preparation",
     c_dates:"Upcoming dates", c_nodates:"No dates are published for this course yet. Register your interest and we will send you the next one.",
     fm_classroom:"Classroom", fm_online:"Live online", fm_blended:"Blended", lg_ar:"Arabic", lg_en:"English",
+    n_calendar:"Training calendar", cal_lead:"Open dates for classroom, live online and blended courses. Filter by field, format and language, then register or add a date to your calendar.",
+    cal_prev:"Previous month", cal_next:"Next month", cal_today:"Today", cal_month:"Month", cal_list:"List", cal_view:"View",
+    cal_f_format:"All formats", cal_f_lang:"All languages", cal_print:"Print or save as PDF", cal_ics:"Add to calendar", cal_ics_all:"Add all to calendar",
+    cal_register:"Register", cal_portal:"Register in the portal", cal_course:"Course details", cal_more:"+{n} more",
+    cal_none_h:"Dates are being scheduled", cal_none_p:"No open dates are published right now. Tell us what you need and we will send the next dates, or ask for a private programme for your team.",
+    cal_none_a:"Ask for dates", cal_none_b:"Request an in-house programme", cal_nomatch:"Nothing matches these filters.",
+    cal_seats_h:"Seats", cal_seats:"{n} seats left", cal_seat1:"1 seat left", cal_full:"Full", cal_workshop:"Workshop", cal_venue:"Venue", cal_language:"Language", cal_format:"Format", cal_dates:"Dates",
+    cal_close:"Close", cal_on:"Sessions on {d}", cal_note:"Dates are Gregorian. Groups that open for sign-up in the learner portal appear here automatically.",
     a_book:"Register Now", a_inhouse:"Request an In-House Proposal", a_enquiry:"Quick Enquiry", a_callback:"Call Me Back", a_profile:"Download Brochure", a_print:"Print this outline",
     c_more:"More in this field", c_team_h:"Training a whole team?", c_team_p:"In-house delivery starts with a diagnosis, so the course is fitted to your group before the first day.",
     c_missing_h:"That course code is not in the catalogue", c_missing_p:"It may have been retired or mistyped. The full list is on the courses page.", c_missing_a:"See all courses",
@@ -256,6 +264,37 @@
   // ---------------------------------------------------------------
   // Chrome
   // ---------------------------------------------------------------
+  // ---------- Training calendar helpers (pure, so the tests can run them) ----------
+  const CAL_DAY = 864e5;
+  const dayAdd = (ymd, n) => new Date(Date.parse(ymd + "T00:00:00Z") + n * CAL_DAY).toISOString().slice(0, 10);
+  // The days shown for one month, Sunday first, whole weeks: { d:"YYYY-MM-DD", in:true when inside the month, wk:0 (Sun) to 6 (Sat) }.
+  function calCells(y, m){
+    const first = Date.UTC(y, m, 1), lead = new Date(first).getUTCDay(), n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const out = [];
+    for (let i = 0; i < Math.ceil((lead + n) / 7) * 7; i++) { const d = new Date(first + (i - lead) * CAL_DAY); out.push({ d:d.toISOString().slice(0, 10), in:d.getUTCMonth() === m, wk:i % 7 }); }
+    return out;
+  }
+  // An event that is on a given day.
+  const calOn = (e, d) => e.start <= d && (e.end || e.start) >= d;
+  // The .ics text for a list of { id, title, start, end, place, desc, url }: whole-day events (the end day is exclusive in the format).
+  function calIcs(list, stamp){
+    const esc_ = s => String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+    const fold = line => { const w = /[^\x00-\x7f]/.test(line) ? 24 : 72; let out = "", rest = line; while (rest.length > w) { out += rest.slice(0, w) + "\r\n "; rest = rest.slice(w); } return out + rest; };
+    const day = s => s.replace(/-/g, "");
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bassera//Training calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    list.forEach(e => {
+      lines.push("BEGIN:VEVENT", "UID:" + String(e.id).replace(/[^A-Za-z0-9:._-]/g, "") + "@bassera", "DTSTAMP:" + stamp,
+        "DTSTART;VALUE=DATE:" + day(e.start), "DTEND;VALUE=DATE:" + day(dayAdd(e.end || e.start, 1)), "SUMMARY:" + esc_(e.title));
+      if (e.place) lines.push("LOCATION:" + esc_(e.place));
+      if (e.desc) lines.push("DESCRIPTION:" + esc_(e.desc));
+      if (e.url) lines.push("URL:" + e.url);
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.map(fold).join("\r\n") + "\r\n";
+  }
+  // ---------- end of the calendar helpers ----------
+
   const svg = (d, extra) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || "") + ">" + d + "</svg>";
   const glyph = d => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d + "</svg>";
   const ICON = {
@@ -284,12 +323,12 @@
   };
   const SERVICES = [["s_inhouse","in-house"],["s_open","open"],["s_cohort","cohort"],["s_diag","diagnosis"],["s_platform","platform"],["s_od","consulting"],["s_trainers","trainers"]];
   const ABOUT_PAGES = ["about", "methodology", "team", "clients", "testimonials", "careers"];
-  const MORE_PAGES = ["faq", "downloads", "sitemap", "contact"];
+  const MORE_PAGES = ["faq", "calendar", "downloads", "sitemap", "contact"];
   const here = p => (PAGE === p ? ' class="on" aria-current="page"' : "");
   const link = (href, key, extra) => '<a href="' + href + '"' + (extra || "") + ">" + esc(t(key)) + "</a>";
   // The About menu lists a people page only once that page has something real to show.
   const aboutLinks = () => [["about.html","ab_about",1], ["methodology.html","ab_method",1], ["team.html","ab_team",hasTeam()], ["clients.html","ab_clients",filled(data("clients"))], ["testimonials.html","ab_testimonials",filled(data("testimonials"))], ["careers.html","ab_careers",1]].filter(x => x[2]);
-  const moreLinks = () => [["faq.html","n_faq"], ["downloads.html","u_downloads"], ["sitemap.html","mo_sitemap"], ["contact.html","n_contact"]];
+  const moreLinks = () => [["faq.html","n_faq"], ["calendar.html","n_calendar"], ["downloads.html","u_downloads"], ["sitemap.html","mo_sitemap"], ["contact.html","n_contact"]];
   const menu = (id, key, on, inner, cls) => '<div class="has-menu"><button type="button" aria-expanded="false" aria-controls="' + id + '"' + (on ? ' class="on"' : "") + ">" + esc(t(key)) + ICON.down + '</button><div class="menu' + (cls || "") + '" id="' + id + '">' + inner + "</div></div>";
   const socialLinks = () => Object.keys(CFG.social || {}).filter(k => CFG.social[k] && ICON[k]).map(k => '<a href="' + esc(CFG.social[k]) + '" target="_blank" rel="noopener" aria-label="' + (k === "x" ? "X" : k.charAt(0).toUpperCase() + k.slice(1)) + '">' + ICON[k] + "</a>").join("");
 
@@ -308,7 +347,7 @@
           '<a href="index.html" class="nav-home' + (PAGE === "home" ? ' on" aria-current="page' : "") + '">' + esc(t("n_home")) + "</a>" +
           menu("menuCourses", "n_courses", ["courses","course","categories","find","register"].includes(PAGE),
             '<div class="mega-fields"><h2>' + esc(t("m_fields")) + '</h2><div class="mega-list">' + fieldLinks + "</div></div>" +
-            '<div class="mega-side"><h2>' + esc(t("m_browse")) + "</h2>" + link("categories.html", "m_cats") + link("courses.html", "m_all") + link("courses.html?cert=1", "m_cert") + link("find.html", "s_find") +
+            '<div class="mega-side"><h2>' + esc(t("m_browse")) + "</h2>" + link("categories.html", "m_cats") + link("courses.html", "m_all") + link("courses.html?cert=1", "m_cert") + link("find.html", "s_find") + link("calendar.html", "n_calendar") +
             "<h2>" + esc(t("m_levels")) + "</h2>" + ["F","P","A","E"].map(l => '<a href="courses.html?level=' + l + '">' + esc(t("lv_" + l)) + "</a>").join("") +
             '<a class="mega-pdf" href="' + PROFILE_PDF + '">' + esc(t("m_profile")) + "</a></div>", " mega") +
           menu("menuServices", "n_services", ["services","proposal","verify"].includes(PAGE),
@@ -365,7 +404,7 @@
           "<div><h3>" + esc(t("ft_company")) + '</h3><ul class="two-col">' + aboutLinks().concat([["contact.html","n_contact"], ["verify.html","u_verify"], ["learn.html","u_lms"]]).map(x => "<li>" + link(x[0], x[1]) + "</li>").join("") + "</ul></div>" +
         "</div>" +
       "</div>" +
-      '<div class="wrap foot-other"><b>' + esc(t("ft_other")) + "</b>" + link("faq.html", "n_faq") + link("downloads.html", "u_downloads") + link("sitemap.html", "mo_sitemap") + link("privacy.html", "ft_privacy") + link("terms.html", "ft_terms") + "</div>" +
+      '<div class="wrap foot-other"><b>' + esc(t("ft_other")) + "</b>" + link("faq.html", "n_faq") + link("calendar.html", "n_calendar") + link("downloads.html", "u_downloads") + link("sitemap.html", "mo_sitemap") + link("privacy.html", "ft_privacy") + link("terms.html", "ft_terms") + "</div>" +
       '<div class="foot-bar"><div class="wrap"><span>' + esc(t("ft_rights")) + "</span><span>" + esc(t("ft_marks")) + "</span>" + (social ? '<span class="foot-social">' + social + "</span>" : "") + "</div></div></footer>" +
       // floating: share this page, back to top, and the help card
       '<div class="share" role="group" aria-label="' + esc(t("sh_label")) + '">' +
@@ -932,6 +971,168 @@
       (a.values.length ? block("a_values", "about.values", '<ul class="ticks cols">' + a.values.map(v => "<li>" + esc(loc(v)) + "</li>").join("") + "</ul>") : "") +
       (a.timeline.length ? block("a_timeline", "about.timeline", '<ol class="timeline">' + a.timeline.map(e => "<li><b>" + esc(e.year) + "</b><span>" + esc(loc(e.text)) + "</span></li>").join("") + "</ol>") : "");
   };
+  // The training calendar: dates published in content.js plus groups open for sign-up in the learner portal.
+  pages.calendar = function(){
+    const root = $("#calRoot"), dlg = $("#calDlg");
+    if (!root) return;
+    const st = pages.calendar.st || (pages.calendar.st = { view:matchMedia("(max-width:760px)").matches ? "list" : "month", field:"", format:"", lang:"", live:null, y:null, m:null, asked:false });
+    const L = LANG === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB";
+    const fMonth = new Intl.DateTimeFormat(L, { month:"long", year:"numeric", timeZone:"UTC" });
+    const fDay = new Intl.DateTimeFormat(L, { weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC" });
+    const fWeek = new Intl.DateTimeFormat(L, { weekday:"short", timeZone:"UTC" });
+    const fWeekLong = new Intl.DateTimeFormat(L, { weekday:"long", timeZone:"UTC" });
+    const fMon = new Intl.DateTimeFormat(L, { month:"short", timeZone:"UTC" });
+    const riyadh = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Riyadh" });
+
+    if (!st.asked) {
+      st.asked = true;
+      calLive().then(r => { st.live = r; if (PAGE === "calendar") pages.calendar(); });
+    }
+
+    function events(){
+      const out = [];
+      (data("sessions") || []).forEach(s => {
+        const c = course(s.course); if (!c) return;
+        out.push({ id:"s-" + s.course + "-" + s.start, code:c.code, field:c.code.slice(0, 2), title:{ en:c.en.t, ar:c.ar.t }, start:s.start, end:s.end || s.start, format:s.format, lang:s.lang, place:s.place || null,
+          href:"register.html?course=" + c.code, hrefKey:"cal_register", course:courseUrl(c), sample:isSample("sessions") });
+      });
+      if (st.live) st.live.runs.forEach(r => {
+        if (!r.starts_at) return;
+        const co = st.live.courses[r.course_id] || {};
+        out.push({ id:"r-" + r.id, code:"", field:"", title:{ en:co.title_en || r.title || "", ar:co.title_ar || co.title_en || r.title || "" }, sub:r.title || "", start:riyadh.format(new Date(r.starts_at)), end:riyadh.format(new Date(r.ends_at || r.starts_at)),
+          format:r.format === "live" ? "online" : "classroom", lang:null, place:r.location ? { en:r.location, ar:r.location } : null, seats:r.capacity == null ? null : r.seats_left, kind:r.kind,
+          href:"learn.html#/course/" + encodeURIComponent(r.course_id), hrefKey:"cal_portal", course:"" });
+      });
+      return out.filter(e => e.end >= today).sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : (a.id < b.id ? -1 : 1));
+    }
+    const all = events();
+    if (st.y == null) { const d = new Date((all[0] ? all[0].start : today) + "T00:00:00Z"); st.y = d.getUTCFullYear(); st.m = d.getUTCMonth(); }
+    const shown = all.filter(e => (!st.field || e.field === st.field) && (!st.format || e.format === st.format) && (!st.lang || !e.lang || e.lang === st.lang));
+    const byId = {}; all.forEach(e => { byId[e.id] = e; });
+    const title = e => loc(e.title) || e.sub || e.code;
+    const label = e => e.code || title(e);
+    const range = e => dateRange(e);
+    const place = e => { const p = loc(e.place); return p === t("fm_" + e.format) ? "" : p; };   // the format is shown on its own, so "Live online" is not repeated as a venue
+    const seatText = e => e.seats == null ? "" : e.seats <= 0 ? t("cal_full") : e.seats === 1 ? t("cal_seat1") : t("cal_seats").replace("{n}", e.seats);
+    const FORMATS = ["classroom", "online", "blended"], LANGS = ["ar", "en"];
+
+    const chip = e => '<button type="button" class="cev f-' + esc(e.format) + (e.sample ? " smp" : "") + '" data-ev="' + esc(e.id) + '" title="' + esc(title(e) + " · " + range(e)) + '">' + esc(label(e)) + "</button>";
+    function grid(){
+      const cells = calCells(st.y, st.m), wk = cells.slice(0, 7).map(c => c.d);
+      let rows = "";
+      for (let i = 0; i < cells.length; i += 7) {
+        rows += "<tr>" + cells.slice(i, i + 7).map(c => {
+          const on = shown.filter(e => calOn(e, c.d)), more = on.length - 3;
+          return '<td class="cd' + (c.wk >= 5 ? " wkend" : "") + (c.in ? "" : " out") + (c.d === today ? " now" : "") + '"' + (c.d === today ? ' aria-current="date"' : "") + ' data-d="' + c.d + '"><span class="dn">' + Number(c.d.slice(8)) + "</span>" +
+            on.slice(0, 3).map(chip).join("") + (more > 0 ? '<button type="button" class="cmore" data-day="' + c.d + '">' + esc(t("cal_more").replace("{n}", more)) + "</button>" : "") + "</td>";
+        }).join("") + "</tr>";
+      }
+      return '<div class="cal-grid"><table><caption class="sr">' + esc(fMonth.format(new Date(Date.UTC(st.y, st.m, 1)))) + "</caption><thead><tr>" +
+        wk.map((d, i) => '<th scope="col" class="' + (i >= 5 ? "wkend" : "") + '"><abbr title="' + esc(fWeekLong.format(new Date(d + "T00:00:00Z"))) + '">' + esc(fWeek.format(new Date(d + "T00:00:00Z"))) + "</abbr></th>").join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+    }
+    function list(){
+      if (!shown.length) return '<div class="cal-list"><p class="cal-empty">' + esc(all.length ? t("cal_nomatch") : t("cal_none_h")) + "</p></div>";
+      let out = "", mon = "";
+      shown.forEach(e => {
+        const m = e.start.slice(0, 7);
+        if (m !== mon) { if (mon) out += "</div></section>"; mon = m; out += '<section class="cal-mon"><h3>' + esc(fMonth.format(new Date(e.start.slice(0, 7) + "-01T00:00:00Z"))) + '</h3><div class="cal-rows">'; }
+        const d = new Date(e.start + "T00:00:00Z"), seats = seatText(e);
+        out += '<article class="cal-row f-' + esc(e.format) + '"><div class="cal-date"><b>' + Number(e.start.slice(8)) + "</b><span>" + esc(fMon.format(d)) + "</span><small>" + esc(fWeek.format(d)) + "</small></div>" +
+          '<div class="cal-main"><h4>' + (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + '<button type="button" class="linkish" data-ev="' + esc(e.id) + '">' + esc(title(e)) + "</button>" + (e.sample ? sampleTag("sessions") : "") + "</h4>" +
+          '<p class="cal-meta"><span>' + esc(range(e)) + "</span><span>" + esc(t("fm_" + e.format)) + "</span>" + (e.lang ? "<span>" + esc(t("lg_" + e.lang)) + "</span>" : "") + (place(e) ? "<span>" + esc(place(e)) + "</span>" : "") +
+          (e.kind === "workshop" ? '<span class="pill-w">' + esc(t("cal_workshop")) + "</span>" : "") + (seats ? '<span class="' + (e.seats <= 0 ? "full" : "") + '">' + esc(seats) + "</span>" : "") + "</p></div>" +
+          '<div class="cal-act"><a class="btn btn-primary" href="' + esc(e.href) + '">' + esc(t(e.hrefKey)) + '</a><button type="button" class="btn btn-ghost" data-ics="' + esc(e.id) + '">' + esc(t("cal_ics")) + "</button></div></article>";
+      });
+      return '<div class="cal-list">' + out + "</div></section></div>";
+    }
+    function none(){
+      return all.length ? "" : '<div class="cal-none"><div><h2>' + esc(t("cal_none_h")) + "</h2><p>" + esc(t("cal_none_p")) + '</p></div><div class="cal-none-act"><a class="btn btn-primary" href="contact.html">' + esc(t("cal_none_a")) +
+        '</a><a class="btn btn-ghost" href="proposal.html">' + esc(t("cal_none_b")) + "</a></div></div>";
+    }
+    const sel = (name, first, opts, val) => '<select data-f="' + name + '" aria-label="' + esc(first) + '"><option value="">' + esc(first) + "</option>" + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === val ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select>";
+    const month = fMonth.format(new Date(Date.UTC(st.y, st.m, 1)));
+    const canBack = (st.y * 12 + st.m) > (Number(today.slice(0, 4)) * 12 + Number(today.slice(5, 7)) - 1);
+    root.innerHTML = none() +
+      '<div class="cal-bar"><div class="cal-nav"><button type="button" class="cal-step" data-cal="prev" aria-label="' + esc(t("cal_prev")) + '"' + (canBack ? "" : " disabled") + ">" + svg('<path d="M15 6l-6 6 6 6"/>') + "</button>" +
+        '<h2 class="cal-title" aria-live="polite">' + esc(month) + '</h2><button type="button" class="cal-step" data-cal="next" aria-label="' + esc(t("cal_next")) + '">' + svg('<path d="M9 6l6 6-6 6"/>') + "</button>" +
+        '<button type="button" class="btn btn-ghost" data-cal="today">' + esc(t("cal_today")) + "</button></div>" +
+        '<div class="cal-tools">' + sel("field", t("f_allfields"), CAT.fields.map(f => [f.code, fname(f)]), st.field) + sel("format", t("cal_f_format"), FORMATS.map(f => [f, t("fm_" + f)]), st.format) + sel("lang", t("cal_f_lang"), LANGS.map(l => [l, t("lg_" + l)]), st.lang) +
+        '<div class="cal-view" role="group" aria-label="' + esc(t("cal_view")) + '"><button type="button" data-view="month" aria-pressed="' + (st.view === "month") + '">' + esc(t("cal_month")) + '</button><button type="button" data-view="list" aria-pressed="' + (st.view === "list") + '">' + esc(t("cal_list")) + "</button></div>" +
+        '<button type="button" class="btn btn-ghost" data-cal="print">' + esc(t("cal_print")) + "</button>" + (shown.length ? '<button type="button" class="btn btn-ghost" data-ics-all="1">' + esc(t("cal_ics_all")) + "</button>" : "") + "</div></div>" +
+      '<div class="cal-body ' + (st.view === "list" ? "is-list" : "is-month") + '">' + grid() + list() + "</div>" +
+      '<p class="fine cal-note">' + esc(t("cal_note")) + (all.some(e => e.sample) ? sampleTag("sessions") : "") + "</p>";
+
+    // The helpers of this draw (language, filters) are kept where the one-time listeners below read them.
+    pages.calendar.cur = { byId, shown, title, place, seatText, range, fDay };
+    // One set of listeners per page load; the content above is redrawn, the root stays.
+    if (root.dataset.wired) return;
+    root.dataset.wired = "1";
+    const redraw = () => pages.calendar();
+    const H = () => pages.calendar.cur;
+    function download(name, evs){
+      const { title, place } = H();
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+      const blob = new Blob([calIcs(evs.map(e => ({ id:e.id, title:(e.code ? e.code + " " : "") + title(e), start:e.start, end:e.end, place:place(e), desc:(e.sub || "") + (e.sub ? "\n" : "") + SITE + (e.course || e.href), url:SITE + (e.course || e.href) })), stamp)], { type:"text/calendar;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+    function open(html){
+      if (!dlg.showModal) return;
+      dlg.innerHTML = html; if (!dlg.open) dlg.showModal();
+    }
+    function eventDialog(e){
+      const { title, place, seatText, range } = H(), seats = seatText(e);
+      return '<div class="cal-dlg-in"><button type="button" class="x" data-cal="close" aria-label="' + esc(t("cal_close")) + '">&times;</button>' +
+        (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + '<h2 id="calDlgTitle">' + esc(title(e)) + "</h2>" + (e.sub && e.sub !== title(e) ? "<p>" + esc(e.sub) + "</p>" : "") +
+        "<dl><div><dt>" + esc(t("cal_dates")) + "</dt><dd>" + esc(range(e)) + "</dd></div><div><dt>" + esc(t("cal_format")) + "</dt><dd>" + esc(t("fm_" + e.format)) + "</dd></div>" +
+        (e.lang ? "<div><dt>" + esc(t("cal_language")) + "</dt><dd>" + esc(t("lg_" + e.lang)) + "</dd></div>" : "") + (place(e) ? "<div><dt>" + esc(t("cal_venue")) + "</dt><dd>" + esc(place(e)) + "</dd></div>" : "") +
+        (seats ? "<div><dt>" + esc(t("cal_seats_h")) + "</dt><dd>" + esc(seats) + "</dd></div>" : "") + "</dl>" +
+        '<div class="cal-dlg-act"><a class="btn btn-primary" href="' + esc(e.href) + '">' + esc(t(e.hrefKey)) + '</a><button type="button" class="btn btn-ghost" data-ics="' + esc(e.id) + '">' + esc(t("cal_ics")) + "</button>" +
+        (e.course ? '<a class="btn btn-ghost" href="' + esc(e.course) + '">' + esc(t("cal_course")) + "</a>" : "") + "</div></div>";
+    }
+    function dayDialog(d){
+      const { shown, title, fDay } = H(), on = shown.filter(e => calOn(e, d));
+      return '<div class="cal-dlg-in"><button type="button" class="x" data-cal="close" aria-label="' + esc(t("cal_close")) + '">&times;</button><h2 id="calDlgTitle">' + esc(t("cal_on").replace("{d}", fDay.format(new Date(d + "T00:00:00Z")))) + "</h2><ul class=\"cal-daylist\">" +
+        on.map(e => '<li><button type="button" class="linkish" data-ev="' + esc(e.id) + '">' + (e.code ? '<span class="code">' + esc(e.code) + "</span> " : "") + esc(title(e)) + "</button></li>").join("") + "</ul></div>";
+    }
+    root.addEventListener("click", ev => {
+      const cur = pages.calendar.cur, s = ev.target.closest("[data-ev]"), dd = ev.target.closest("[data-day]"), c = ev.target.closest("[data-cal]"), v = ev.target.closest("[data-view]");
+      const one = ev.target.closest("[data-ics]"), every = ev.target.closest("[data-ics-all]");
+      if (s && cur.byId[s.dataset.ev]) open(eventDialog(cur.byId[s.dataset.ev]));
+      else if (dd) open(dayDialog(dd.dataset.day));
+      else if (v) { st.view = v.dataset.view; redraw(); }
+      else if (one && cur.byId[one.dataset.ics]) download("bassera-" + cur.byId[one.dataset.ics].start + ".ics", [cur.byId[one.dataset.ics]]);
+      else if (every) download("bassera-training-calendar.ics", cur.shown);
+      else if (c) {
+        const k = c.dataset.cal;
+        if (k === "prev" || k === "next") { const n = st.y * 12 + st.m + (k === "next" ? 1 : -1); st.y = Math.floor(n / 12); st.m = n % 12; redraw(); }
+        else if (k === "today") { st.y = Number(today.slice(0, 4)); st.m = Number(today.slice(5, 7)) - 1; redraw(); }
+        else if (k === "print") window.print();
+      }
+    });
+    root.addEventListener("change", ev => { const f = ev.target.closest("[data-f]"); if (f) { st[f.dataset.f] = f.value; redraw(); } });
+    dlg.addEventListener("click", ev => {
+      if (ev.target === dlg || ev.target.closest('[data-cal="close"]')) { dlg.close(); return; }
+      const s = ev.target.closest("[data-ev]"), one = ev.target.closest("[data-ics]"), cur = pages.calendar.cur;
+      if (s && cur.byId[s.dataset.ev]) dlg.innerHTML = eventDialog(cur.byId[s.dataset.ev]);
+      else if (one && cur.byId[one.dataset.ics]) download("bassera-" + cur.byId[one.dataset.ics].start + ".ics", [cur.byId[one.dataset.ics]]);
+    });
+  };
+  // Groups that are open for sign-up in the learner portal. They are public by design (no link, no notes), and a failure only means the calendar shows the published dates.
+  async function calLive(){
+    try {
+      const runs = await sbPost("rpc/open_runs", {});
+      if (!Array.isArray(runs) || !runs.length) return { runs:[], courses:{} };
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
+      let rows = [];
+      try {
+        const r = await fetch(SB_URL + "/rest/v1/courses?select=id,title_en,title_ar&is_published=eq.true", { signal:stop.signal, headers:{ "apikey":SB_KEY, "Authorization":"Bearer " + SB_KEY } });
+        rows = r.ok ? await r.json() : [];
+      } finally { clearTimeout(timer); }
+      const courses = {}; rows.forEach(c => { courses[c.id] = c; });
+      return { runs, courses };
+    } catch (e) { return { runs:[], courses:{} }; }
+  }
+
   pages.sitemap = function(){
     const pagesList = [["index.html","n_home"], ["categories.html","m_cats"], ["courses.html","m_all"], ["courses.html?cert=1","m_cert"], ["find.html","s_find"], ["register.html","a_book"], ["proposal.html","a_inhouse"], ["services.html","n_services"]]
       .concat(aboutLinks(), moreLinks(), [["verify.html","u_verify"], ["learn.html","u_lms"], ["privacy.html","ft_privacy"], ["terms.html","ft_terms"]]);

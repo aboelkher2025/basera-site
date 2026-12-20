@@ -299,5 +299,32 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
   eq("the reference is written into the enquiry text", /message:leadText\(\(ref \? \["Reference: " \+ ref\]/.test(site), true);
 }
 
+// ---- training calendar ----
+{
+  const site = src("site.js");
+  const C = vm.runInNewContext(cut(site, "  const CAL_DAY = ", "  // ---------- end of the calendar helpers") + "\n({ dayAdd, calCells, calOn, calIcs })", {});
+  const cells = C.calCells(2027, 1);   // February 2027 starts on a Monday and has 28 days
+  eq("the month grid is whole weeks", cells.length % 7, 0);
+  eq("the grid starts on a Sunday before the 1st", cells[0].d, "2027-01-31");
+  eq("the first Sunday cell is outside the month", cells[0].in, false);
+  eq("the 1st is inside the month", cells[1].d + cells[1].in, "2027-02-01true");
+  eq("February 2027 fits in four weeks plus the lead day", cells.length, 35);
+  eq("the last cell is the first Saturday of March", cells[cells.length - 1].d, "2027-03-06");
+  eq("a leap February has 29 days inside the month", C.calCells(2028, 1).filter(c => c.in).length, 29);
+  eq("day arithmetic crosses a month end", C.dayAdd("2027-02-28", 1), "2027-03-01");
+  eq("a multi-day event is on its middle day", C.calOn({ start:"2027-02-07", end:"2027-02-09" }, "2027-02-08"), true);
+  eq("an event is not on the day after it ends", C.calOn({ start:"2027-02-07", end:"2027-02-08" }, "2027-02-09"), false);
+  eq("a one-day event with no end is on its day", C.calOn({ start:"2027-02-07" }, "2027-02-07"), true);
+  const ics = C.calIcs([{ id:"s-HR-05-2027-02-07", title:"Law, HR; \\ more", start:"2027-02-07", end:"2027-02-08", place:"Riyadh", url:"https://x/y" }], "20261220T100000Z");
+  eq("the calendar file uses CRLF line ends", ics.split("\n").every(l => l === "" || l.endsWith("\r")), true);
+  eq("the end day is exclusive in the file", /DTEND;VALUE=DATE:20270209\r\n/.test(ics), true);
+  eq("the start day is written as a date", /DTSTART;VALUE=DATE:20270207\r\n/.test(ics), true);
+  eq("commas, semicolons and backslashes are escaped", /SUMMARY:Law\\, HR\\; \\\\ more\r\n/.test(ics), true);
+  eq("the file is a complete calendar", ics.startsWith("BEGIN:VCALENDAR\r\n") && ics.endsWith("END:VCALENDAR\r\n"), true);
+  const long = C.calIcs([{ id:"a", title:"x".repeat(200), start:"2027-02-07" }], "20261220T100000Z");
+  eq("long lines are folded to 75 characters or fewer", long.split("\r\n").every(l => l.length <= 75), true);
+  eq("the page never invents dates", /sessions:\s*\[\s*\]/.test(src("content.js")), true);
+}
+
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
 process.exit(failed ? 1 : 0);
