@@ -495,7 +495,14 @@
     return rest("course_modules?select=*&course_id=eq." + encodeURIComponent(courseId) + "&order=sort_order").catch(function(){ return []; });
   }
   function getCohorts(){
-    return rest("cohorts?select=id,course_id,title,format,starts_at,ends_at,location,meeting_url,status&order=starts_at.asc.nullslast").catch(function(){ return []; });
+    // The trainer's name comes from my_cohort_trainers(): a learner cannot read other people's profiles.
+    return Promise.all([
+      rest("cohorts?select=id,course_id,title,format,starts_at,ends_at,location,meeting_url,status&order=starts_at.asc.nullslast").catch(function(){ return []; }),
+      rest("rpc/my_cohort_trainers", { method: "POST", body: {} }).catch(function(){ return []; })
+    ]).then(function(r){
+      var names = {}; (r[1] || []).forEach(function(x){ if (x && x.cohort_id && x.trainer_name) names[x.cohort_id] = x.trainer_name; });
+      return (r[0] || []).map(function(k){ if (names[k.id]) k.trainer_name = names[k.id]; return k; });
+    });
   }
   function getSessions(){
     return rest("cohort_sessions?select=*&order=starts_at.asc").catch(function(){ return []; });
@@ -1464,6 +1471,7 @@
                 (k.ends_at && fmtDay(k.ends_at) !== fmtDay(k.starts_at) ? " – " + esc(fmtDay(k.ends_at)) : "") + '</span></div>'
             : '<div class="session-row"><b>' + esc(t("next_session")) + '</b><span>' + esc(t("no_sessions")) + '</span></div>')) +
       (k.location ? '<div class="session-row"><b>' + esc(t("venue")) + '</b><span>' + esc(k.location) + '</span></div>' : "") +
+      (k.trainer_name ? '<div class="session-row"><b>' + esc(t("trainer")) + '</b><span>' + esc(k.trainer_name) + '</span></div>' : "") +
       (safeUrl(k.meeting_url) ? '<a class="btn btn-primary btn-sm" href="' + esc(safeUrl(k.meeting_url)) + '" target="_blank" rel="noopener">' + esc(t("join_link")) + '</a>' : "") +
       (ahead.length ? '<p class="fine">' + esc(t("times_local")) + '</p>' : "") +
     '</div>';

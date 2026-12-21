@@ -237,6 +237,10 @@
         return ok(F.lessons.filter(function(x){ return x.kind === "quiz" && (!body.p_course || x.course_id === body.p_course) && (staffQ || F.enrollments.some(function(e){ return e.user_id === id && e.course_id === x.course_id; })); })
           .map(function(x){ return { id:x.id, quiz: staffQ ? x.quiz : x.quiz.map(function(qq){ var c = Object.assign({}, qq); delete c.answer; return c; }) }; }));
       }
+      if (rpc[1] === "my_cohort_trainers") {   // trainer names of the groups this account is in
+        return ok(F.cohorts.filter(function(k){ return k.trainer_id && F.enrollments.some(function(e){ return e.user_id === id && e.cohort_id === k.id; }); })
+          .map(function(k){ return { cohort_id:k.id, trainer_name:prof(k.trainer_id).full_name }; }));
+      }
       if (rpc[1] === "claim_seats") {
         if (!id) return ok(0);
         var mail = (prof(id).email || "").toLowerCase(), got = 0;
