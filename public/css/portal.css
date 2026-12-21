@@ -62,6 +62,12 @@
   .req-people{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;font-weight:600}
   .req-people input{width:96px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;font:inherit}
   .req-ref{display:block;margin-top:8px}
+  .req-people input[aria-invalid="true"]{border-color:var(--bad);outline:2px solid var(--bad);outline-offset:1px}
+  .req-err{color:var(--bad);font-weight:600}
+  .req-box,#courseMsg{scroll-margin-top:96px}
+  .req-box:not(:empty){margin-top:14px}
+  .req-box .note{margin-bottom:0}
+  .req-err:not(:empty){margin-top:10px}
   .done-tag{display:inline-block;padding:9px 16px;border-radius:var(--radius);background:#E9F3EE;color:var(--ok);font-weight:600}
   .cert.off{opacity:.78} .cert.off .code{text-decoration:line-through}
   .cert-state{font-weight:600} .cert-state.valid{color:var(--ok)} .cert-state.expired,.cert-state.revoked{color:var(--bad)}
@@ -78,6 +84,7 @@
   }
   .linkish{font:inherit;color:inherit;text-decoration:underline;font-weight:600;padding:0;cursor:pointer}
   .linkish:disabled{opacity:.6;cursor:default}
+  .run .foot .linkish{display:inline-flex;align-items:center;min-height:44px}
 
   /* ---------- Buttons ---------- */
   .btn{

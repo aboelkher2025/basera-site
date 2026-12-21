@@ -14,7 +14,7 @@
   // ============================================================
   var T = {
     en: {
-      room_dates:"Dates", room_material:"Training material", room_material_none:"The trainer has not added material yet.", room_open:"Open",
+      room_dates:"Dates", room_material:"Training material", room_fail:"We could not load the course room. Check your connection and try again.", room_cert:"Your certificate for this course has been issued.", room_material_none:"The trainer has not added material yet.", room_open:"Open",
       mk_file:"File", mk_slides:"Slides", mk_video:"Recording", mk_link:"Link",
       room_eval:"Evaluation", room_eval_done:"Thank you. Your answers were received.", room_eval_send:"Send my answers", room_eval_fail:"Your answers were not sent. Try again.", room_eval_need:"Please answer the rating questions first.",
       room_rate_low:"Poor", room_rate_high:"Excellent",
@@ -105,6 +105,9 @@
       req_q:"Request a place on {what}?", req_people:"How many people", req_send:"Send request", req_cancel:"Cancel", req_sending:"Sending…",
       req_ok:"We received your request for {what}. A coordinator will reply by email within two working days with the offer. Your place is confirmed after payment.",
       req_ok_held:"We received your request for {what}. A seat is held for you on this date while places remain. A coordinator will reply by email within two working days with the offer. Your place is confirmed after payment.",
+      req_full_cta:"Ask about the waiting list", req_full_q:"This date is full. Ask about a waiting-list place on {what}?",
+      req_ok_full:"We received your request for {what}. This date is full now. A coordinator will reply by email within two working days about a waiting-list place or another date.",
+      req_people_bad:"Enter a whole number of people, from 1 to 200.", req_sent:"Request sent",
       req_ref:"Your reference", req_err:"The request did not go through. Check your connection and try again.",
       req_wait:"You have sent several requests in the last hour. Please wait a little before sending another.",
       preview_lessons:"What the course covers", start_with:"Start the course", kind_quiz:"Quiz",
@@ -153,7 +156,7 @@
       sp_name_hint:"This is the name printed on your certificates."
     },
     ar: {
-      room_dates:"التواريخ", room_material:"المادة التدريبية", room_material_none:"لم يضف المدرب مادة بعد.", room_open:"فتح",
+      room_dates:"التواريخ", room_material:"المادة التدريبية", room_fail:"تعذّر تحميل غرفة الدورة. تحقق من اتصالك وحاول مجدداً.", room_cert:"صدرت شهادتك لهذه الدورة.", room_material_none:"لم يضف المدرب مادة بعد.", room_open:"فتح",
       mk_file:"ملف", mk_slides:"عرض تقديمي", mk_video:"تسجيل", mk_link:"رابط",
       room_eval:"التقييم", room_eval_done:"شكرًا لك. استلمنا إجاباتك.", room_eval_send:"إرسال إجاباتي", room_eval_fail:"لم تُرسل إجاباتك. حاول مرة أخرى.", room_eval_need:"يرجى الإجابة عن أسئلة التقييم أولًا.",
       room_rate_low:"ضعيف", room_rate_high:"ممتاز",
@@ -244,6 +247,9 @@
       req_q:"هل تطلب مقعداً في {what}؟", req_people:"عدد المشاركين", req_send:"أرسل الطلب", req_cancel:"إلغاء", req_sending:"جارٍ الإرسال…",
       req_ok:"استلمنا طلبك: {what}. سيرد عليك أحد المنسقين بالبريد الإلكتروني خلال يومي عمل بالعرض. يُؤكَّد مقعدك بعد السداد.",
       req_ok_held:"استلمنا طلبك: {what}. نحجز لك مقعداً مبدئياً في هذا الموعد ما دامت المقاعد متاحة. سيرد عليك أحد المنسقين بالبريد الإلكتروني خلال يومي عمل بالعرض. يُؤكَّد مقعدك بعد السداد.",
+      req_full_cta:"اسأل عن قائمة الانتظار", req_full_q:"هذا الموعد مكتمل. هل تسأل عن مقعد في قائمة الانتظار في {what}؟",
+      req_ok_full:"استلمنا طلبك: {what}. هذا الموعد مكتمل حالياً. سيرد عليك أحد المنسقين بالبريد الإلكتروني خلال يومي عمل بخصوص مقعد في قائمة الانتظار أو موعد آخر.",
+      req_people_bad:"أدخل عدداً صحيحاً للمشاركين، من 1 إلى 200.", req_sent:"أُرسل الطلب",
       req_ref:"رقمك المرجعي", req_err:"لم يُرسل الطلب. تحقق من اتصالك وحاول مجدداً.",
       req_wait:"أرسلت عدة طلبات خلال الساعة الماضية. انتظر قليلاً قبل إرسال طلب آخر.",
       preview_lessons:"محتوى الدورة", start_with:"ابدأ الدورة", kind_quiz:"اختبار",
@@ -523,12 +529,13 @@
   // The course room of a group: what the trainer put there for the people enrolled in it.
   function getRoom(cohortId){
     var k = "cohort_id=eq." + encodeURIComponent(cohortId);
-    var none = function(){ return []; };
+    // A part that could not be read comes back as null, so the room can say so instead of looking empty.
+    var none = function(){ return []; }, failed = function(){ return null; };
     return Promise.all([
-      rest("cohort_materials?select=id,title_en,title_ar,kind,url,note,created_at&" + k + "&order=sort_order").catch(none),
-      rest("cohort_forms?select=id,title_en,title_ar,intro_en,intro_ar,questions&" + k + "&order=created_at").catch(none),
+      rest("cohort_materials?select=id,title_en,title_ar,kind,url,note,created_at&" + k + "&order=sort_order").catch(failed),
+      rest("cohort_forms?select=id,title_en,title_ar,intro_en,intro_ar,questions&" + k + "&order=created_at").catch(failed),
       rest("cohort_form_responses?select=form_id" + own("user_id")).catch(none),
-      rest("cohort_questions?select=id,user_id,body,answer,answered_at,is_public,created_at&" + k + "&order=created_at.desc&limit=100").catch(none)
+      rest("cohort_questions?select=id,user_id,body,answer,answered_at,is_public,created_at&" + k + "&order=created_at.desc&limit=100").catch(failed)
     ]);
   }
   // A seat the office gave to this email becomes an enrolment the first time its owner is here.
@@ -539,7 +546,7 @@
     try {
       var n = await rest("rpc/claim_seats", { method: "POST", body: {} });
       if (Number(n) > 0) { cache.courses = null; note("room_new"); }
-    } catch (e) {}
+    } catch (e) { seatsAsked = ""; }   // not reached this time: ask again on the next screen, not only after a reload
   }
   // When this person last opened each course room, so what was added since can be marked as new.
   // Kept in this browser only: it is a reading aid, not a record.
@@ -760,7 +767,7 @@
     return '<div class="field" data-field="' + id + '">' +
       '<label for="f_' + id + '">' + esc(label) +
         (required ? "" : ' <span class="optional">' + esc(t("optional")) + '</span>') + '</label>' +
-      '<input id="f_' + id + '" type="' + type + '" autocomplete="' + ac + '">' +
+      '<input id="f_' + id + '" type="' + type + '" autocomplete="' + ac + '"' + (required ? ' aria-required="true"' : "") + '>' +
       (hint ? '<div class="hint">' + esc(hint) + '</div>' : "") +
       '<div class="ferr" hidden></div>' +
     '</div>';
@@ -774,7 +781,7 @@
     w.textContent = msg || "";
     w.hidden = !msg;
     var input = el("f_" + id);
-    if (input) input.classList.toggle("bad", !!msg);
+    if (input) { input.classList.toggle("bad", !!msg); if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
     var _in = el("f_" + id), _er = _in && _in.parentNode.querySelector(".ferr");
     if (_er) { _er.setAttribute("role", "alert"); _er.id = _er.id || ("err_" + id); if (_in) _in.setAttribute("aria-describedby", _er.id); }
   }
@@ -783,7 +790,7 @@
       w.hidden = true; w.textContent = "";
     });
     Array.prototype.forEach.call(document.querySelectorAll(".field input"), function(i){
-      i.classList.remove("bad");
+      i.classList.remove("bad"); i.removeAttribute("aria-invalid");
     });
     var m = el("authMsg"); if (m) m.innerHTML = "";
   }
@@ -1070,7 +1077,7 @@
         (ctx.showCourse ? ' <a class="btn btn-ghost btn-sm" href="#/course/' + encodeURIComponent(r.course_id) + '">' + esc(t("open_course")) + '</a>' : "") +
         (own_ ? ' <button class="linkish fine" type="button" data-leave="' + esc(r.id) + '">' + esc(t("run_release")) + '</button>' : "");
     } else if (inOther) action = '<span class="fine">' + esc(t("run_other")) + '</span>';
-    else if (full) action = '<span class="done-tag off">' + esc(t("seats_full")) + '</span>';
+    else if (full) action = '<span class="done-tag off">' + esc(t("seats_full")) + '</span>' + (isPaid(course) ? " " + requestLink(r.course_id, "btn-ghost btn-sm", r, course, true) : "");
     else if (isPaid(course)) action = requestLink(r.course_id, "btn-primary btn-sm", r, course);
     else action = '<button class="btn btn-primary btn-sm" type="button" data-join="' + esc(r.id) + '" data-course="' + esc(r.course_id) + '">' + esc(t("register")) + '</button>';
     return '<article class="card run">' +
@@ -1088,11 +1095,19 @@
   function isPaid(c){ return !!c && Number(c.price_sar) > 0; }
   // The request is sent from here, with the signed-in person's name and email, the course and the date when
   // one was picked. It lands in the enquiries the office works from, so a coordinator answers with the offer.
-  function requestLink(courseId, cls, run, course){
+  function requestLink(courseId, cls, run, course, full){
+    var ref = requestsSent[requestKey(courseId, run && run.id)];
+    if (ref) return '<span class="done-tag">✓ ' + esc(t("req_sent")) + '</span>';
     return '<button class="btn ' + (cls || "btn-primary") + '" type="button" data-request="' + esc(courseId) + '"' +
       (run ? ' data-run="' + esc(run.id) + '" data-start="' + esc(String(run.starts_at || "").slice(0, 10)) + '" data-when="' + esc(runDates(run)) + '" data-place="' + esc(run.location || "") + '"' : "") +
-      ' data-title="' + esc(L(course || {}, "title") || courseId) + '" data-title-en="' + esc((course || {}).title_en || "") + '">' + esc(t("paid_cta")) + '</button>';
+      (full ? ' data-full="1"' : "") +
+      ' data-title="' + esc(L(course || {}, "title") || courseId) + '" data-title-en="' + esc((course || {}).title_en || "") + '">' + esc(t(full ? "req_full_cta" : "paid_cta")) + '</button>';
   }
+  // Requests this account sent in this browser session, so a date already asked for says so instead of asking again.
+  var requestsSent = {};
+  try { requestsSent = JSON.parse(sessionStorage.getItem("basera_requests") || "{}") || {}; } catch (e) { requestsSent = {}; }
+  function requestKey(courseId, runId){ return (uid() || "") + "|" + courseId + "|" + (runId || ""); }
+  function requestPeople(v){ var s = String(v == null ? "" : v).trim(); if (!/^[0-9]{1,3}$/.test(s)) return 0; var n = parseInt(s, 10); return n >= 1 && n <= 200 ? n : 0; }
   function requestRef(){ return "BSR-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
   // The line the Bassera Workforce program reads: only letters, digits and - _ . : pass.
   function detailsLine(d){
@@ -1105,7 +1120,7 @@
     var company = "";
     if (p.org_id) { try { var rows = await rest("organizations?select=name&id=eq." + encodeURIComponent(p.org_id)); company = (rows && rows[0] && rows[0].name) || ""; } catch (e) { company = ""; } }
     var email = p.email || (session && session.user && session.user.email) || "", ref = requestRef();
-    var lead = p.role === "client_admin", n = lead ? Math.max(1, Math.min(200, parseInt(people, 10) || 1)) : 1;
+    var lead = p.role === "client_admin", n = lead ? requestPeople(people) || 1 : 1;
     var lines = ["Reference: " + ref,
       detailsLine({ form:"portal", course:b.dataset.request, date:b.dataset.run, start:b.dataset.start, seats:n, kind:lead || n > 1 ? "company" : "individual" }),
       "Place request from the learning portal (signed-in account" + (lead ? ", company lead" : "") + ")",
@@ -1116,7 +1131,10 @@
       name: String(p.full_name || email || "Portal user").slice(0, 200), company: company ? company.slice(0, 200) : null, email: String(email).slice(0, 320),
       interest: ("Place request: " + b.dataset.request + (b.dataset.titleEn ? " " + b.dataset.titleEn : "")).slice(0, 300),
       message: lines.join("\n"), source: "portal" } });
-    return { ref: ref, held: !!b.dataset.run && n === 1 };
+    requestsSent[requestKey(b.dataset.request, b.dataset.run)] = ref;
+    try { sessionStorage.setItem("basera_requests", JSON.stringify(requestsSent)); } catch (e) {}
+    // A seat is held only for one person asking for themselves on a date with places; a company gets an offer first.
+    return { ref: ref, full: !lead && !!b.dataset.full, held: !lead && !!b.dataset.run && !b.dataset.full && n === 1 };
   }
   function runContext(enrs, cohorts, courses, showCourse){
     var ctx = { mine: {}, byCourse: {}, link: {}, courses: {}, showCourse: showCourse };
@@ -1308,6 +1326,9 @@
     }
 
     var prog = await getProgress(e.id) || [];
+    // A course room has no lessons to finish: its certificate is issued by Bassera, so say when it is there.
+    var roomCert = e.cohort_id && (e.progress_pct || 0) < 100
+      ? ((await getCertificates().catch(function(){ return []; })) || []).some(function(c){ return c.course_id === courseId && c.is_valid !== false; }) : false;
     var doneSet = {};
     prog.forEach(function(p){ doneSet[p.lesson_id] = true; });
     var pct = e.progress_pct || 0;
@@ -1318,6 +1339,7 @@
     show(
       head("#/dashboard", t("back_dash")) + facts(course) + flashHtml +
       (pct >= 100 ? '<div class="note ok"><b>' + esc(t("course_done")) + '.</b> ' + certLine(course) + '</div>' : "") +
+      (roomCert ? '<div class="note ok">' + esc(t("room_cert")) + ' <a class="linkish" href="#/certificates">' + esc(t("see_cert")) + '</a></div>' : "") +
       (closed && !e.cohort_id ? '<div class="note">' + esc(t("closed_note")) + '</div>' : "") +
       (lessons.length || pct ? '<div class="prog-row" style="margin-bottom:22px;max-width:460px">' +
         '<div class="prog' + (pct >= 100 ? " done" : "") + '"><i style="width:' + pct + '%"></i></div>' +
@@ -1357,9 +1379,16 @@
 
   // The course room under the dates: material, the evaluation forms that are open, and questions for the trainer.
   // flash: a line to show at the top of the questions after the room was repainted (a question was sent).
-  async function paintRoom(cohortId, flash){
+  // focusSel: what to move the keyboard to after a repaint, so the confirmation is read out and not lost.
+  async function paintRoom(cohortId, flash, focusSel){
     var res = await getRoom(cohortId), host = el("room");
     if (!host) return;
+    if (res[0] === null || res[1] === null || res[3] === null) {
+      host.innerHTML = '<section class="room-part"><div class="note bad" role="alert">' + esc(t("room_fail")) + '</div>' +
+        '<p><button class="btn btn-dark btn-sm" type="button" id="roomAgain">' + esc(t("q_retry")) + '</button></p></section>';
+      el("roomAgain").addEventListener("click", function(){ this.disabled = true; paintRoom(cohortId, flash, "#room h2"); });
+      return;
+    }
     var materials = (res[0] || []).filter(function(m){ return safeUrl(m.url); }), forms = res[1] || [], mine = {}, questions = res[3] || [];
     (res[2] || []).forEach(function(r){ mine[r.form_id] = true; });
     // What was added since the last visit is marked; this visit then counts as seen.
@@ -1382,7 +1411,7 @@
 
     var ev = forms.map(function(f){
       var qs = Array.isArray(f.questions) ? f.questions : [];
-      if (mine[f.id]) return '<section class="room-part"><h2>' + esc(L(f, "title")) + '</h2><div class="note ok" role="status">' + esc(t("room_eval_done")) + '</div></section>';
+      if (mine[f.id]) return '<section class="room-part"><h2>' + esc(L(f, "title")) + '</h2><div class="note ok" role="status" tabindex="-1" data-done="' + esc(f.id) + '">' + esc(t("room_eval_done")) + '</div></section>';
       return '<section class="room-part"><h2>' + esc(L(f, "title")) + '</h2>' + (L(f, "intro") ? paras(L(f, "intro")) : "") +
         '<form class="room-form" data-form="' + esc(f.id) + '" novalidate>' + qs.map(function(q, i){
           var name = "q_" + i, label = esc((CUR === "ar" && q.ar) || q.en || q.ar || "");
@@ -1403,7 +1432,7 @@
 
     var me = uid();
     var qa = '<section class="room-part"><h2>' + esc(t("room_q")) + '</h2>' +
-      (flash ? '<div class="note ok" role="status">' + esc(t(flash)) + '</div>' : "") +
+      (flash ? '<div class="note ok" role="status" tabindex="-1" id="askDone">' + esc(t(flash)) + '</div>' : "") +
       '<form class="room-form" id="askForm" novalidate><label class="sr" for="askBody">' + esc(t("room_q_ph")) + '</label>' +
         '<textarea id="askBody" rows="2" maxlength="2000" dir="auto" placeholder="' + esc(t("room_q_ph")) + '" aria-describedby="askHint"></textarea>' +
         '<p class="fine" id="askHint">' + esc(t("room_q_hint")) + '</p>' +
@@ -1416,10 +1445,13 @@
       }).join("") + '</ul>' : "") + '</section>';
 
     host.innerHTML = mat + ev + qa;
+    var toFocus = focusSel && host.querySelector(focusSel);
+    if (toFocus) { if (!toFocus.hasAttribute("tabindex")) toFocus.setAttribute("tabindex", "-1"); toFocus.focus(); }
 
     host.querySelectorAll("form[data-form]").forEach(function(form){
       form.addEventListener("submit", async function(evn){
         evn.preventDefault();
+        if (form.querySelector("button[type=submit]").disabled) return;   // already on its way
         var f = forms.filter(function(x){ return x.id === form.dataset.form; })[0], msg = form.querySelector(".room-msg"), answers = {}, firstMissing = null;
         form.querySelectorAll(".room-q.need").forEach(function(x){ x.classList.remove("need"); });
         (f.questions || []).forEach(function(q, i){
@@ -1440,10 +1472,10 @@
         var b = form.querySelector("button[type=submit]"); b.disabled = true;
         try {
           await rest("cohort_form_responses", { method: "POST", body: { form_id: f.id, answers: answers } });
-          paintRoom(cohortId);
+          paintRoom(cohortId, "", '[data-done="' + f.id + '"]');
         } catch (err) {
           // Sent twice (another tab, a double tap): the first one counts, so say thank you.
-          if (/duplicate|23505|409/.test(String(err && err.message))) return paintRoom(cohortId);
+          if (/duplicate|23505|409/.test(String(err && err.message))) return paintRoom(cohortId, "", '[data-done="' + f.id + '"]');
           b.disabled = false;
           msg.innerHTML = '<div class="note bad">' + esc(err && err.offline ? t("err_offline") : t("room_eval_fail")) + '</div>';
         }
@@ -1452,6 +1484,7 @@
     var ask = el("askForm");
     if (ask) ask.addEventListener("submit", async function(evn){
       evn.preventDefault();
+      if (ask.querySelector("button").disabled) return;   // already on its way: one question, not two
       var body = (el("askBody").value || "").trim(), msg = ask.querySelector(".room-msg");
       msg.innerHTML = "";
       if (body.length < 2) { msg.innerHTML = '<div class="note bad">' + esc(t("room_q_short")) + '</div>'; el("askBody").focus(); return; }
@@ -1460,7 +1493,7 @@
         var row = { cohort_id: cohortId, body: body };
         if (el("askPrivate") && el("askPrivate").checked) row.is_public = false;
         await rest("cohort_questions", { method: "POST", body: row });
-        await paintRoom(cohortId, "room_q_sent");
+        await paintRoom(cohortId, "room_q_sent", "#askDone");
       } catch (err) {
         b.disabled = false;
         msg.innerHTML = '<div class="note bad">' + esc(err && err.offline ? t("err_offline") : t("room_q_fail")) + '</div>';
@@ -2000,12 +2033,13 @@
       else if (route === "account")      await viewAccount();
       else if (route === "course")       await viewCourse(parts[1]);
       else if (route === "lesson")       await viewLesson(parts[1], parts[2]);
-      else show('<div class="empty"><h3>' + esc(t("not_found")) + '</h3></div>');
+      else show('<div class="empty"><h1 style="font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:14px">' + esc(t("not_found")) + '</h1>' +
+        '<a class="btn btn-primary" href="#/dashboard">' + esc(t("nav_dash")) + '</a></div>');
     } catch (err) {
       if (String(err.message) !== "signed out") {
         // The technical detail goes to the console; the learner gets a sentence and a way to retry.
         if (window.console) console.error(err);
-        show('<div class="empty"><h3>' + esc(err.offline ? t("err_offline") : t("err_generic")) + '</h3>' +
+        show('<div class="empty"><h1 role="alert" style="font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:6px">' + esc(err.offline ? t("err_offline") : t("err_generic")) + '</h1>' +
              '<p style="margin-top:14px"><button class="btn btn-primary" type="button" id="againBtn">' + esc(t("q_retry")) + '</button></p></div>');
         var again = el("againBtn"); if (again) again.addEventListener("click", function(){ busy(); render(); });
       }
@@ -2024,7 +2058,22 @@
       }
     });
   });
-  var requestAsked = null;   // the "Request a place" button whose question is open
+  var requestAsked = null, requestBoxEl = null;   // the "Request a place" button whose question is open, and where it is shown
+  function requestBox(b){
+    var card = b.closest(".run");
+    if (!card) return el("courseMsg") || el("runMsg");
+    var x = card.querySelector(".req-box");
+    if (!x) { x = document.createElement("div"); x.className = "req-box"; card.appendChild(x); }
+    return x;
+  }
+  // Keyboard: Escape closes an open question (request or release), Enter in "How many people" sends it.
+  view.addEventListener("keydown", function(ev){
+    var q = ev.target.closest && ev.target.closest(".note");
+    if (!q) return;
+    var no = q.querySelector("[data-request-no], [data-leave-no]"), yes = q.querySelector("[data-request-yes]");
+    if (ev.key === "Escape" && no) { ev.preventDefault(); no.click(); }
+    else if (ev.key === "Enter" && ev.target.id === "reqPeople" && yes) { ev.preventDefault(); yes.click(); }
+  });
   // One listener serves every register, release and track button, whichever screen drew them.
   view.addEventListener("click", async function(ev){
     var j = ev.target.closest("[data-join]"), lv = ev.target.closest("[data-leave]"), ly = ev.target.closest("[data-leave-yes]");
@@ -2033,29 +2082,45 @@
     function say(html){ if (msg) msg.innerHTML = html; }
     var rq = ev.target.closest("[data-request]"), ry = ev.target.closest("[data-request-yes]"), rn = ev.target.closest("[data-request-no]");
     if (rq || ry || rn) {
-      // A request made on a date speaks beside the dates; one made on the course speaks under the course.
-      var b = rq || requestAsked, box = b && !b.dataset.run && el("courseMsg") ? el("courseMsg") : (msg || el("courseMsg"));
+      // A request made on a date speaks inside that date's card; one made on the course speaks under the course.
+      var b = rq || requestAsked, box = rq ? requestBox(rq) : requestBoxEl;
       if (!b || !box) return;
       if (rq) {
-        requestAsked = rq;
+        // One question at a time: a second button closes the first question, so Send always means what it says.
+        Array.prototype.forEach.call(view.querySelectorAll("[data-request-yes]"), function(y){ var n = y.closest(".note"); if (n) n.remove(); });
+        requestAsked = rq; requestBoxEl = box;
         var lead = cache.profile && cache.profile.role === "client_admin";
-        box.innerHTML = '<div class="note" role="alertdialog" aria-label="' + esc(t("paid_cta")) + '">' + esc(t("req_q").replace("{what}", requestWhat(rq))) +
-          (lead ? '<label class="req-people"><span>' + esc(t("req_people")) + '</span><input type="number" id="reqPeople" min="1" max="200" value="1" inputmode="numeric"></label>' : "") +
+        box.innerHTML = '<div class="note" role="group" aria-labelledby="reqAsk"><span id="reqAsk">' + esc(t(rq.dataset.full ? "req_full_q" : "req_q").replace("{what}", requestWhat(rq))) + '</span>' +
+          (lead ? '<label class="req-people"><span>' + esc(t("req_people")) + '</span><input type="number" id="reqPeople" min="1" max="200" step="1" value="1" inputmode="numeric" aria-describedby="reqErr"></label>' : "") +
+          '<div id="reqErr" class="req-err" role="alert"></div>' +
           '<div class="row-btns"><button class="btn btn-dark btn-sm" type="button" data-request-yes>' + esc(t("req_send")) + '</button>' +
           '<button class="btn btn-ghost btn-sm" type="button" data-request-no>' + esc(t("req_cancel")) + '</button></div></div>';
-        var first = box.querySelector(lead ? "#reqPeople" : "[data-request-yes]"); if (first) first.focus();
+        var first = box.querySelector(lead ? "#reqPeople" : "[data-request-yes]"); if (first) { first.focus(); if (first.select) first.select(); }
         box.scrollIntoView({ block: "nearest" });
-      } else if (rn) { box.innerHTML = ""; requestAsked = null; b.focus(); }
+      } else if (rn) { box.innerHTML = ""; requestAsked = null; if (b.isConnected) b.focus(); }
       else {
+        if (ry.disabled) return;
+        var pin = el("reqPeople"), bad = el("reqErr");
+        if (pin && !requestPeople(pin.value)) {
+          pin.setAttribute("aria-invalid", "true"); if (bad) bad.textContent = t("req_people_bad"); pin.focus(); return;
+        }
+        if (pin) pin.removeAttribute("aria-invalid");
+        if (bad) bad.textContent = "";
         ry.disabled = true; ry.textContent = t("req_sending");
         try {
-          var sent = await sendRequest(b, el("reqPeople") ? el("reqPeople").value : 1);
-          box.innerHTML = '<div class="note ok" role="status" tabindex="-1">' + esc(t(sent.held ? "req_ok_held" : "req_ok").replace("{what}", requestWhat(b))) +
+          var sent = await sendRequest(b, pin ? pin.value : 1);
+          box.innerHTML = '<div class="note ok" role="status" tabindex="-1">' + esc(t(sent.full ? "req_ok_full" : sent.held ? "req_ok_held" : "req_ok").replace("{what}", requestWhat(b))) +
             '<b class="req-ref">' + esc(t("req_ref")) + ': <span dir="ltr">' + esc(sent.ref) + '</span></b></div>';
-          requestAsked = null; b.disabled = true; box.firstChild.focus();
+          requestAsked = null;
+          if (b.isConnected) { var tag = document.createElement("span"); tag.className = "done-tag"; tag.textContent = "✓ " + t("req_sent"); b.replaceWith(tag); }
+          box.firstChild.focus();
         } catch (err) {
+          // The question stays open with the reason, so the person can press Send again.
           var m = String(err && err.message || "");
-          box.innerHTML = '<div class="note bad" role="alert">' + esc(err && err.offline ? t("err_offline") : /54000|Too many|many messages/.test(m) ? t("req_wait") : t("req_err")) + '</div>';
+          if (!ry.isConnected) return;   // the session ended and the sign-in page took over
+          ry.disabled = false; ry.textContent = t("req_send");
+          if (bad) bad.textContent = err && err.offline ? t("err_offline") : /54000|Too many|many messages/.test(m) ? t("req_wait") : t("req_err");
+          ry.focus();
         }
       }
       return;
