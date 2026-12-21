@@ -350,3 +350,27 @@ main.wrap{padding-block:40px 72px}
 .done-tag.off{background:rgba(93,101,146,.14);color:var(--ink-2)}
 .cat-search select{border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:#fff;min-height:44px;font:inherit}
 
+  /* Course room: material, evaluation and questions under the dates of a group */
+  .room-part{max-width:640px;margin:0 0 26px;padding-top:16px;border-top:2px solid var(--petrol)}
+  .room-part h2{font-size:1.05rem;font-weight:600;color:var(--ink);margin-bottom:10px}
+  .room-list,.room-qa{list-style:none;margin:0;padding:0}
+  .room-list li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .room-list b{display:block;font-weight:600;font-size:.95rem}
+  .room-list small,.room-qa small{color:var(--ink-2);font-size:.8rem}
+  .room-form{display:grid;gap:14px}
+  .room-form textarea{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font:inherit;background:var(--paper);color:var(--ink)}
+  .room-form textarea:focus-visible,.room-opts input:focus-visible + span{outline:2px solid var(--petrol);outline-offset:2px}
+  .room-form .btn{justify-self:start}
+  .room-q{border:0;padding:0;margin:0;display:grid;gap:7px;font-size:.95rem}
+  .room-q legend{padding:0;margin-bottom:7px}
+  .room-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .room-opts small{color:var(--ink-2);font-size:.78rem}
+  .room-opts label{position:relative;cursor:pointer}
+  .room-opts input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .room-opts span{display:inline-block;min-width:40px;text-align:center;padding:7px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+  .room-opts input:checked + span{background:var(--petrol);border-color:var(--petrol);color:#fff}
+  .room-qa{margin-top:16px}
+  .room-qa li{padding:12px 0;border-top:1px solid var(--line)}
+  .room-qa p{margin:3px 0 0;font-size:.95rem}
+  .room-answer{margin-top:8px;padding-inline-start:12px;border-inline-start:3px solid var(--petrol)}
+
