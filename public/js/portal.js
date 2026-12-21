@@ -20,6 +20,9 @@
       room_rate_low:"Poor", room_rate_high:"Excellent",
       room_q:"Questions for the trainer", room_q_ph:"Write your question", room_q_send:"Ask", room_q_wait:"Waiting for the trainer's answer", room_q_you:"You asked", room_q_peer:"A colleague asked", room_q_fail:"Your question was not sent. Try again.", room_q_answer:"Answer",
       room_new:"Your seat is confirmed. Your course is ready below.",
+      room_q_private:"Only the trainer sees my question", room_q_hint:"Others in your group can read questions and answers, unless you tick the box.", room_q_sent:"Your question was sent. The answer appears here.",
+      room_q_short:"Write your question first.", room_q_only_you:"Only you and the trainer", room_eval_mark:"Answer the highlighted questions, then send.",
+      room_new_tag:"New", room_news:"New in your course room:", room_news_item:"{n} new", room_open_course:"Open the course room",
       brand:"Bassera", nav_dash:"My learning", nav_cat:"Catalogue", nav_certs:"Certificates",
       sign_out:"Sign out", back_site:"Back to the main site",
       foot:"Bassera (بصيرة) — corporate training and learning platform, Saudi Arabia.",
@@ -150,6 +153,9 @@
       room_rate_low:"ضعيف", room_rate_high:"ممتاز",
       room_q:"أسئلة للمدرب", room_q_ph:"اكتب سؤالك", room_q_send:"اسأل", room_q_wait:"بانتظار إجابة المدرب", room_q_you:"سؤالك", room_q_peer:"سؤال من زميل", room_q_fail:"لم يُرسل سؤالك. حاول مرة أخرى.", room_q_answer:"الإجابة",
       room_new:"تم تأكيد مقعدك. دورتك جاهزة أدناه.",
+      room_q_private:"لا يرى سؤالي إلا المدرب", room_q_hint:"يستطيع زملاؤك في المجموعة قراءة الأسئلة والإجابات، إلا إذا اخترت المربع.", room_q_sent:"أُرسل سؤالك. ستظهر الإجابة هنا.",
+      room_q_short:"اكتب سؤالك أولًا.", room_q_only_you:"أنت والمدرب فقط", room_eval_mark:"أجب عن الأسئلة المظلّلة ثم أرسل.",
+      room_new_tag:"جديد", room_news:"جديد في قاعة دورتك:", room_news_item:"{n} جديد", room_open_course:"افتح قاعة الدورة",
       brand:"بصيرة", nav_dash:"تعلّمي", nav_cat:"الدورات", nav_certs:"الشهادات",
       sign_out:"تسجيل الخروج", back_site:"العودة للموقع",
       foot:"بصيرة — تدريب الشركات ومنصة تعلّم، المملكة العربية السعودية.",
@@ -333,6 +339,8 @@
     return ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length-1][0] : "")).toUpperCase();
   }
   function el(id){ return document.getElementById(id); }
+  // Between two facts on one line: the comma of the language on screen.
+  function sep(){ return CUR === "ar" ? "، " : ", "; }
 
   // ============================================================
   // Session — stored locally, refreshed when the token expires
@@ -489,21 +497,48 @@
     var k = "cohort_id=eq." + encodeURIComponent(cohortId);
     var none = function(){ return []; };
     return Promise.all([
-      rest("cohort_materials?select=id,title_en,title_ar,kind,url,note&" + k + "&order=sort_order").catch(none),
+      rest("cohort_materials?select=id,title_en,title_ar,kind,url,note,created_at&" + k + "&order=sort_order").catch(none),
       rest("cohort_forms?select=id,title_en,title_ar,intro_en,intro_ar,questions&" + k + "&order=created_at").catch(none),
       rest("cohort_form_responses?select=form_id" + own("user_id")).catch(none),
-      rest("cohort_questions?select=id,user_id,body,answer,answered_at,created_at&" + k + "&order=created_at.desc&limit=100").catch(none)
+      rest("cohort_questions?select=id,user_id,body,answer,answered_at,is_public,created_at&" + k + "&order=created_at.desc&limit=100").catch(none)
     ]);
   }
   // A seat the office gave to this email becomes an enrolment the first time its owner is here.
-  var seatsAsked = false;
+  var seatsAsked = "";
   async function claimSeats(){
-    if (seatsAsked) return;
-    seatsAsked = true;
+    if (seatsAsked === uid()) return;
+    seatsAsked = uid();
     try {
       var n = await rest("rpc/claim_seats", { method: "POST", body: {} });
       if (Number(n) > 0) { cache.courses = null; note("room_new"); }
     } catch (e) {}
+  }
+  // When this person last opened each course room, so what was added since can be marked as new.
+  // Kept in this browser only: it is a reading aid, not a record.
+  function roomSeen(cohortId, stamp){
+    var key = "basera_room_seen_" + uid(), all = {};
+    try { all = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { all = {}; }
+    if (stamp === undefined) return all[cohortId] || "";
+    all[cohortId] = stamp; try { localStorage.setItem(key, JSON.stringify(all)); } catch (e) {}
+  }
+  // What changed in the person's course rooms since they last looked: new material and new answers to their questions.
+  function getRoomNews(cohortIds){
+    if (!cohortIds.length) return Promise.resolve({});
+    var list = cohortIds.map(encodeURIComponent).join(",");
+    return Promise.all([
+      rest("cohort_materials?select=cohort_id,created_at&cohort_id=in.(" + list + ")").catch(function(){ return []; }),
+      rest("cohort_questions?select=cohort_id,answered_at" + own("user_id") + "&answered_at=not.is.null").catch(function(){ return []; })
+    ]).then(function(res){
+      var out = {};
+      cohortIds.forEach(function(id){
+        var seen = roomSeen(id);
+        if (!seen) return;                      // never opened: the whole room is new, the course card says so
+        var n = (res[0] || []).filter(function(m){ return m.cohort_id === id && m.created_at > seen; }).length +
+                (res[1] || []).filter(function(x){ return x.cohort_id === id && x.answered_at > seen; }).length;
+        if (n) out[id] = n;
+      });
+      return out;
+    });
   }
   function getPaths(){
     return Promise.all([
@@ -575,7 +610,7 @@
     view.innerHTML = html; paintChrome();
     // The tab title and the keyboard focus follow the screen, so a screen reader announces each new page.
     var h = view.querySelector("h1"), here = location.hash.replace(/^#\/?/, "");
-    document.title = (h ? h.textContent + " — " : "") + t("brand") + " · " + t("si_kicker");
+    document.title = (h ? h.textContent + " — " : "") + t("brand") + " " + t("si_kicker");
     if (h && here !== lastScreen) {
       h.setAttribute("tabindex", "-1");
       if (lastScreen !== null) { try { h.focus({ preventScroll: true }); } catch (e) {} window.scrollTo(0, 0); }
@@ -887,22 +922,27 @@
     var active = enrs.filter(function(e){ return e.status !== "completed"; });
     var done   = enrs.filter(function(e){ return e.status === "completed"; });
 
+    var roomIds = enrs.filter(function(e){ return e.cohort_id; }).map(function(e){ return e.cohort_id; });
+    var news = await getRoomNews(roomIds);
     var cards = enrs.map(function(e){
       var c = byId[e.course_id];
       if (!c) return "";
       var pct = e.progress_pct || 0;
+      // A course room (a booked course date) is opened, not started: it has dates and material rather than lessons.
+      var room = !!e.cohort_id && c.is_published === false;
       return '<article class="card">' +
         '<div class="meta"><span>' + esc(t("lv_" + c.level)) + '</span><span>' + esc(t("fm_" + c.format)) + '</span>' +
           (c.is_published === false && !e.cohort_id ? '<span class="off">' + esc(t("closed_tag")) + '</span>' : "") + '</div>' +
         '<h3>' + esc(L(c, "title")) + '</h3>' +
-        '<div class="prog-row">' +
+        (room ? "" : '<div class="prog-row">' +
           '<div class="prog' + (pct >= 100 ? " done" : "") + '"><i style="width:' + pct + '%"></i></div>' +
           '<span>' + pct + '% ' + esc(t("complete_label")) + '</span>' +
-        '</div>' +
+        '</div>') +
         '<div class="foot">' +
           '<a class="btn btn-dark btn-sm" href="#/course/' + encodeURIComponent(c.id) + '">' +
-            esc(pct >= 100 ? t("review") : pct > 0 ? t("resume") : t("start")) +
+            esc(room ? t("room_open_course") : pct >= 100 ? t("review") : pct > 0 ? t("resume") : t("start")) +
           '</a>' +
+          (news[e.cohort_id] ? ' <span class="new-tag">' + esc(t("room_news_item").replace("{n}", news[e.cohort_id])) + '</span>' : "") +
         '</div>' +
       '</article>';
     }).join("");
@@ -927,7 +967,7 @@
       var k = open[s.cohort_id] || {}, live = new Date(s.starts_at).getTime() <= now;
       return '<div class="ann"><b>' + esc(fmtDate(s.starts_at)) + (live ? ' <span class="live">' + esc(t("now_live")) + '</span>' : "") + '</b>' +
         '<p><a href="#/course/' + encodeURIComponent(k.course_id || "") + '">' + esc(L(byId[k.course_id] || {}, "title") || "") + '</a>' +
-          (s.title ? " · " + esc(s.title) : "") + (k.location ? " · " + esc(k.location) : "") + '</p>' +
+          (s.title ? sep() + esc(s.title) : "") + (k.location ? sep() + esc(k.location) : "") + '</p>' +
         ((live || i === 0) && safeUrl(k.meeting_url) ? '<p><a class="btn btn-primary btn-sm" href="' + esc(safeUrl(k.meeting_url)) + '" target="_blank" rel="noopener">' + esc(t("join_link")) + '</a></p>' : "") +
       '</div>';
     }).join("") + '<p class="fine">' + esc(t("times_local")) + ' <a class="linkish" href="#/live">' + esc(t("nav_live")) + '</a></p></div>';
@@ -938,6 +978,9 @@
     show(
       '<div class="page-head"><h1>' + esc(t("dash_title")) + '</h1><p>' + esc(t("dash_sub")) + '</p></div>' +
       (hello === "room_new" ? '<div class="note ok" role="status">' + esc(t(hello)) + '</div>' : "") +
+      (Object.keys(news).length ? '<div class="note" role="status">' + esc(t("room_news")) + ' ' + enrs.filter(function(e){ return news[e.cohort_id] && byId[e.course_id]; }).map(function(e){
+          return '<a class="linkish" href="#/course/' + encodeURIComponent(e.course_id) + '">' + esc(L(byId[e.course_id], "title")) + '</a> (' + esc(t("room_news_item").replace("{n}", news[e.cohort_id])) + ')';
+        }).join(", ") + '</div>' : "") +
       (hello === "note_confirmed" ? '<div class="note ok" role="status">' + esc(t(hello)) + '</div>' : "") +
       (missed && me && !me.org_id ? '<div class="note" role="status">' + esc(t("join_missed")) + ' <a class="linkish" href="#/account">' + esc(t("nav_account")) + '</a></div>' : "") +
       '<div class="grid g3" style="margin-bottom:28px">' +
@@ -1006,7 +1049,7 @@
       '<h3>' + (ctx.showCourse ? '<a href="#/course/' + encodeURIComponent(r.course_id) + '">' + esc(L(course, "title") || r.course_id) + '</a>' : esc(r.title || runDates(r))) + '</h3>' +
       (ctx.showCourse && r.title ? '<p>' + esc(r.title) + '</p>' : "") +
       '<p class="run-when"><b>' + esc(runDates(r)) + '</b></p>' +
-      (sess.length ? '<ul class="run-sessions">' + sess.map(function(s){ return '<li>' + esc(fmtDate(s.starts_at)) + (s.title ? " · " + esc(s.title) : "") + '</li>'; }).join("") + '</ul>' : "") +
+      (sess.length ? '<ul class="run-sessions">' + sess.map(function(s){ return '<li>' + esc(fmtDate(s.starts_at)) + (s.title ? sep() + esc(s.title) : "") + '</li>'; }).join("") + '</ul>' : "") +
       (r.location ? '<p class="fine">' + esc(r.location) + '</p>' : "") +
       (r.trainer_name ? '<p class="fine">' + esc(t("trainer_is")) + ': ' + esc(r.trainer_name) + '</p>' : "") +
       '<div class="foot">' + action + '</div>' +
@@ -1021,7 +1064,7 @@
   }
   function flashNote(){
     var k = takeNote();
-    return (k === "run_joined" || k === "run_released") ? '<div class="note ok" role="status">' + esc(t(k)) + '</div>' : "";
+    return (k === "run_joined" || k === "run_released" || k === "room_new" || k === "note_confirmed") ? '<div class="note ok" role="status">' + esc(t(k)) + '</div>' : "";
   }
   async function viewLive(){
     busy();
@@ -1185,7 +1228,7 @@
         '<div id="courseMsg"></div>' +
         '<p style="margin-bottom:26px"><button class="btn btn-primary" type="button" id="enrolBtn">' + esc(t("enrol_now")) + '</button></p>' +
         (lessons.length
-          ? '<div class="toc" style="max-width:640px;position:static"><h2>' + esc(t("preview_lessons")) + ' · ' + lessons.length + '</h2>' + outline(courseId, lessons, modules, {}, true) + '</div>'
+          ? '<div class="toc" style="max-width:640px;position:static"><h2>' + esc(t("preview_lessons")) + ' (' + lessons.length + ')</h2>' + outline(courseId, lessons, modules, {}, true) + '</div>'
           : "")
       );
       el("enrolBtn").addEventListener("click", async function(){
@@ -1211,10 +1254,10 @@
       head("#/dashboard", t("back_dash")) + facts(course) + flashHtml +
       (pct >= 100 ? '<div class="note ok"><b>' + esc(t("course_done")) + '.</b> ' + certLine(course) + '</div>' : "") +
       (closed && !e.cohort_id ? '<div class="note">' + esc(t("closed_note")) + '</div>' : "") +
-      '<div class="prog-row" style="margin-bottom:22px;max-width:460px">' +
+      (lessons.length || pct ? '<div class="prog-row" style="margin-bottom:22px;max-width:460px">' +
         '<div class="prog' + (pct >= 100 ? " done" : "") + '"><i style="width:' + pct + '%"></i></div>' +
         '<span>' + pct + '% ' + esc(t("complete_label")) + '</span>' +
-      '</div>' +
+      '</div>' : "") +
       sessionBlock(e, cohorts, sessions) +
       (e.cohort_id ? '<div id="room"></div>' : "") +
       (!e.cohort_id && !closed && runs.length ? runsBlock() : "") +
@@ -1223,7 +1266,7 @@
             esc(prog.length ? t("resume") : t("start_with")) + '<span class="btn-sub">' + esc(L(nextUp, "title")) + '</span></a></p>'
         : "") +
       (lessons.length
-        ? '<div class="toc" style="max-width:640px;position:static"><h2>' + esc(t("lessons")) + ' · ' + lessons.length + '</h2>' + outline(courseId, lessons, modules, doneSet) + '</div>'
+        ? '<div class="toc" style="max-width:640px;position:static"><h2>' + esc(t("lessons")) + ' (' + lessons.length + ')</h2>' + outline(courseId, lessons, modules, doneSet) + '</div>'
         : (closed || e.cohort_id ? "" : '<div class="empty" style="max-width:640px">' +
             (withTrainer
               ? '<p style="margin-bottom:16px">' + esc(t("live_note")) + '</p><a class="btn btn-primary" href="contact.html">' + esc(t("live_cta")) + '</a>'
@@ -1248,17 +1291,27 @@
   }
 
   // The course room under the dates: material, the evaluation forms that are open, and questions for the trainer.
-  async function paintRoom(cohortId){
+  // flash: a line to show at the top of the questions after the room was repainted (a question was sent).
+  async function paintRoom(cohortId, flash){
     var res = await getRoom(cohortId), host = el("room");
     if (!host) return;
-    var materials = res[0] || [], forms = res[1] || [], mine = {}, questions = res[3] || [];
+    var materials = (res[0] || []).filter(function(m){ return safeUrl(m.url); }), forms = res[1] || [], mine = {}, questions = res[3] || [];
     (res[2] || []).forEach(function(r){ mine[r.form_id] = true; });
+    // What was added since the last visit is marked; this visit then counts as seen.
+    var seen = roomSeen(cohortId), now = new Date().toISOString();
+    function fresh(stamp){ return !!(seen && stamp && stamp > seen); }
+    var newTag = '<span class="new-tag">' + esc(t("room_new_tag")) + '</span>';
+    // A device clock behind the server's must not leave items "new" after they were seen: take the latest stamp too.
+    materials.forEach(function(m){ if (m.created_at > now) now = m.created_at; });
+    questions.forEach(function(x){ if (x.answered_at && x.answered_at > now) now = x.answered_at; });
+    if (!flash) roomSeen(cohortId, now);
 
     var mat = '<section class="room-part"><h2>' + esc(t("room_material")) + '</h2>' +
       (materials.length
-        ? '<ul class="room-list">' + materials.filter(function(m){ return safeUrl(m.url); }).map(function(m){
-            return '<li><span><b>' + esc(L(m, "title")) + '</b><small>' + esc(t("mk_" + m.kind)) + (m.note ? " · " + esc(m.note) : "") + '</small></span>' +
-              '<a class="btn btn-dark btn-sm" href="' + esc(safeUrl(m.url)) + '" target="_blank" rel="noopener">' + esc(t("room_open")) + '</a></li>';
+        ? '<ul class="room-list">' + materials.map(function(m){
+            return '<li><span><b>' + esc(L(m, "title")) + '</b>' + (fresh(m.created_at) ? " " + newTag : "") + '<small>' + esc(t("mk_" + m.kind)) + (m.note ? sep() + '<bdi>' + esc(m.note) + '</bdi>' : "") + '</small></span>' +
+              '<a class="btn btn-dark btn-sm" href="' + esc(safeUrl(m.url)) + '" target="_blank" rel="noopener">' + esc(t("room_open")) +
+                '<span class="sr"> ' + esc(L(m, "title")) + ' (' + esc(t("new_tab")) + ')</span></a></li>';
           }).join("") + '</ul>'
         : '<p class="fine">' + esc(t("room_material_none")) + '</p>') + '</section>';
 
@@ -1270,22 +1323,29 @@
           var name = "q_" + i, label = esc((CUR === "ar" && q.ar) || q.en || q.ar || "");
           if (q.type === "text") return '<label class="room-q"><span>' + label + '</span><textarea name="' + name + '" rows="3" maxlength="1000" dir="auto"></textarea></label>';
           var opts = q.type === "choice" ? (q.options || []) : ["1", "2", "3", "4", "5"];
-          return '<fieldset class="room-q"><legend>' + label + '</legend><div class="room-opts">' +
-            (q.type === "rating" ? '<small>' + esc(t("room_rate_low")) + '</small>' : "") +
-            opts.map(function(o){ return '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>'; }).join("") +
-            (q.type === "rating" ? '<small>' + esc(t("room_rate_high")) + '</small>' : "") + '</div></fieldset>';
+          return '<fieldset class="room-q" data-q="' + name + '"><legend>' + label + '</legend><div class="room-opts">' +
+            (q.type === "rating" ? '<small aria-hidden="true">' + esc(t("room_rate_low")) + '</small>' : "") +
+            opts.map(function(o, oi){
+              var aria = q.type === "rating" && (oi === 0 || oi === 4) ? ' aria-label="' + esc(o + " (" + t(oi === 0 ? "room_rate_low" : "room_rate_high") + ")") + '"' : "";
+              return '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"' + aria + '><span>' + esc(o) + '</span></label>';
+            }).join("") +
+            (q.type === "rating" ? '<small aria-hidden="true">' + esc(t("room_rate_high")) + '</small>' : "") + '</div></fieldset>';
         }).join("") +
         '<div class="room-msg" role="alert"></div><button class="btn btn-primary" type="submit">' + esc(t("room_eval_send")) + '</button></form></section>';
     }).join("");
 
     var me = uid();
     var qa = '<section class="room-part"><h2>' + esc(t("room_q")) + '</h2>' +
+      (flash ? '<div class="note ok" role="status">' + esc(t(flash)) + '</div>' : "") +
       '<form class="room-form" id="askForm" novalidate><label class="sr" for="askBody">' + esc(t("room_q_ph")) + '</label>' +
-        '<textarea id="askBody" rows="2" maxlength="2000" dir="auto" placeholder="' + esc(t("room_q_ph")) + '"></textarea>' +
+        '<textarea id="askBody" rows="2" maxlength="2000" dir="auto" placeholder="' + esc(t("room_q_ph")) + '" aria-describedby="askHint"></textarea>' +
+        '<p class="fine" id="askHint">' + esc(t("room_q_hint")) + '</p>' +
+        '<label class="room-check"><input type="checkbox" id="askPrivate"> <span>' + esc(t("room_q_private")) + '</span></label>' +
         '<div class="room-msg" role="alert"></div><button class="btn btn-dark btn-sm" type="submit">' + esc(t("room_q_send")) + '</button></form>' +
       (questions.length ? '<ul class="room-qa">' + questions.map(function(item){
-        return '<li><small>' + esc(item.user_id === me ? t("room_q_you") : t("room_q_peer")) + ' · ' + esc(fmtDay(item.created_at)) + '</small>' + paras(item.body) +
-          (item.answer ? '<div class="room-answer"><small>' + esc(t("room_q_answer")) + '</small>' + paras(item.answer) + '</div>' : '<p class="fine">' + esc(t("room_q_wait")) + '</p>') + '</li>';
+        var who = item.user_id === me ? t("room_q_you") : t("room_q_peer");
+        return '<li><small>' + esc(who) + sep() + esc(fmtDay(item.created_at)) + (item.is_public === false ? sep() + esc(t("room_q_only_you")) : "") + '</small><div dir="auto">' + paras(item.body) + '</div>' +
+          (item.answer ? '<div class="room-answer"><small>' + esc(t("room_q_answer")) + (fresh(item.answered_at) ? " " + newTag : "") + '</small><div dir="auto">' + paras(item.answer) + '</div></div>' : '<p class="fine">' + esc(t("room_q_wait")) + '</p>') + '</li>';
       }).join("") + '</ul>' : "") + '</section>';
 
     host.innerHTML = mat + ev + qa;
@@ -1293,19 +1353,30 @@
     host.querySelectorAll("form[data-form]").forEach(function(form){
       form.addEventListener("submit", async function(evn){
         evn.preventDefault();
-        var f = forms.filter(function(x){ return x.id === form.dataset.form; })[0], msg = form.querySelector(".room-msg"), answers = {}, missing = false;
+        var f = forms.filter(function(x){ return x.id === form.dataset.form; })[0], msg = form.querySelector(".room-msg"), answers = {}, firstMissing = null;
+        form.querySelectorAll(".room-q.need").forEach(function(x){ x.classList.remove("need"); });
         (f.questions || []).forEach(function(q, i){
           var name = "q_" + i, v = "";
           if (q.type === "text") v = (form.elements[name].value || "").trim();
-          else { var on = form.querySelector('input[name="' + name + '"]:checked'); v = on ? on.value : ""; if (!v && q.type === "rating") missing = true; }
+          else {
+            var on = form.querySelector('input[name="' + name + '"]:checked'); v = on ? on.value : "";
+            if (!v && q.type === "rating") { var box = form.querySelector('[data-q="' + name + '"]'); if (box) { box.classList.add("need"); if (!firstMissing) firstMissing = box; } }
+          }
           if (v) answers[q.id || name] = q.type === "rating" ? Number(v) : v;
         });
-        if (missing) { msg.innerHTML = '<div class="note bad">' + esc(t("room_eval_need")) + '</div>'; return; }
+        if (firstMissing) {
+          msg.innerHTML = '<div class="note bad">' + esc(t("room_eval_mark")) + '</div>';
+          firstMissing.scrollIntoView({ block: "center", behavior: "smooth" });
+          var first = firstMissing.querySelector("input"); if (first) first.focus({ preventScroll: true });
+          return;
+        }
         var b = form.querySelector("button[type=submit]"); b.disabled = true;
         try {
           await rest("cohort_form_responses", { method: "POST", body: { form_id: f.id, answers: answers } });
           paintRoom(cohortId);
         } catch (err) {
+          // Sent twice (another tab, a double tap): the first one counts, so say thank you.
+          if (/duplicate|23505|409/.test(String(err && err.message))) return paintRoom(cohortId);
           b.disabled = false;
           msg.innerHTML = '<div class="note bad">' + esc(err && err.offline ? t("err_offline") : t("room_eval_fail")) + '</div>';
         }
@@ -1315,11 +1386,14 @@
     if (ask) ask.addEventListener("submit", async function(evn){
       evn.preventDefault();
       var body = (el("askBody").value || "").trim(), msg = ask.querySelector(".room-msg");
-      if (body.length < 2) { el("askBody").focus(); return; }
+      msg.innerHTML = "";
+      if (body.length < 2) { msg.innerHTML = '<div class="note bad">' + esc(t("room_q_short")) + '</div>'; el("askBody").focus(); return; }
       var b = ask.querySelector("button"); b.disabled = true;
       try {
-        await rest("cohort_questions", { method: "POST", body: { cohort_id: cohortId, body: body } });
-        paintRoom(cohortId);
+        var row = { cohort_id: cohortId, body: body };
+        if (el("askPrivate") && el("askPrivate").checked) row.is_public = false;
+        await rest("cohort_questions", { method: "POST", body: row });
+        await paintRoom(cohortId, "room_q_sent");
       } catch (err) {
         b.disabled = false;
         msg.innerHTML = '<div class="note bad">' + esc(err && err.offline ? t("err_offline") : t("room_q_fail")) + '</div>';
@@ -1342,7 +1416,7 @@
           n++;
           var inner = '<span class="tick' + (doneSet[l.id] ? " done" : "") + '">' + (doneSet[l.id] ? "✓" : "") + '</span>' +
             '<span style="flex:1">' + esc(L(l, "title")) + (doneSet[l.id] ? '<span class="sr"> (' + esc(t("done")) + ')</span>' : "") +
-              '<span style="display:block;color:var(--ink-2);font-size:.8rem">' + n + " " + esc(t("of")) + " " + lessons.length + " · " +
+              '<span style="display:block;color:var(--ink-2);font-size:.8rem">' + n + " " + esc(t("of")) + " " + lessons.length + sep() +
                 (l.kind === "quiz" ? esc(t("kind_quiz")) : (l.duration_min + " " + esc(t("min")))) + '</span></span>';
           return preview
             ? '<div class="toc-row">' + inner + '</div>'
@@ -1362,7 +1436,7 @@
       (ahead.length
         ? ahead.map(function(s, i){
             var live = new Date(s.starts_at).getTime() <= now;
-            return '<div class="session-row"><b>' + esc(live ? t("now_live") : i === 0 ? t("next_session") : t("then_session")) + '</b><span>' + esc(fmtDate(s.starts_at)) + (s.title ? " · " + esc(s.title) : "") + '</span></div>';
+            return '<div class="session-row"><b>' + esc(live ? t("now_live") : i === 0 ? t("next_session") : t("then_session")) + '</b><span>' + esc(fmtDate(s.starts_at)) + (s.title ? sep() + esc(s.title) : "") + '</span></div>';
           }).join("")
         : (k.starts_at
             ? '<div class="session-row"><b>' + esc(t("room_dates")) + '</b><span>' + esc(fmtDay(k.starts_at)) +
@@ -1417,7 +1491,7 @@
     var main =
       '<div class="kicker">' +
         esc(t("lesson")) + " " + (idx + 1) + " " + esc(t("of")) + " " + lessons.length +
-        ' · <a href="#/course/' + encodeURIComponent(courseId) + '" style="text-decoration:underline">' +
+        ' <a href="#/course/' + encodeURIComponent(courseId) + '" style="text-decoration:underline;margin-inline-start:14px">' +
           esc(t("back_course")) + '</a>' +
       '</div>' +
       '<h1 style="font-size:1.6rem;font-weight:600;margin-bottom:18px">' + esc(L(lesson, "title")) + '</h1>' +
@@ -1645,12 +1719,12 @@
             var course = byId[c.course_id], state = certState(c, today), link = verifyUrl(c.code);
             var label = state === "revoked" ? t("revoked") : state === "expired" ? t("expired") + (c.valid_until ? " " + fmtDay(c.valid_until) : "") : t("cert_valid");
             return '<div class="cert' + (state === "valid" ? "" : " off") + '">' +
-              '<div class="kicker">' + esc(t("cert")) + ' · <span class="cert-state ' + state + '">' + esc(label) + '</span></div>' +
+              '<div class="kicker">' + esc(t("cert")) + ': <span class="cert-state ' + state + '">' + esc(label) + '</span></div>' +
               '<div class="code">' + esc(c.code) + '</div>' +
               '<h2>' + esc(course ? L(course, "title") : c.course_id) + '</h2>' +
               '<p class="cert-line">' + esc(t("holder")) + ": " + esc(c.holder_name) + '</p>' +
               '<p class="cert-line">' + esc(t("issued")) + ": " + esc(fmtDay(c.issued_on)) +
-                (c.score != null ? " · " + esc(t("score")) + ": " + c.score + "%" : "") + '</p>' +
+                (c.score != null ? sep() + esc(t("score")) + ": " + c.score + "%" : "") + '</p>' +
               (state === "valid" && c.valid_until ? '<p class="cert-line">' + esc(t("expires")) + " " + esc(fmtDay(c.valid_until)) + '</p>' : "") +
               '<p class="cert-line print-only">' + esc(t("cert_check_at")) + " " + esc(link) + '</p>' +
               '<div class="cert-actions">' +
@@ -1835,7 +1909,7 @@
     var route = parts[0] || "";
 
     if (!signedIn()) {
-      if (/^(dashboard|catalogue|certificates|account|course|lesson)$/.test(route)) {
+      if (/^(dashboard|catalogue|live|certificates|account|course|lesson)$/.test(route)) {
         try { sessionStorage.setItem("basera_next", location.hash); } catch (e) {}
       }
       if (route === "reset") return viewReset();
