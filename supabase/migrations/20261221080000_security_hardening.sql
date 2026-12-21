@@ -228,3 +228,119 @@ end $function$;
 revoke all on function public.guard_profile_email() from public, anon, authenticated;
 drop trigger if exists profiles_guard_email on public.profiles;
 create trigger profiles_guard_email before update on public.profiles for each row execute function public.guard_profile_email();
+
+-- 7 -------------------------------------------------------------------------------------------------------------
+-- Paid courses open only through a confirmed booking (a seat from the program) or a company lead / staff
+-- placing someone. A learner cannot enrol themselves, join a live group or start a track that includes one.
+create or replace function public.set_enrollment_org()
+ returns trigger language plpgsql security definer set search_path to 'public'
+as $function$
+declare v_role text; v_org uuid; v_target_org uuid;
+begin
+  if current_setting('basera.seat', true) = '1' then
+    if new.org_id is null then select org_id into new.org_id from public.profiles where id = new.user_id; end if;
+    return new;
+  end if;
+  if auth.uid() is not null then
+    select role, org_id into v_role, v_org from public.profiles where id = auth.uid();
+    if coalesce(v_role, 'learner') not in ('super_admin', 'admin') then
+      if not exists (select 1 from public.courses c where c.id = new.course_id and c.is_published) then
+        raise exception 'This course is not open for enrolment' using errcode = '42501';
+      end if;
+      new.status := 'active'; new.progress_pct := 0; new.score := null;
+      new.completed_at := null; new.enrolled_at := now();
+      if v_role = 'client_admin' then
+        select org_id into v_target_org from public.profiles where id = new.user_id;
+        if v_org is null or v_target_org is distinct from v_org then
+          raise exception 'You can enrol only people of your own organisation' using errcode = '42501';
+        end if;
+        new.org_id := v_org; new.assigned_by := auth.uid();
+        if new.cohort_id is not null and not exists (
+          select 1 from public.cohorts k
+           where k.id = new.cohort_id and k.course_id = new.course_id and (k.org_id is null or k.org_id = v_org)) then
+          new.cohort_id := null;
+        end if;
+      else
+        if exists (select 1 from public.courses c where c.id = new.course_id and coalesce(c.price_sar, 0) > 0) then
+          raise exception 'This is a paid course. Request a place and it opens once your booking is confirmed.' using errcode = '42501';
+        end if;
+        new.user_id := auth.uid(); new.org_id := v_org; new.assigned_by := null; new.cohort_id := null;
+      end if;
+      return new;
+    end if;
+  end if;
+  if new.org_id is null then select org_id into new.org_id from public.profiles where id = new.user_id; end if;
+  return new;
+end $function$;
+
+create or replace function public.enrol_track(p_path uuid)
+ returns integer language plpgsql set search_path to 'public'
+as $function$
+declare n int := 0; r record;
+begin
+  if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
+  if not exists (select 1 from public.learning_paths where id = p_path and is_published) then
+    raise exception 'This track is not open' using errcode = '22023';
+  end if;
+  for r in
+    select lpc.course_id from public.learning_path_courses lpc
+      join public.courses c on c.id = lpc.course_id and c.is_published and coalesce(c.price_sar, 0) = 0
+     where lpc.path_id = p_path order by lpc.sort_order, lpc.course_id
+  loop
+    insert into public.enrollments (user_id, course_id) values (auth.uid(), r.course_id)
+      on conflict (user_id, course_id) do nothing;
+    if found then n := n + 1; end if;
+  end loop;
+  return n;
+end $function$;
+
+create or replace function public.join_run(p_cohort uuid)
+ returns text language plpgsql security definer set search_path to 'public'
+as $function$
+declare me record; k record; c record; e record; v_has boolean := false; v_id uuid; taken int;
+begin
+  if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
+  select id, role, org_id into me from public.profiles where id = auth.uid();
+  if not found then raise exception 'Sign in first' using errcode = '42501'; end if;
+  if me.role in ('admin', 'super_admin') then
+    raise exception 'Staff add people to a group from the control panel' using errcode = '42501';
+  end if;
+  select * into k from public.cohorts where id = p_cohort for update;
+  if not found or k.status not in ('scheduled', 'running') then
+    raise exception 'This group is not open for sign-up' using errcode = '22023';
+  end if;
+  if k.status = 'scheduled' and coalesce(k.ends_at, k.starts_at) is not null and coalesce(k.ends_at, k.starts_at) < now() then
+    raise exception 'This group has already finished' using errcode = '22023';
+  end if;
+  if k.org_id is not null and k.org_id is distinct from me.org_id then
+    raise exception 'This group is for another company' using errcode = '42501';
+  end if;
+  select * into c from public.courses where id = k.course_id;
+  if not found or not c.is_published then
+    raise exception 'This course is not open for enrolment' using errcode = '22023';
+  end if;
+  if coalesce(c.price_sar, 0) > 0 and k.org_id is null then
+    raise exception 'This is a paid course. Request a place and it opens once your booking is confirmed.' using errcode = '42501';
+  end if;
+  select * into e from public.enrollments where user_id = me.id and course_id = k.course_id;
+  if found then
+    v_has := true;
+    if e.cohort_id = k.id then return 'already'; end if;
+    if e.cohort_id is not null then
+      raise exception 'You are already in another group for this course. Leave it first.' using errcode = '22023';
+    end if;
+  end if;
+  select count(*) into taken from public.enrollments where cohort_id = k.id;
+  if k.capacity is not null and taken >= k.capacity then
+    raise exception 'This group is full' using errcode = '22023';
+  end if;
+  if v_has then
+    v_id := e.id;
+  else
+    perform set_config('basera.seat', '1', true);   -- a company's own group: placement already agreed
+    insert into public.enrollments (user_id, course_id) values (me.id, k.course_id) returning id into v_id;
+    perform set_config('basera.seat', '', true);
+  end if;
+  update public.enrollments set cohort_id = k.id where id = v_id;
+  return 'joined';
+end $function$;
