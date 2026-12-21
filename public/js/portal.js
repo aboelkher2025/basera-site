@@ -1323,11 +1323,13 @@
           var name = "q_" + i, label = esc((CUR === "ar" && q.ar) || q.en || q.ar || "");
           if (q.type === "text") return '<label class="room-q"><span>' + label + '</span><textarea name="' + name + '" rows="3" maxlength="1000" dir="auto"></textarea></label>';
           var opts = q.type === "choice" ? (q.options || []) : ["1", "2", "3", "4", "5"];
+          // A choice may carry Arabic labels (options_ar); the answer saved is always the first list's value, so results add up.
+          var shown = q.type === "choice" && CUR === "ar" && Array.isArray(q.options_ar) && q.options_ar.length === opts.length ? q.options_ar : opts;
           return '<fieldset class="room-q" data-q="' + name + '"><legend>' + label + '</legend><div class="room-opts">' +
             (q.type === "rating" ? '<small aria-hidden="true">' + esc(t("room_rate_low")) + '</small>' : "") +
             opts.map(function(o, oi){
               var aria = q.type === "rating" && (oi === 0 || oi === 4) ? ' aria-label="' + esc(o + " (" + t(oi === 0 ? "room_rate_low" : "room_rate_high") + ")") + '"' : "";
-              return '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"' + aria + '><span>' + esc(o) + '</span></label>';
+              return '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"' + aria + '><span>' + esc(shown[oi]) + '</span></label>';
             }).join("") +
             (q.type === "rating" ? '<small aria-hidden="true">' + esc(t("room_rate_high")) + '</small>' : "") + '</div></fieldset>';
         }).join("") +
