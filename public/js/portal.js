@@ -25,13 +25,13 @@
       room_new_tag:"New", room_news:"New in your course room:", room_news_item:"{n} new", room_open_course:"Open the course room",
       brand:"Bassera", nav_dash:"My learning", nav_cat:"Catalogue", nav_certs:"Certificates",
       sign_out:"Sign out", back_site:"Back to the main site",
-      foot:"Bassera (بصيرة) — corporate training and learning platform, Saudi Arabia.",
+      foot:"Bassera (بصيرة), corporate training and learning platform, Saudi Arabia.",
 
       si_title:"Sign in", su_title:"Create an account",
       sp_title:"Set your password", sp_sub:"Choose the password you will use to sign in.", sp_btn:"Save password", sp_done:"Password saved. Welcome.",
       si_kicker:"Learning portal", si_sub:"Your courses, progress and certificates in one place.",
       f_email:"Work email", f_pass:"Password", f_name:"Full name",
-      f_dept:"Department", f_join:"Company join code", f_join_hint:"Optional — links your account to your employer.",
+      f_dept:"Department", f_join:"Company join code", f_join_hint:"Optional. It links your account to your employer.",
       f_pass_hint:"At least 8 characters.",
       do_signin:"Sign in", do_signup:"Create account",
       no_account:"No account yet?", have_account:"Already have an account?",
@@ -92,7 +92,7 @@
       q_need:"You need {n}% to clear this lesson.",
       q_pick:"Answer every question first.",
       course_done:"Course complete",
-      course_done_p:"Your certificate has been issued — it is on your certificates page.",
+      course_done_p:"Your certificate has been issued. It is on your certificates page.",
       loading:"Loading…",
       not_found:"That page does not exist.",
       lv_b:"Beginner", lv_i:"Intermediate", lv_a:"Advanced",
@@ -167,13 +167,13 @@
       room_new_tag:"جديد", room_news:"جديد في قاعة دورتك:", room_news_item:"{n} جديد", room_open_course:"افتح قاعة الدورة",
       brand:"بصيرة", nav_dash:"تعلّمي", nav_cat:"الدورات", nav_certs:"الشهادات",
       sign_out:"تسجيل الخروج", back_site:"العودة للموقع",
-      foot:"بصيرة — تدريب الشركات ومنصة تعلّم، المملكة العربية السعودية.",
+      foot:"بصيرة، تدريب الشركات ومنصة تعلّم، المملكة العربية السعودية.",
 
       si_title:"تسجيل الدخول", su_title:"إنشاء حساب",
       sp_title:"عيّن كلمة المرور", sp_sub:"اختر كلمة المرور التي ستستخدمها لتسجيل الدخول.", sp_btn:"حفظ كلمة المرور", sp_done:"تم حفظ كلمة المرور. أهلاً بك.",
       si_kicker:"منصة التعلّم", si_sub:"دوراتك وتقدمك وشهاداتك في مكان واحد.",
       f_email:"البريد الإلكتروني", f_pass:"كلمة المرور", f_name:"الاسم الكامل",
-      f_dept:"الإدارة", f_join:"رمز انضمام الشركة", f_join_hint:"اختياري — يربط حسابك بجهة عملك.",
+      f_dept:"الإدارة", f_join:"رمز انضمام الشركة", f_join_hint:"اختياري. يربط حسابك بجهة عملك.",
       f_pass_hint:"٨ أحرف على الأقل.",
       do_signin:"دخول", do_signup:"إنشاء الحساب",
       no_account:"ليس لديك حساب؟", have_account:"لديك حساب بالفعل؟",
@@ -234,7 +234,7 @@
       q_need:"تحتاج {n}٪ لاجتياز هذا الدرس.",
       q_pick:"أجب عن جميع الأسئلة أولاً.",
       course_done:"اكتملت الدورة",
-      course_done_p:"تم إصدار شهادتك — تجدها في صفحة الشهادات.",
+      course_done_p:"تم إصدار شهادتك. تجدها في صفحة الشهادات.",
       loading:"جارٍ التحميل…",
       not_found:"هذه الصفحة غير موجودة.",
       lv_b:"مبتدئ", lv_i:"متوسط", lv_a:"متقدم",
@@ -645,7 +645,7 @@
     view.innerHTML = html; paintChrome();
     // The tab title and the keyboard focus follow the screen, so a screen reader announces each new page.
     var h = view.querySelector("h1"), here = location.hash.replace(/^#\/?/, "");
-    document.title = (h ? h.textContent + " — " : "") + t("brand") + " " + t("si_kicker");
+    document.title = (h ? h.textContent + ", " : "") + t("brand") + " " + t("si_kicker");
     if (h && here !== lastScreen) {
       h.setAttribute("tabindex", "-1");
       if (lastScreen !== null) { try { h.focus({ preventScroll: true }); } catch (e) {} window.scrollTo(0, 0); }
@@ -1766,7 +1766,7 @@
       el("quizMsg").innerHTML =
         '<div class="note ' + (v.passed ? "ok" : "bad") + '" role="status">' +
           '<b>' + esc(t("q_score")) + " " + v.score + '%</b>' +
-          (v.passed ? " — " + esc(t("q_pass")) + "." : " — " + esc(t("q_need").replace("{n}", v.need))) +
+          (v.passed ? ". " + esc(t("q_pass")) + "." : ". " + esc(t("q_need").replace("{n}", v.need))) +
         '</div>';
       el("quizMsg").scrollIntoView({ block: "start", behavior: "smooth" });
       try { el("quizMsg").focus({ preventScroll: true }); } catch (e2) {}

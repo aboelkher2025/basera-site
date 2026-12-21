@@ -61,22 +61,22 @@
       }
     },
     {
-      id:"monthly", title:"Monthly activity", desc:"Sign-ups, enrolments, completions, certificates and leads for each of the last 12 months.",
+      id:"monthly", title:"Monthly activity", desc:"Sign-ups, enrolments, completions, certificates and enquiries for each of the last 12 months.",
       build:function(D){
         function m(rows, key){ var o = {}; rows.forEach(function(r){ var k = A.month(r[key]); if (k) o[k] = (o[k]||0)+1; }); return o; }
         var su = m(D.profiles,"created_at"), en = m(D.enrols,"enrolled_at"), co = m(D.enrols.filter(function(e){ return e.completed_at; }),"completed_at"), ce = m(D.certs,"issued_on"), le = m(D.leads,"created_at"), lp = m(D.progress,"completed_at");
         return {
-          cols:[{ k:"month", label:"Month" }, numCol("signups","Sign-ups"), numCol("enrols","Enrolments"), numCol("lessons","Lessons completed"), numCol("completed","Courses completed"), numCol("certs","Certificates"), numCol("leads","Leads")],
+          cols:[{ k:"month", label:"Month" }, numCol("signups","Sign-ups"), numCol("enrols","Enrolments"), numCol("lessons","Lessons completed"), numCol("completed","Courses completed"), numCol("certs","Certificates"), numCol("leads","Enquiries")],
           rows: lastMonths(12).map(function(mo){ return { month:mo, signups:su[mo]||0, enrols:en[mo]||0, lessons:lp[mo]||0, completed:co[mo]||0, certs:ce[mo]||0, leads:le[mo]||0 }; })
         };
       }
     },
     {
-      id:"lead_funnel", title:"Lead funnel", desc:"Where enquiries stand, and how many convert.",
+      id:"lead_funnel", title:"Enquiries by stage", desc:"Where enquiries stand, and how many convert.",
       build:function(D){
         var total = D.leads.length, c = A.countBy(D.leads, "status");
         return {
-          cols:[{ k:"status", label:"Stage" }, numCol("count","Leads"), pctCol("share","Share of all"), { k:"latest", label:"Most recent", cls:"muted" }],
+          cols:[{ k:"status", label:"Stage" }, numCol("count","Enquiries"), pctCol("share","Share of all"), { k:"latest", label:"Most recent", cls:"muted" }],
           rows: ["new","contacted","qualified","won","lost"].map(function(s){
             var latest = D.leads.filter(function(l){ return l.status === s; }).map(function(l){ return l.created_at; }).sort().pop();
             return { status:s, count:c[s]||0, share: total ? A.pct(c[s]||0, total) : null, latest: latest ? A.date(latest) : "" };
@@ -85,11 +85,11 @@
       }
     },
     {
-      id:"lead_sources", title:"Lead sources", desc:"Which channels the enquiries come from, and their win rate.",
+      id:"lead_sources", title:"Enquiries by source", desc:"Which channels the enquiries come from, and their win rate.",
       build:function(D){
         var by = {}; D.leads.forEach(function(l){ var s = l.source || "unknown"; (by[s] = by[s] || []).push(l); });
         return {
-          cols:[{ k:"source", label:"Source" }, numCol("count","Leads"), numCol("won","Won"), numCol("lost","Lost"), pctCol("win","Win rate"), { k:"latest", label:"Most recent", cls:"muted" }],
+          cols:[{ k:"source", label:"Source" }, numCol("count","Enquiries"), numCol("won","Won"), numCol("lost","Lost"), pctCol("win","Win rate"), { k:"latest", label:"Most recent", cls:"muted" }],
           rows: Object.keys(by).map(function(s){ var L = by[s], w = L.filter(function(l){ return l.status === "won"; }).length, lo = L.filter(function(l){ return l.status === "lost"; }).length;
             return { source:s, count:L.length, won:w, lost:lo, win:(w+lo) ? A.pct(w, w+lo) : null, latest:A.date(L.map(function(l){ return l.created_at; }).sort().pop()) }; }).sort(function(a,b){ return b.count - a.count; })
         };
@@ -130,7 +130,7 @@
       }
     },
     {
-      id:"revenue_potential", title:"Catalogue value", desc:"Enrolments valued at list price, per course. Indicative only — the platform does not record payments.",
+      id:"revenue_potential", title:"Catalogue value", desc:"Enrolments valued at list price, per course. Indicative only: the platform does not record payments.",
       build:function(D){
         return {
           cols:[{ k:"title", label:"Course" }, numCol("price","List price (SAR)"), numCol("enrols","Enrolments"), numCol("value","Enrolments × price (SAR)"), numCol("completed","Completed"), numCol("completed_value","Completed × price (SAR)")],
