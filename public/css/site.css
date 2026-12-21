@@ -1385,7 +1385,7 @@ main{padding-bottom:calc(40px + var(--lap))}
 .cal-main .linkish{font:inherit;font-weight:600;color:var(--navy);text-align:start}
 .cal-main .linkish:hover{text-decoration:underline}
 .cal-meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.88rem;color:var(--ink-2)}
-.cal-meta span+span::before{content:"";display:inline-block;width:4px;height:4px;margin-inline-end:14px;margin-bottom:3px;border-radius:50%;background:var(--line-2)}
+.cal-meta span+span::before{content:"";display:inline-block;width:1px;height:12px;margin-inline-end:14px;vertical-align:-1px;background:var(--line-2)}   /* a thin rule between items, not a dot */
 .cal-meta .full{color:var(--bad);font-weight:600}
 .cal-meta .pill-w{color:#9A4A00;font-weight:600}
 .cal-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -1559,4 +1559,14 @@ html[data-theme="classic"]{                                                     
   .banner{background:#fff!important;color:#000;border:1px solid #999}
   .banner-lead,.facts dt{color:#333!important}
   .panel{box-shadow:none;padding:10px 0;break-inside:avoid}
+}
+
+/* Phone tap targets, checked last so no earlier size wins: form fields, the calendar's controls and the quote arrows
+   are at least 44px high where a thumb does the work. */
+@media (max-width:760px){
+  .form input:not([type=checkbox]):not([type=radio]),.form select{min-height:44px}
+  .cal-step{width:44px;height:44px}
+  .cal-tools select,.cal .btn,.cal-view button{min-height:44px}
+  .cal-main .linkish{display:inline-block;padding-block:11px;margin-block:-11px}
+  .arrow{width:44px;height:44px;top:calc(50% - 22px)}
 }
