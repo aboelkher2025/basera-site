@@ -45,7 +45,7 @@
     top:"Back to top", fq_open:"Open all answers", fq_close:"Close all answers", pal_btn:"Colours", pal_title:"Colour palette", pal_dawn:"Dawn", pal_oasis:"Oasis", pal_orchid:"Orchid", pal_ember:"Ember", pal_classic:"Burgundy", help_btn:"Have a question?", help_wa:"WhatsApp", help_p:"A person answers, usually within two working days.",
     pv_note:"Preview: the marked sections show sample content. They stay hidden on the live site until js/content.js is filled in.", pv_leave:"Leave preview", pv_tag:"Sample",
     h_code:"Code", h_course:"Course", h_dur:"Duration", h_level:"Level", h_price:"Open seat from",
-    l_all:"All courses", l_all_p:"59 courses in ten core fields. Each profile says who the course is for, what participants will be able to do afterwards, what it covers, how long it runs and what it costs.",
+    l_all:"All courses", l_all_p:"{n} courses in ten core fields. Each profile says who the course is for, what participants will be able to do afterwards, what it covers, how long it runs and what it costs.",
     l_cert:"Certification preparation", l_cert_p:"Courses that prepare participants for an external exam. The certificate is issued by the awarding body, and its exam and membership fees are separate.",
     l_results:"Search results", l_none:"No course matches these filters.", l_clear:"Clear filters",
     bc_home:"Home", bc_courses:"Courses",
@@ -116,6 +116,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const sep = () => LANG === "ar" ? "، " : ", ";   // between items written on one line
   const loc = x => x == null ? "" : typeof x === "string" ? x : (x[LANG] || x.en || "");   // a { en, ar } value in the current language
 
   const EN_DOM = {}, EN_PH = {};
@@ -196,8 +197,10 @@
   // Catalogue helpers
   // ---------------------------------------------------------------
   const field = code => CAT.fields.find(f => f.code === code);
-  const fieldOf = c => field(c.code.slice(0, 2));
-  const inField = code => CAT.courses.filter(c => c.code.slice(0, 2) === code);
+  // The field a course belongs to. The live catalogue says it (f, from field_code); the bundled one leaves it to the code's prefix.
+  const fcode = c => c.f || String(c.code).split("-")[0];
+  const fieldOf = c => field(fcode(c));
+  const inField = code => CAT.courses.filter(c => fcode(c) === code);
   const course = code => CAT.courses.find(c => c.code === String(code || "").toUpperCase());
   const fname = f => f[LANG][0], fblurb = f => f[LANG][1];
   const LV = { F:1, P:2, A:3, E:4 };
@@ -205,7 +208,8 @@
   const price = n => LANG === "ar" ? money(n) + " ريال" : "SAR " + money(n);
   function dur(c){
     const d = c.d, ar = LANG === "ar";
-    if (d === "h35") return ar ? "35 ساعة" : "35 hours";
+    const h = /^h(\d{1,3})$/.exec(d);
+    if (h) { const n = Number(h[1]); return ar ? (n === 1 ? "ساعة واحدة" : n === 2 ? "ساعتان" : n + (n <= 10 ? " ساعات" : " ساعة")) : (n === 1 ? "1 hour" : n + " hours"); }
     if (d === "arr") return ar ? "حسب الاتفاق" : "By arrangement";
     if (d === "qual") return ar ? "حسب مسار المؤهل" : "By qualification route";
     const a = d[0], b = d[1];
@@ -225,8 +229,10 @@
     .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627").replace(/\u0649/g, "\u064a").replace(/\u0629/g, "\u0647")
     .replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064a")
     .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660));
+  // Arabic-Indic and Persian digits, as an Arabic keyboard types them, read as 0-9 (phone numbers, certificate codes).
+  const latinDigits = s => String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, d => String(d.charCodeAt(0) - 0x6f0));
   const hayCache = {};
-  const hay = c => hayCache[c.code] || (hayCache[c.code] = fold([c.code, c.code.replace("-", ""), c.en.t, c.en.who, c.en.covers.join(" "), c.en.can.join(" "), c.ar.t, c.ar.who, c.ar.covers.join(" "), c.ar.can.join(" "), fieldOf(c).en[0], fieldOf(c).ar[0]].join(" ")));
+  const hay = c => hayCache[c.code] || (hayCache[c.code] = fold([c.code, c.code.replace("-", ""), c.en.t, c.en.who, c.en.covers.join(" "), c.en.can.join(" "), c.ar.t, c.ar.who, c.ar.covers.join(" "), c.ar.can.join(" "), (fieldOf(c) || { en:[""] }).en[0], (fieldOf(c) || { ar:[""] }).ar[0]].join(" ")));
   function findCourses(q){
     const terms = fold(q).split(/\s+/).filter(Boolean);
     return terms.length ? CAT.courses.filter(c => terms.every(x => hay(c).includes(x))) : CAT.courses.slice();
@@ -254,6 +260,7 @@
   const courseOptions = (first, only) => '<option value="">' + esc(first) + "</option>" + CAT.fields.filter(f => !only || f.code === only).map(f => '<optgroup label="' + esc(fname(f)) + '">' + inField(f.code).map(c => '<option value="' + c.code + '">' + c.code + " " + esc(c[LANG].t) + "</option>").join("") + "</optgroup>").join("");
 
   // Course dates
+  const venue = s => { const p = loc(s.place); return fold(p) === fold(t("fm_" + s.format)) ? "" : p; };   // "Live online" is the format, not a place
   const today = new Date().toISOString().slice(0, 10);
   const sessionsFor = code => (data("sessions") || []).filter(s => s.course === code && (s.end || s.start) >= today).sort((a, b) => a.start < b.start ? -1 : 1);
   function dateRange(s){
@@ -549,7 +556,10 @@
     form.appendChild(trap);
     // Validation messages are written under the field, in the page's language, instead of the browser's own bubbles.
     form.noValidate = true;
-    $$("input[type=tel]", form).forEach(el => { el.pattern = "[0-9+\\(\\) \\-]{7,20}"; el.inputMode = "tel"; });
+    const tels = $$("input[type=tel]", form);
+    tels.forEach(el => { el.pattern = "[0-9+\\(\\) \\-]{7,20}"; el.inputMode = "tel"; });
+    const digits = () => tels.forEach(el => { const v = latinDigits(el.value); if (v !== el.value) el.value = v; });
+    form.addEventListener("change", digits);
     const why = el => { const v = el.validity;
       if (el.name === "month" && !v.valueMissing) return t("v_month");
       return t(v.valueMissing ? (el.type === "checkbox" ? "v_check" : "v_need") : v.typeMismatch && el.type === "email" ? "v_email" : v.patternMismatch && el.type === "tel" ? "v_phone" : (v.rangeUnderflow || v.rangeOverflow || v.badInput || v.stepMismatch) ? "v_number" : "v_fix"); };
@@ -570,6 +580,7 @@
     const wait = document.createElement("div"); wait.className = "form-err"; wait.setAttribute("role", "alert"); err.insertAdjacentElement("afterend", wait);
     form.addEventListener("submit", e => {
       e.preventDefault();
+      digits();
       const bad = fields().filter(mark);
       if (bad.length) { bad[0].focus(); return; }
       ok.classList.remove("show"); err.classList.remove("show"); wait.classList.remove("show");
@@ -581,14 +592,20 @@
       sendLead(build(), ref)
         .then(() => {
           noteSent(log);
-          const old = $(".form-ref", ok); if (old) old.remove();
-          const tag = document.createElement("small"); tag.className = "form-ref"; tag.textContent = t("l_ref") + ": " + ref; ok.appendChild(tag);
+          form.dataset.ref = ref; refTag(ok, ref);
           ok.classList.add("show"); form.reset(); if (after) after(); ok.focus();
         })
         .catch(() => { err.classList.add("show"); })
         .finally(() => { btn.disabled = false; btn.classList.remove("busy"); });
     });
   }
+
+  // The reference under a success line. Written again after a language switch, which redraws the line.
+  function refTag(ok, ref){
+    const old = $(".form-ref", ok); if (old) old.remove();
+    const tag = document.createElement("small"); tag.className = "form-ref"; tag.textContent = t("l_ref") + ": " + ref; ok.appendChild(tag);
+  }
+  const keepRefs = () => $$("form[data-ref]").forEach(f => { const ok = $(".form-ok", f); if (ok && ok.classList.contains("show")) refTag(ok, f.dataset.ref); });
 
   // The two pop-up forms: a call back, and a quick enquiry. Opened by any [data-open] link.
   function openQuick(kind, code){
@@ -678,25 +695,25 @@
     const f = state.field ? field(state.field) : null;
 
     $("#listTitle").textContent = state.q ? t("l_results") : f ? fname(f) : state.cert ? t("l_cert") : t("l_all");
-    $("#listLead").textContent = f ? fblurb(f) : state.cert ? t("l_cert_p") : t("l_all_p");
+    $("#listLead").textContent = f ? fblurb(f) : state.cert ? t("l_cert_p") : fill(t("l_all_p"), { n:CAT.courses.length });
     $("#crumbHere").textContent = f ? fname(f) : state.cert ? t("l_cert") : t("l_all");
     document.title = (f ? fname(f) : t("l_all")) + " | " + t("brand");
 
-    $("#fieldNav").innerHTML = '<a href="courses.html"' + (!f ? ' class="on"' : "") + ' data-field=""><span class="code">59</span>' + esc(t("l_all")) + "</a>" +
+    $("#fieldNav").innerHTML = '<a href="courses.html"' + (!f ? ' class="on"' : "") + ' data-field=""><span class="code">' + CAT.courses.length + "</span>" + esc(t("l_all")) + "</a>" +
       CAT.fields.map(x => '<a href="courses.html?field=' + x.code + '" data-field="' + x.code + '"' + (f === x ? ' class="on"' : "") + '><span class="code">' + x.code + "</span>" + esc(fname(x)) + "<small>" + inField(x.code).length + "</small></a>").join("");
     const fs = $("#fField"), ls = $("#fLevel"), q = $("#fQuery"), cb = $("#fCert");
     fs.innerHTML = fieldOptions(); ls.innerHTML = levelOptions();
     fs.value = state.field; ls.value = state.level; cb.checked = state.cert; if (document.activeElement !== q) q.value = state.q;
     $$("input[name=view]").forEach(r => { r.checked = r.value === state.view; });
 
-    const list = findCourses(state.q).filter(c => (!f || c.code.slice(0, 2) === f.code) && (!state.level || c.lv === state.level) && (!state.cert || c.cert));
+    const list = findCourses(state.q).filter(c => (!f || fcode(c) === f.code) && (!state.level || c.lv === state.level) && (!state.cert || c.cert));
     $("#listCount").textContent = ncourses(list.length);
     let html = "";
     if (!list.length) html = '<div class="empty"><p>' + esc(t("l_none")) + '</p><button class="btn btn-line" type="button" id="clearFilters">' + esc(t("l_clear")) + "</button></div>";
     else if (state.view === "name") html = '<div class="ccards">' + list.slice().sort((a, b) => a[LANG].t.localeCompare(b[LANG].t, LANG)).map(card).join("") + "</div>";
     else if (f || state.q) html = rowHead() + list.map(row).join("");
     else html = CAT.fields.map(x => {
-      const rows = list.filter(c => c.code.slice(0, 2) === x.code);
+      const rows = list.filter(c => fcode(c) === x.code);
       return rows.length ? '<section class="group"><h2><span class="code">' + x.code + '</span><a href="courses.html?field=' + x.code + '">' + esc(fname(x)) + "</a><small>" + esc(ncourses(rows.length)) + "</small></h2>" + rowHead() + rows.map(row).join("") + "</section>" : "";
     }).join("");
     $("#courseList").innerHTML = html;
@@ -769,7 +786,7 @@
           "<div><dt>" + esc(t("c_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div></dl>" +
           "<h2>" + esc(t("c_dates")) + sampleTag("sessions") + "</h2>" +
           (dates.length
-            ? '<div class="dates">' + dates.map((s, i) => '<div class="date"><b>' + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span><span>" + esc(loc(s.place)) + '</span><a class="btn btn-dark" href="register.html?course=' + c.code + "&date=" + s.start + '">' + esc(t("a_book")) + "</a></div>").join("") + "</div>"
+            ? '<div class="dates">' + dates.map((s, i) => '<div class="date"><b>' + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span>" + "<span>" + esc(venue(s)) + "</span>" + '<a class="btn btn-dark" href="register.html?course=' + c.code + "&date=" + s.start + '">' + esc(t("a_book")) + "</a></div>").join("") + "</div>"
             : "<p>" + esc(t("c_nodates")) + '</p><a class="btn btn-dark" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a>") +
           '<p class="note">' + esc(t("c_note")) + "</p>") +
       "</div><aside>" +
@@ -801,7 +818,7 @@
     const run = () => {
       const q = $("#fdTopic").value.trim(), cert = $("#fdCert").checked, out = $("#fdOut");
       if (!fs.value && !ls.value && !q && !cert) { out.innerHTML = '<p class="empty">' + esc(t("fd_prompt")) + "</p>"; return; }
-      const list = findCourses(q).filter(c => (!fs.value || c.code.slice(0, 2) === fs.value) && (!ls.value || c.lv === ls.value) && (!cert || c.cert));
+      const list = findCourses(q).filter(c => (!fs.value || fcode(c) === fs.value) && (!ls.value || c.lv === ls.value) && (!cert || c.cert));
       out.innerHTML = '<div class="panel-head"><h2>' + esc(ncourses(list.length)) + "</h2></div>" + (list.length ? rowHead() + list.map(row).join("") : '<p class="empty">' + esc(t("l_none")) + "</p>");
     };
     if (pages.find.ran) run();
@@ -815,15 +832,15 @@
     const fs = $("#rField"), cs = $("#rCourse"), sum = $("#rSummary"), people = $("#rPeople");
     const wanted = pages.register.wired ? cs.value : String(qs.get("course") || "").toUpperCase();
     const start = course(wanted);
-    const keepField = pages.register.wired ? fs.value : (start ? start.code.slice(0, 2) : "");
+    const keepField = pages.register.wired ? fs.value : (start ? fcode(start) : "");
     fs.innerHTML = fieldOptions(); fs.value = keepField;
-    const fillCourses = keep => { cs.innerHTML = courseOptions(t("r_pick"), fs.value); cs.value = course(keep) && (!fs.value || keep.slice(0, 2) === fs.value) ? keep : ""; };
+    const fillCourses = keep => { cs.innerHTML = courseOptions(t("r_pick"), fs.value); cs.value = course(keep) && (!fs.value || fcode(course(keep)) === fs.value) ? course(keep).code : ""; };
     const summary = () => {
       const c = course(cs.value);
       if (!c) { sum.innerHTML = ""; return; }
       const dates = sessionsFor(c.code), pick = qs.get("date");
       sum.innerHTML = '<dl class="facts light"><div><dt>' + esc(t("c_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div><div><dt>" + esc(t("c_level")) + "</dt><dd>" + level(c) + "</dd></div><div><dt>" + esc(t("h_price")) + "</dt><dd>" + esc(price(c.p)) + "</dd></div></dl>" +
-        (dates.length ? "<h3>" + esc(t("c_dates")) + sampleTag("sessions") + '</h3><div class="dates pick">' + dates.map(s => '<label class="date"><input type="radio" name="session" value="' + esc(sessionLabelEn(s)) + '"' + (s.start === pick ? " checked" : "") + "><b>" + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span><span>" + esc(loc(s.place)) + "</span></label>").join("") + "</div>" : '<p class="muted">' + esc(t("c_nodates")) + "</p>");
+        (dates.length ? "<h3>" + esc(t("c_dates")) + sampleTag("sessions") + '</h3><div class="dates pick">' + dates.map(s => '<label class="date"><input type="radio" name="session" value="' + esc(sessionLabelEn(s)) + '"' + (s.start === pick ? " checked" : "") + "><b>" + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span>" + "<span>" + esc(venue(s)) + "</span>" + "</label>").join("") + "</div>" : '<p class="muted">' + esc(t("c_nodates")) + "</p>");
     };
     fillCourses(wanted); summary();
     $$(".person", people).forEach((p, i) => relabel(p, i));
@@ -865,7 +882,7 @@
       };
     }, () => { people.innerHTML = ""; fillCourses(""); summary(); room(); });
   };
-  const sessionLabelEn = s => s.start + (s.end && s.end !== s.start ? " to " + s.end : "") + ", " + EN["fm_" + s.format] + ", " + EN["lg_" + s.lang] + ", " + (s.place && s.place.en || "");
+  const sessionLabelEn = s => [s.start + (s.end && s.end !== s.start ? " to " + s.end : ""), EN["fm_" + s.format], EN["lg_" + s.lang], s.place && s.place.en !== EN["fm_" + s.format] ? s.place.en : ""].filter(Boolean).join(", ");
   function relabel(p, i){
     const old = $$("input", p).map(x => x.value);
     const f = (key, type, n) => "<label><span>" + esc(t(key)) + '</span><input type="' + type + '" value="' + esc(old[n] || "") + '"' + (n < 2 ? " required" : "") + ' maxlength="' + [40, 40, 60, 120][n] + '"></label>';
@@ -875,8 +892,12 @@
   pages.proposal = function(){
     const cs = $("#pCourse"), keep = pages.proposal.wired ? cs.value : String(qs.get("course") || "").toUpperCase();
     cs.innerHTML = courseOptions(t("r_other")); cs.value = course(keep) ? keep : "";
+    // Without a catalogue course the request must still say what the training is about.
+    const topic = () => need($("#propForm").elements.topic, !cs.value);
+    topic();
     if (pages.proposal.wired) return;
     pages.proposal.wired = true;
+    cs.addEventListener("change", topic);
     const form = $("#propForm"), pick = name => { const s = form.elements[name]; return enOf(s.options[s.selectedIndex]); };
     wireForm(form, () => {
       const c = course(cs.value);
@@ -886,43 +907,63 @@
         lines:[val(form, "topic") && "Topic: " + val(form, "topic"), "Location: " + val(form, "location"), "Days: " + pick("days"), "Participants: " + val(form, "count"), "Language: " + pick("language"), "Audience: " + pick("audience"),
           "Requested by: " + [val(form, "jobtitle"), val(form, "phone"), val(form, "city")].filter(Boolean).join(", "), val(form, "msg")]
       };
-    });
+    }, topic);
   };
+
+  // Makes a field required or optional, with the star on its label and no stale error left under it.
+  function need(el, on){
+    if (!el) return;
+    el.required = on;
+    const span = el.closest("label") && el.closest("label").querySelector("span");
+    if (span) span.textContent = span.textContent.replace(/\s*\*\s*$/, "") + (on ? " *" : "");
+    if (!on && el._err) { el._err.remove(); el._err = null; el.removeAttribute("aria-describedby"); el.removeAttribute("aria-invalid"); }
+  }
 
   pages.contact = function(){
     const sel = $("#cCourse"), keep = sel.dataset.ready ? sel.value : String(qs.get("course") || "").toUpperCase();
     sel.innerHTML = courseOptions(t("ct_any")); sel.value = course(keep) ? keep : ""; sel.dataset.ready = "1";
-    if (pages.contact.wired) return;
+    const type = $("#cType"), form = $("#leadForm");
+    // A call back needs a number to call, and no written enquiry; everything else needs the enquiry.
+    const callback = () => { const cb = type.value === "callback"; need(form.elements.phone, cb); need(form.elements.msg, !cb); };
+    if (pages.contact.wired) { callback(); return; }
     pages.contact.wired = true;
-    const type = $("#cType"), want = String(qs.get("type") || "").replace(/[^a-z]/g, "");
+    const want = String(qs.get("type") || "").replace(/[^a-z]/g, "");
     if (want && $('option[value="' + want + '"]', type)) type.value = want;
-    const form = $("#leadForm");
+    callback();
+    type.addEventListener("change", callback);
     wireForm(form, () => {
       const c = course(sel.value);
       return { name:val(form, "name"), company:val(form, "company"), email:val(form, "email"),
         interest:enOf(type.options[type.selectedIndex]) + (c ? ": " + c.code + " " + c.en.t : ""),
         lines:[val(form, "msg"), val(form, "phone") && "Phone: " + val(form, "phone")] };
-    }, () => { sel.value = ""; });
+    }, () => { sel.value = ""; callback(); });
   };
 
   pages.verify = function(){
-    if (pages.verify.wired) return;
+    if (pages.verify.wired) { if (pages.verify.last) pages.verify.check(); return; }   // a language switch writes the answer again in the new language
     pages.verify.wired = true;
     const input = $("#certCode"), box = $("#certResult");
     async function check(){
-      const code = input.value.trim().toUpperCase();
+      const code = latinDigits(input.value).trim().toUpperCase();
       box.className = "verify-result";
       if (!code) { box.textContent = t("v_empty"); box.classList.add("no"); return; }
+      pages.verify.last = code;
+      // The address carries the code, so the answer can be shared or opened again.
+      try { const u = new URL(location.href); u.searchParams.set("code", code); u.hash = ""; history.replaceState(null, "", u); } catch(e){}
       try {
         const rows = await sbPost("rpc/verify_certificate", { p_code:code }), c = rows && rows[0];
-        const who = c ? esc(c.holder_name) + ", " + esc(LANG === "ar" ? c.course_title_ar : c.course_title_en) + ", " + esc(t("v_issued")) + " " + esc(c.issued_on) : "";
+        // Dates as people read them, in the page language; anything that is not a plain date is shown as it came.
+        const day = d => /^\d{4}-\d{2}-\d{2}/.test(String(d || "")) ? dateRange({ start:String(d).slice(0, 10) }) : String(d || "");
+        const who = c ? [esc(c.holder_name), esc(LANG === "ar" ? c.course_title_ar || c.course_title_en : c.course_title_en), esc(t("v_issued")) + " " + esc(day(c.issued_on))] : [];
         const state = !c ? "" : c.status || (c.is_valid ? "valid" : "revoked");
-        if (state === "valid") { box.innerHTML = "<b>" + esc(t("v_ok")) + "</b><span>" + who + (c.valid_until ? ", " + esc(t("v_until")) + " " + esc(c.valid_until) : "") + "</span>"; box.classList.add("ok"); }
-        else if (state === "expired") { box.innerHTML = "<b>" + esc(t("v_expired")) + "</b><span>" + who + ", " + esc(t("v_expired_on")) + " " + esc(c.valid_until || "") + "</span>"; box.classList.add("no"); }
-        else if (state === "revoked") { box.innerHTML = "<b>" + esc(t("v_revoked")) + "</b><span>" + who + "</span>"; box.classList.add("no"); }
+        const say = (head, extra) => "<b>" + esc(t(head)) + "</b><span>" + who.concat(extra || []).join(esc(sep())) + "</span>";
+        if (state === "valid") { box.innerHTML = say("v_ok", c.valid_until ? [esc(t("v_until")) + " " + esc(day(c.valid_until))] : []); box.classList.add("ok"); }
+        else if (state === "expired") { box.innerHTML = say("v_expired", c.valid_until ? [esc(t("v_expired_on")) + " " + esc(day(c.valid_until))] : []); box.classList.add("no"); }
+        else if (state === "revoked") { box.innerHTML = say("v_revoked"); box.classList.add("no"); }
         else { box.textContent = t("v_no"); box.classList.add("no"); }
       } catch(e) { box.textContent = t("v_err"); box.classList.add("no"); }
     }
+    pages.verify.check = check;
     $("#certBtn").addEventListener("click", check);
     input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
     const m = location.hash.match(/verify=([A-Za-z0-9-]+)/), given = qs.get("code") || (m && m[1]);
@@ -977,11 +1018,11 @@
     const title = e => loc(e.title) || e.sub || e.code;
     const label = e => e.code || title(e);
     const range = e => dateRange(e);
-    const place = e => { const p = loc(e.place); return p === t("fm_" + e.format) ? "" : p; };   // the format is shown on its own, so "Live online" is not repeated as a venue
+    const place = e => { const p = loc(e.place); return fold(p) === fold(t("fm_" + e.format)) ? "" : p; };   // the format is shown on its own, so "Live online" is not repeated as a venue
     const seatText = e => e.seats == null ? "" : e.seats <= 0 ? t("cal_full") : e.seats === 1 ? t("cal_seat1") : t("cal_seats").replace("{n}", e.seats);
     const FORMATS = ["classroom", "online", "blended"], LANGS = ["ar", "en"];
 
-    const chip = e => '<button type="button" class="cev f-' + esc(e.format) + (e.sample ? " smp" : "") + '" data-ev="' + esc(e.id) + '" title="' + esc(title(e) + " · " + range(e)) + '">' + esc(label(e)) + "</button>";
+    const chip = e => '<button type="button" class="cev f-' + esc(e.format) + (e.sample ? " smp" : "") + '" data-ev="' + esc(e.id) + '" title="' + esc(title(e) + sep() + range(e)) + '">' + esc(label(e)) + "</button>";
     function grid(){
       const cells = calCells(st.y, st.m), wk = cells.slice(0, 7).map(c => c.d);
       let rows = "";
@@ -1088,8 +1129,8 @@
     const out = [];
     (data("sessions") || []).forEach(s => {
       const c = course(s.course); if (!c) return;
-      out.push({ id:"s-" + s.course + "-" + s.start, code:c.code, field:c.code.slice(0, 2), title:{ en:c.en.t, ar:c.ar.t }, start:s.start, end:s.end || s.start, format:s.format, lang:s.lang, place:s.place || null,
-        href:"register.html?course=" + c.code, hrefKey:"cal_register", course:courseUrl(c), sample:isSample("sessions") });
+      out.push({ id:"s-" + s.course + "-" + s.start, code:c.code, field:fcode(c), title:{ en:c.en.t, ar:c.ar.t }, start:s.start, end:s.end || s.start, format:s.format, lang:s.lang, place:s.place || null,
+        href:"register.html?course=" + c.code + "&date=" + s.start, hrefKey:"cal_register", course:courseUrl(c), sample:isSample("sessions") });
     });
     if (live) live.runs.forEach(r => {
       if (!r.starts_at) return;
@@ -1119,7 +1160,7 @@
     box.innerHTML = list.map(e => {
       const d = new Date(e.start + "T00:00:00Z"), title = loc(e.title) || e.sub || e.code, venue = loc(e.place), seats = e.seats == null ? "" : e.seats <= 0 ? t("cal_full") : e.seats === 1 ? t("cal_seat1") : t("cal_seats").replace("{n}", e.seats);
       return '<a class="cb f-' + esc(e.format) + '" href="' + esc(e.href) + '"><span class="cb-date"><b>' + Number(e.start.slice(8)) + "</b><span>" + esc(fD.format(d).replace(/[\d\s]+/g, "")) + "</span><small>" + esc(fW.format(d)) + "</small></span>" +
-        '<span class="cb-body">' + (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + "<b>" + esc(title) + (e.sample ? sampleTag("sessions") : "") + "</b><small>" + esc(dateRange(e)) + " · " + esc(t("fm_" + e.format)) + (venue && venue !== t("fm_" + e.format) ? " · " + esc(venue) : "") + "</small>" +
+        '<span class="cb-body">' + (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + "<b>" + esc(title) + (e.sample ? sampleTag("sessions") : "") + "</b><small>" + esc([dateRange(e), t("fm_" + e.format), fold(venue) !== fold(t("fm_" + e.format)) ? venue : ""].filter(Boolean).join(sep())) + "</small>" +
         (seats ? '<small class="' + (e.seats <= 0 ? "full" : "") + '">' + esc(seats) + "</small>" : "") + "</span></a>";
     }).join("");
   }
@@ -1253,7 +1294,7 @@
     function sync(){ const a = $("#qaAll", box); if (a) a.textContent = t($$(".qa.acc", box).every(q => q.classList.contains("open")) ? "fq_close" : "fq_open"); }
     sync();
   }
-  function renderPage(){ fillContacts(); if (pages[PAGE]) pages[PAGE](); if (PAGE === "faq") accordion(); try { applyHead(); structured(); } catch(e){} }
+  function renderPage(){ fillContacts(); keepRefs(); if (pages[PAGE]) pages[PAGE](); if (PAGE === "faq") accordion(); try { applyHead(); structured(); } catch(e){} }
 
   // Links that pointed at sections of the old one-page site, or at the old all-in-one
   // contact form, still land somewhere sensible.

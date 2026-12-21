@@ -95,7 +95,9 @@
     };
     host.addEventListener("change", host._chg);
   }
+  // A read-only account (trainer, company lead) sees the value, not a control it cannot use.
   function miniSelect(chg, key, options, value){
+    if (!A.isStaffRole(A.me.role)) { var cur = options.filter(function(o){ return String(o.v) === String(value); })[0]; return A.pill(cur ? cur.l : value, cur && (cur.l === "revoked" || cur.l === "hidden") ? "mute" : ""); }
     return '<select class="mini" data-chg="' + chg + '" data-key="' + esc(key) + '">' + options.map(function(o){
       return '<option value="' + esc(o.v) + '"' + (String(o.v) === String(value) ? " selected" : "") + ">" + esc(o.l) + "</option>";
     }).join("") + "</select>";
@@ -546,7 +548,7 @@
   // Enrolments
   // ------------------------------------------------------------
   A.views.enrolments = function(){
-    var d = D();
+    var d = D(), lead = A.me.role === "client_admin", staff = A.isStaffRole(A.me.role);
     var cols = [
       { k:"learner", label:"Learner", val:function(r){ return A.personName(r.user_id); }, cell:function(r){ return esc(A.personName(r.user_id)); } },
       { k:"course", label:"Course", val:function(r){ return A.courseTitle(r.course_id); }, cell:function(r){ return esc(A.courseTitle(r.course_id)); } },
@@ -556,7 +558,10 @@
       { k:"score", label:"Score", cls:"num", val:function(r){ return r.score == null ? -1 : r.score; }, cell:function(r){ return r.score == null ? '<span class="muted">—</span>' : r.score + "%"; } },
       { k:"enrolled_at", label:"Enrolled", cls:"num muted", cell:function(r){ return A.date(r.enrolled_at); } },
       { k:"completed_at", label:"Completed", cls:"num muted", cell:function(r){ return A.date(r.completed_at); } },
-      { k:"_act", label:"", cls:"act", cell:function(r){ return A.btn("prog", r.id, "Progress") + A.btn("reset", r.id, "Reset") + A.btn("del", r.id, "Remove", "danger"); } }
+      { k:"_act", label:"", cls:"act", cell:function(r){
+          // A company lead may take back a place they gave that has not been started; progress stays with Bassera.
+          if (lead) return A.btn("prog", r.id, "Progress", "light keep-rw") + (!Number(r.progress_pct) && !(d.progressPerEnrol[r.id] || 0) ? A.btn("del", r.id, "Remove", "danger keep-rw") : "");
+          return A.btn("prog", r.id, "Progress") + A.btn("reset", r.id, "Reset") + A.btn("del", r.id, "Remove", "danger"); } }
     ];
     function rows(){
       var list = d.enrols, st = A.qval("st"), co = A.qval("co"), og = A.qval("og");
@@ -569,34 +574,41 @@
       var f = '<select id="st"><option value="">All statuses</option><option value="active">Active</option><option value="completed">Completed</option></select>' +
               '<select id="co"><option value="">All courses</option>' + d.courses.map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(A.L(c,"title")) + "</option>"; }).join("") + "</select>" +
               '<select id="og"><option value="">All companies</option><option value="none">No company</option>' + d.orgs.map(function(o){ return '<option value="' + esc(o.id) + '">' + esc(o.name) + "</option>"; }).join("") + "</select>";
-      A.out.innerHTML = A.pageHead("Enrolments", "Progress, status and completion are computed by the database as lessons are completed.", '<button class="btn accent" id="add">+ Enrol someone</button>') +
+      var canEnrol = staff || (lead && A.me.org_id);
+      A.out.innerHTML = A.pageHead("Enrolments", lead ? "Your company's people and the courses they are on. Enrol someone, or a whole team, on a published course." : "Progress, status and completion are computed by the database as lessons are completed.",
+          canEnrol ? '<button class="btn accent keep-rw" id="add">+ Enrol ' + (lead ? "people" : "someone") + "</button>" : "") +
         A.searchBar("Search learner or course…", true, f) + '<div class="panel">' + A.table("enrols", cols, rows(), "No enrolments match.") + "</div>";
       A.wireCommon(repaint); A.wireSort("enrols", repaint); A.wireCsv("bassera-enrolments.csv", cols, rows);
       ["st","co","og"].forEach(function(id){ A.keepSelect(id, repaint); });
-      A.el("add").addEventListener("click", addEnrol);
+      if (A.el("add")) A.el("add").addEventListener("click", addEnrol);
       A.actions({ prog:function(e){ A.go("progress", { enrol:e.id }); }, reset: resetProgress, del: delEnrol }, function(k){ return d.enrolById[k]; });
     }
     function repaint(){ var s = { st:A.qval("st"), co:A.qval("co"), og:A.qval("og"), q:A.qval("q") }; paint(); Object.keys(s).forEach(function(k){ if (A.el(k)) A.el(k).value = s[k]; }); }
     paint();
     async function addEnrol(){
-      var learners = personOptions(function(p){ return p.role === "learner" || p.role === "client_admin"; });
+      // A company lead enrols only their own company's people, on published courses: the database refuses anything else.
+      var learners = personOptions(function(p){ return (p.role === "learner" || p.role === "client_admin") && (!lead || p.org_id === A.me.org_id); });
+      var orgs = lead ? d.orgs.filter(function(o){ return o.id === A.me.org_id; }) : d.orgs.filter(function(o){ return o.type !== "platform"; });
+      var openCourse = lead ? function(c){ return c.is_published; } : null;
+      var tracks = lead ? d.paths.filter(function(p){ return p.is_published && (d.pathCourses[p.id] || []).some(function(pc){ var c = d.courseById[pc.course_id]; return c && c.is_published; }); }) : d.paths;
+      if (lead && !learners.length) { A.toast("Nobody in your company has an account yet. Give your people the company code to sign up with, then enrol them here.", true); return; }
       await A.form({
-        title:"Enrol someone", submitLabel:"Enrol",
-        intro:"Enrol one person, or everyone in a company, on one course or on every course of a track. People already on a course are skipped.",
+        title: lead ? "Enrol people" : "Enrol someone", submitLabel:"Enrol",
+        intro: lead ? "Enrol one person, or everyone in your company, on one course or on every course of a track. People already on a course are skipped." : "Enrol one person, or everyone in a company, on one course or on every course of a track. People already on a course are skipped.",
         fields:[
-          { k:"who", label:"Who", type:"select", options:[{ v:"one", l:"One person" }, { v:"company", l:"Everyone in a company" }] },
+          { k:"who", label:"Who", type:"select", options:[{ v:"one", l:"One person" }, { v:"company", l: lead ? "Everyone in my company" : "Everyone in a company" }] },
           { k:"user_id", label:"Learner", type:"select", options: learners, showIf:function(v){ return v.who === "one"; } },
-          { k:"org_id", label:"Company", type:"select", options: d.orgs.filter(function(o){ return o.type !== "platform"; }).map(function(o){ return { v:o.id, l:o.name + " (" + (d.membersPerOrg[o.id] || 0) + " people)" }; }), showIf:function(v){ return v.who === "company"; } },
-          { k:"what", label:"On", type:"select", options:[{ v:"course", l:"One course" }, { v:"track", l:"A whole track" }] },
-          { k:"course_id", label:"Course", type:"select", options: courseOptions(), required:true, showIf:function(v){ return v.what !== "track"; } },
-          { k:"path_id", label:"Track", type:"select", options: d.paths.map(function(p){ return { v:p.id, l:A.L(p, "title") + " (" + ((d.pathCourses[p.id] || []).length) + " courses)" }; }), required:true, showIf:function(v){ return v.what === "track"; } }
+          { k:"org_id", label:"Company", type:"select", options: orgs.map(function(o){ return { v:o.id, l:o.name + " (" + (d.membersPerOrg[o.id] || 0) + " people)" }; }), showIf:function(v){ return v.who === "company"; } },
+          { k:"what", label:"On", type:"select", options: tracks.length ? [{ v:"course", l:"One course" }, { v:"track", l:"A whole track" }] : [{ v:"course", l:"One course" }] },
+          { k:"course_id", label:"Course", type:"select", options: courseOptions(openCourse), required:true, showIf:function(v){ return v.what !== "track"; } },
+          { k:"path_id", label:"Track", type:"select", options: tracks.map(function(p){ return { v:p.id, l:A.L(p, "title") + " (" + ((d.pathCourses[p.id] || []).length) + " courses)" }; }), required:true, showIf:function(v){ return v.what === "track"; } }
         ],
         onSubmit: async function(v){
           var people = v.who === "company"
             ? d.profiles.filter(function(p){ return p.org_id === v.org_id && (p.role === "learner" || p.role === "client_admin"); })
             : [d.profById[v.user_id]].filter(Boolean);
           if (!people.length) throw new Error(v.who === "company" ? "That company has no learners yet" : "Pick a learner");
-          var courseIds = v.what === "track" ? (d.pathCourses[v.path_id] || []).map(function(pc){ return pc.course_id; }).filter(function(id){ return d.courseById[id]; }) : [v.course_id];
+          var courseIds = v.what === "track" ? (d.pathCourses[v.path_id] || []).map(function(pc){ return pc.course_id; }).filter(function(id){ return d.courseById[id] && (!lead || d.courseById[id].is_published); }) : [v.course_id];
           if (!courseIds.length) throw new Error("That track has no courses yet");
           var rows = [], people_n = {};
           people.forEach(function(p){ courseIds.forEach(function(cid){
@@ -616,7 +628,7 @@
       await guarded(async function(){ await A.remove("lesson_progress", "enrollment_id=eq." + A.q(e.id)); await A.reload(); }, "Progress reset");
     }
     async function delEnrol(e){
-      if (!await A.confirm({ title:"Remove enrolment?", text:A.personName(e.user_id) + " is removed from " + A.courseTitle(e.course_id) + ", with all progress.", label:"Remove", danger:true })) return;
+      if (!await A.confirm({ title:"Remove enrolment?", text:A.personName(e.user_id) + " is removed from " + A.courseTitle(e.course_id) + (lead ? ". They have not started it, so nothing is lost." : ", with all progress."), label:"Remove", danger:true })) return;
       await guarded(async function(){ await A.remove("enrollments", "id=eq." + A.q(e.id)); await A.reload(); }, "Enrolment removed");
     }
   };
@@ -632,7 +644,7 @@
       var sel = '<select id="en"><option value="">Pick an enrolment…</option>' + d.enrols.map(function(x){
         return '<option value="' + esc(x.id) + '"' + (x.id === enrolId ? " selected" : "") + ">" + esc(A.personName(x.user_id) + " — " + A.courseTitle(x.course_id) + " (" + x.progress_pct + "%)") + "</option>";
       }).join("") + "</select>";
-      var html = A.pageHead("Progress", "Lesson-by-lesson record. Marking or unmarking a lesson recalculates the enrolment.") + '<div class="bar">' + sel + '<div class="spacer"></div>' + (e ? '<button class="btn danger" id="resetall">Reset all</button>' : "") + '<button class="btn light" id="reload">Refresh</button></div>';
+      var html = A.pageHead("Progress", "Lesson-by-lesson record. Marking or unmarking a lesson recalculates the enrolment.") + '<div class="bar">' + sel + '<div class="spacer"></div>' + (e && A.isStaffRole(A.me.role) ? '<button class="btn danger" id="resetall">Reset all</button>' : "") + '<button class="btn light" id="reload">Refresh</button></div>';
       if (e) {
         var lessons = d.lessons.filter(function(l){ return l.course_id === e.course_id; });
         var doneBy = {}; d.progress.filter(function(p){ return p.enrollment_id === e.id; }).forEach(function(p){ doneBy[p.lesson_id] = p; });
@@ -653,7 +665,7 @@
       A.out.innerHTML = html;
       A.wireCommon(paint);
       A.el("en").addEventListener("change", function(){ A.go("progress", { enrol:A.el("en").value }); });
-      if (e) {
+      if (e && A.el("resetall")) {
         A.el("resetall").addEventListener("click", async function(){
           if (!await A.confirm({ title:"Reset all progress?", text:"All completion records for this enrolment are removed and it returns to 0%.", label:"Reset", danger:true })) return;
           await guarded(async function(){ await A.remove("lesson_progress", "enrollment_id=eq." + A.q(e.id)); await A.reload(); }, "Progress reset");

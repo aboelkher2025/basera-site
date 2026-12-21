@@ -374,3 +374,19 @@ main.wrap{padding-block:40px 72px}
   .room-qa p{margin:3px 0 0;font-size:.95rem}
   .room-answer{margin-top:8px;padding-inline-start:12px;border-inline-start:3px solid var(--petrol)}
 
+  /* Course room, round 2: what is new since the last visit, the private-question box, a rating left out */
+  .new-tag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:100px;background:#FFF1E0;color:#8A4B00;font-size:.75rem;font-weight:600;vertical-align:middle}
+  .room-check{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--ink-2);min-height:44px;cursor:pointer}
+  .room-check input{width:20px;height:20px;accent-color:var(--petrol)}
+  .room-form .fine{margin:-6px 0 0}
+  .room-q.need legend{color:var(--bad);font-weight:600}
+  .room-q.need .room-opts span{border-color:var(--bad)}
+  @media (max-width:560px){
+    .room-opts span{min-width:44px;min-height:44px;line-height:28px}
+    .room-list li{flex-wrap:wrap}
+  }
+  /* Labels in sentence case, as the owner asked: no all-capital headings */
+  .kicker{font-size:.86rem;text-transform:none;letter-spacing:0}
+  .fgroup legend{font-size:.86rem;text-transform:none;letter-spacing:0}
+  .toc h4,.toc h2{font-size:.9rem;text-transform:none;letter-spacing:0}
+  .panel-list h4,.panel-list h2{font-size:.9rem;text-transform:none;letter-spacing:0}

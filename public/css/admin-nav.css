@@ -96,3 +96,18 @@ dl.facts dd{margin:0;overflow-wrap:anywhere}
   .top .pages a{padding:8px 12px;min-height:36px}
   .shell{min-height:calc(100vh - 104px)}
 }
+
+/* Course room on the cohort page: questions with an answer box, material, evaluation */
+.room-h{font-size:13px;font-weight:600;margin:14px 0 6px;color:var(--ink)}
+.room-qs{list-style:none;margin:0;padding:0}
+.room-qs li{padding:9px 0;border-top:1px solid var(--line)}
+.room-body{margin:4px 0 8px;white-space:pre-wrap}
+.room-ans{display:grid;gap:6px;justify-items:start}
+.room-ans textarea{width:100%;max-width:640px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Labels in sentence case, as the owner asked: no all-capital headings */
+.brand small{text-transform:none;letter-spacing:0;font-size:12px}
+.side h6{text-transform:none;letter-spacing:0;font-size:11.5px}
+.panel h3{text-transform:none;letter-spacing:0;font-size:13.5px}
+th{text-transform:none;letter-spacing:0;font-size:12px}

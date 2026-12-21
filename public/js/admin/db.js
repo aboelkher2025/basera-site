@@ -54,7 +54,7 @@
           return "<tr>" + t.cols.map(function(c){ return '<td class="cell" title="' + esc(r[c.name] == null ? "" : (typeof r[c.name] === "object" ? JSON.stringify(r[c.name]) : String(r[c.name]))) + '">' + cell(r[c.name]) + "</td>"; }).join("") +
                  '<td class="act">' + (t.pk.length ? A.btn("edit", i, "Edit") + A.btn("del", i, "Delete", "danger") : A.btn("view", i, "View")) + "</td></tr>";
         }).join("");
-        main = '<div class="panel"><h3>' + esc(table) + '<span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">' + t.cols.length + " columns · key: " + (t.pk.join(", ") || "none") + '</span><span class="spacer"></span>' +
+        main = '<div class="panel"><h3>' + esc(table) + '<span class="muted" style="text-transform:none;letter-spacing:0;font-weight:500">' + t.cols.length + " columns, key: " + (t.pk.join(", ") || "none") + '</span><span class="spacer"></span>' +
           '<button class="btn sm light" id="cols">Columns</button><button class="btn sm light" id="csv">Export page</button><button class="btn sm accent" id="ins">+ Insert row</button></h3>' +
           (err ? '<div class="err" style="margin:14px">' + esc(err) + "</div>" : "") +
           '<div class="scroll"><table><thead><tr>' + head + "<th></th></tr></thead><tbody>" + (body || '<tr><td colspan="' + (t.cols.length + 1) + '" class="empty">No rows' + (offset ? " on this page" : "") + ".</td></tr>") + "</tbody></table></div>" +

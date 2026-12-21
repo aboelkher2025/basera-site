@@ -97,7 +97,7 @@
     var members = d.enrols.filter(function(e){ return e.cohort_id === k.id; });
     var att = {}; d.attendance.forEach(function(a){ att[a.session_id + "|" + a.user_id] = a; });
     var course = d.courseById[k.course_id];
-    var html = A.pageHead(cohortLabel(k), (course ? A.L(course,"title") + " · " : "") + (k.kind === "workshop" ? "workshop · " : "") + k.format + (k.location ? " · " + k.location : "") + (k.trainer_id ? " · " + A.personName(k.trainer_id) : ""),
+    var html = A.pageHead(cohortLabel(k), (course ? A.L(course,"title") + ", " : "") + (k.kind === "workshop" ? "workshop, " : "") + k.format + (k.location ? ", " + k.location : "") + (k.trainer_id ? ", " + A.personName(k.trainer_id) : ""),
       '<a class="btn light" href="#/cohorts">← All cohorts</a>' + (canWrite() ? ' <button class="btn light" id="edit">Edit</button>' : ""));
     html += '<div class="tiles">' + A.tile(k.status, "Status") + A.tile(members.length + (k.capacity ? " / " + k.capacity : ""), "Seats") + A.tile(sessions.length, "Sessions") + A.tile(dt(k.starts_at), "Starts") + A.tile(dt(k.ends_at), "Ends") + "</div>";
     // sessions
@@ -124,7 +124,9 @@
       }).join("") + "</tbody></table></div>";
     }
     html += "</div>";
+    if (rw) html += '<div class="panel" id="roomPanel"><h3>Course room</h3><div class="pad muted">Loading…</div></div>';
     A.out.innerHTML = html;
+    if (rw) paintRoomPanel(k);
 
     if (A.el("edit")) A.el("edit").addEventListener("click", function(){ cohortForm(k); });
     if (A.el("addSession")) A.el("addSession").addEventListener("click", function(){ sessionForm(k, null); });
@@ -149,6 +151,55 @@
       s.disabled = false;
     };
     host.addEventListener("change", host._chg);
+  }
+  // The course room of a group as its trainer and staff see it: questions to answer, the material and the
+  // evaluation forms the learners see on their course page. Material and forms are set up in the Bassera Workforce program.
+  async function paintRoomPanel(k){
+    var none = function(){ return []; }, q = "cohort_id=eq." + A.q(k.id);
+    var res = await Promise.all([
+      A.rest("cohort_questions?select=*&" + q + "&order=created_at.desc").catch(function(){ return null; }),
+      A.rest("cohort_materials?select=*&" + q + "&order=sort_order").catch(none),
+      A.rest("cohort_forms?select=*&" + q + "&order=created_at").catch(none)
+    ]);
+    var host = A.el("roomPanel"); if (!host) return;
+    if (res[0] === null) { host.hidden = true; return; }        // the course room tables are not on this database yet
+    var questions = res[0] || [], materials = res[1] || [], forms = res[2] || [];
+    var answers = forms.length ? await A.rest("cohort_form_responses?select=form_id,answers&form_id=in.(" + forms.map(function(f){ return A.q(f.id); }).join(",") + ")").catch(none) : [];
+    var open = questions.filter(function(x){ return !x.answer; }).length;
+    var html = "<h3>Course room<span class=\"spacer\"></span>" + (open ? A.pill(open + " waiting for an answer", "warn") : "") + "</h3>";
+    html += '<div class="pad"><p class="muted" style="margin:0 0 10px">What the learners of this group see under the dates on their course page. Material and evaluation forms are added in the Bassera Workforce program; questions are answered here.</p>';
+    html += '<h4 class="room-h">Questions</h4>' + (questions.length ? '<ul class="room-qs">' + questions.map(function(x){
+      return '<li><div class="muted" style="font-size:12px">' + esc(A.personName(x.user_id)) + ", " + A.when(x.created_at) + (x.is_public === false ? " " + A.pill("only the trainer sees it", "mute") : "") + "</div>" +
+        '<div dir="auto" class="room-body">' + esc(x.body) + "</div>" +
+        '<form class="room-ans" data-q="' + esc(x.id) + '"><label class="sr" for="ans_' + esc(x.id) + '">Answer</label><textarea id="ans_' + esc(x.id) + '" rows="2" dir="auto" maxlength="4000" placeholder="Write the answer the learners will see">' + esc(x.answer || "") + "</textarea>" +
+        '<button class="btn sm keep-rw" type="submit">' + (x.answer ? "Update answer" : "Send answer") + "</button>" + (x.answered_at ? ' <span class="muted" style="font-size:12px">Answered ' + A.when(x.answered_at) + "</span>" : "") + "</form></li>";
+    }).join("") + "</ul>" : '<p class="muted">No questions yet.</p>');
+    html += '<h4 class="room-h">Material</h4>' + (materials.length ? '<ul class="room-qs">' + materials.map(function(m){
+      var url = /^https?:\/\//i.test(m.url || "") ? m.url : "";
+      return "<li>" + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(A.L(m, "title")) + "</a>" : esc(A.L(m, "title"))) + ' <span class="muted">' + esc(m.kind) + "</span>" + (m.is_published === false ? " " + A.pill("not shown to learners", "mute") : "") + "</li>";
+    }).join("") + "</ul>" : '<p class="muted">No material yet.</p>');
+    html += '<h4 class="room-h">Evaluation</h4>' + (forms.length ? '<ul class="room-qs">' + forms.map(function(f){
+      var got = answers.filter(function(a){ return a.form_id === f.id; });
+      var avgs = (Array.isArray(f.questions) ? f.questions : []).filter(function(qq){ return qq.type === "rating"; }).map(function(qq, i){
+        var key = qq.id || ("q_" + i), vals = got.map(function(a){ return Number((a.answers || {})[key]); }).filter(function(n){ return n >= 1 && n <= 5; });
+        return vals.length ? esc(qq.en || qq.ar || key) + " " + (Math.round(vals.reduce(function(s1, n){ return s1 + n; }, 0) / vals.length * 10) / 10) + " out of 5 (" + vals.length + ")" : "";
+      }).filter(Boolean);
+      return "<li><b>" + esc(A.L(f, "title")) + "</b> " + A.pill(f.is_open ? "open" : "closed", f.is_open ? "ok" : "mute") + ' <span class="muted">' + got.length + " answer" + (got.length === 1 ? "" : "s") + "</span>" +
+        (avgs.length ? '<div class="muted" style="font-size:12px">' + avgs.join("; ") + "</div>" : "") + "</li>";
+    }).join("") + "</ul>" : '<p class="muted">No evaluation form yet.</p>');
+    host.innerHTML = html + "</div>";
+    host.querySelectorAll("form.room-ans").forEach(function(f){
+      f.addEventListener("submit", async function(ev){
+        ev.preventDefault();
+        var text = f.querySelector("textarea").value.trim(), b = f.querySelector("button");
+        if (!text) { A.toast("Write the answer first.", true); f.querySelector("textarea").focus(); return; }
+        b.disabled = true;
+        try {
+          await A.patch("cohort_questions", "id=eq." + A.q(f.getAttribute("data-q")), { answer:text, answered_at:new Date().toISOString() });
+          A.toast("Answer saved. The learners see it on their course page."); paintRoomPanel(k);
+        } catch(e){ A.toast(e.message, true); b.disabled = false; }
+      });
+    });
   }
   async function sessionForm(k, s){
     await A.form({

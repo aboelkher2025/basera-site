@@ -31,7 +31,7 @@
       var known = {};
       out.fields.forEach(function (f) { known[f.code] = 1; });
       out.courses = d.courses.filter(function (c) { return known[c.field_code]; }).map(function (c) {
-        var o = { code: c.code, lv: c.level, d: duration(c.duration), p: Number(c.price_sar) || 0, ih: [Number(c.inhouse_min_sar) || 0, Number(c.inhouse_max_sar) || 0] };
+        var o = { code: c.code, f: c.field_code, lv: c.level, d: duration(c.duration), p: Number(c.price_sar) || 0, ih: [Number(c.inhouse_min_sar) || 0, Number(c.inhouse_max_sar) || 0] };
         if (c.exam_prep) o.cert = true;
         o.en = { t: c.title_en, who: c.who_en || "", can: lines(c.can_en), covers: lines(c.covers_en) };
         o.ar = { t: c.title_ar || c.title_en, who: c.who_ar || c.who_en || "", can: lines(c.can_ar).length ? lines(c.can_ar) : lines(c.can_en), covers: lines(c.covers_ar).length ? lines(c.covers_ar) : lines(c.covers_en) };
@@ -79,7 +79,7 @@
   function drawn() {
     var CAT = window.BASERA_CATALOGUE || {}, CFG = window.BASERA_CONFIG || {}, CON = window.BASERA_CONTENT || {};
     var pick = function (o, keys) { var r = {}; keys.forEach(function (k) { r[k] = o[k]; }); return r; };
-    return JSON.stringify([CAT.fields, (CAT.courses || []).map(function (c) { return [c.code, c.lv, c.d, c.p, c.ih, !!c.cert, c.en, c.ar]; }),
+    return JSON.stringify([CAT.fields, (CAT.courses || []).map(function (c) { return [c.code, c.f, c.lv, c.d, c.p, c.ih, !!c.cert, c.en, c.ar]; }),
       pick(CFG, ["contactEmail", "contactPhone", "whatsapp", "address", "crNumber", "vatNumber", "social"]),
       pick(CON, ["about", "team", "clients", "testimonials", "sessions"])]);
   }
