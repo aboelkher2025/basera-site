@@ -79,7 +79,7 @@
     q_terms:"I accept the <a href=\"terms.html\" target=\"_blank\" rel=\"noopener\">terms and conditions</a>",
     v_month:"Choose this month or a later one, in the form YYYY-MM.", rg_max:"You can list up to 20 participants here. For a larger group, ask for an in-house course:",
     v_need:"This field is needed.", v_check:"Please tick this box to continue.", v_email:"Enter an email address like name@company.com.", v_phone:"Enter a phone number, digits only, with the country code if outside Saudi Arabia.",
-    v_number:"Enter a number in the allowed range.", v_fix:"Please check this field.", l_ref:"Your reference", l_wait:"You have sent several enquiries in the last hour. Please wait a little before sending another.",
+    v_number:"Enter a number in the allowed range.", v_int:"Enter a whole number from {a} to {b}.", v_fix:"Please check this field.", l_ref:"Your reference", l_wait:"You have sent several enquiries in the last hour. Please wait a little before sending another.",
     q_ok:"Sent. A coordinator will reply within two working days.",
     nx_enq:"We received your enquiry. A coordinator will reply by email within two working days.",
     nx_enq_about:"We received your enquiry about {what}. A coordinator will reply by email within two working days.",
@@ -558,7 +558,7 @@
   // What happens next, said after a form is sent: what was received, who replies and when, and what confirms a seat.
   // Written again after a language switch. d: { k, course, date (a session), n, topic }
   function nextText(d){
-    const c = d.course && course(d.course), name = c ? c[LANG].t : (d.topic || ""), when = d.date ? dateRange(d.date) : "";
+    const c = d.course && course(d.course), name = c ? c[LANG].t : (String(d.topic || "").length > 80 ? String(d.topic).slice(0, 80).trim() + "…" : d.topic || ""), when = d.date ? dateRange(d.date) : "";
     const what = [name, when].filter(Boolean).join(sep());
     if (d.k === "register") return fill(t(d.n > 1 ? "nx_reg_many" : when ? "nx_reg_held" : "nx_reg"), { what:what, n:d.n });
     if (d.k === "proposal") return fill(t("nx_prop"), { what:what });
@@ -588,11 +588,18 @@
     form.noValidate = true;
     const tels = $$("input[type=tel]", form);
     tels.forEach(el => { el.pattern = "[0-9+\\(\\) \\-]{7,20}"; el.inputMode = "tel"; });
-    const digits = () => tels.forEach(el => { const v = latinDigits(el.value); if (v !== el.value) el.value = v; });
+    // Whole numbers are typed in a text box with a number pad: a number box drops digits typed on an Arabic keyboard.
+    const ints = $$("input[data-int]", form), mon = form.elements.month;
+    ints.forEach(el => { el.inputMode = "numeric"; });
+    const digits = () => {
+      tels.concat(ints, mon && mon.type === "text" ? [mon] : []).forEach(el => { const v = latinDigits(el.value); if (v !== el.value) el.value = v; });
+      ints.forEach(el => { const v = el.value.trim(), n = Number(v), r = el.dataset.int.split("-"); el.setCustomValidity(!v || (/^\d+$/.test(v) && n >= +r[0] && n <= +r[1]) ? "" : "range"); });
+    };
     form.addEventListener("change", digits);
     const why = el => { const v = el.validity;
       if (el.name === "month" && !v.valueMissing) return t("v_month");
-      return t(v.valueMissing ? (el.type === "checkbox" ? "v_check" : "v_need") : v.typeMismatch && el.type === "email" ? "v_email" : v.patternMismatch && el.type === "tel" ? "v_phone" : (v.rangeUnderflow || v.rangeOverflow || v.badInput || v.stepMismatch) ? "v_number" : "v_fix"); };
+      if (el.dataset.int && !v.valueMissing) return fill(t("v_int"), { a:el.dataset.int.split("-")[0], b:el.dataset.int.split("-")[1] });
+      return t(v.valueMissing ? (el.type === "checkbox" ? "v_check" : "v_need") : v.typeMismatch && el.type === "email" ? "v_email" : v.patternMismatch && el.type === "tel" ? "v_phone" : (v.rangeUnderflow || v.rangeOverflow || v.badInput || v.stepMismatch || v.customError) ? "v_number" : "v_fix"); };
     const mark = el => {
       const bad = !el.checkValidity(), lab = el.closest("label");
       el.setAttribute("aria-invalid", bad ? "true" : "false");
@@ -604,12 +611,13 @@
       return bad;
     };
     const fields = () => $$("input,select,textarea", form).filter(el => el !== trap && el.willValidate);
-    form.addEventListener("input", e => { if (e.target.getAttribute && e.target.getAttribute("aria-invalid") === "true") mark(e.target); });
+    form.addEventListener("input", e => { if (e.target.getAttribute && e.target.getAttribute("aria-invalid") === "true") { digits(); mark(e.target); } });
     form.addEventListener("change", e => { if (e.target.getAttribute && e.target.getAttribute("aria-invalid") === "true") mark(e.target); });
     form.addEventListener("reset", () => fields().forEach(el => { el.removeAttribute("aria-invalid"); if (el._err) { el._err.remove(); el._err = null; } }));
     const wait = document.createElement("div"); wait.className = "form-err"; wait.setAttribute("role", "alert"); err.insertAdjacentElement("afterend", wait);
     form.addEventListener("submit", e => {
       e.preventDefault();
+      if (btn.disabled) return;   // one is already on its way
       digits();
       const bad = fields().filter(mark);
       if (bad.length) { bad[0].focus(); return; }
@@ -623,9 +631,13 @@
         .then(() => {
           noteSent(log);
           form.dataset.ref = ref; form._done = o.done || null; sayDone(form);
-          ok.classList.add("show"); form.reset(); if (after) after(); ok.focus();
+          ok.classList.add("show"); form.reset(); digits();
+          if (after) after();
+          // The page is not left gliding somewhere else: the confirmation is put in view at once, and again when the page has settled.
+          const show = () => ok.scrollIntoView({ block:"nearest", behavior:"instant" });
+          ok.focus({ preventScroll:true }); show(); setTimeout(show, 250);
         })
-        .catch(() => { err.classList.add("show"); })
+        .catch(() => { err.classList.add("show"); err.scrollIntoView({ block:"nearest", behavior:"instant" }); })
         .finally(() => { btn.disabled = false; btn.classList.remove("busy"); });
     });
   }

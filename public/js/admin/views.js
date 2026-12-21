@@ -96,9 +96,10 @@
     host.addEventListener("change", host._chg);
   }
   // A read-only account (trainer, company lead) sees the value, not a control it cannot use.
+  var MINI_LABEL = { pub:"Visible in the list", valid:"Certificate status", status:"Enquiry status" };
   function miniSelect(chg, key, options, value){
     if (!A.isStaffRole(A.me.role)) { var cur = options.filter(function(o){ return String(o.v) === String(value); })[0]; return A.pill(cur ? cur.l : value, cur && (cur.l === "revoked" || cur.l === "hidden") ? "mute" : ""); }
-    return '<select class="mini" data-chg="' + chg + '" data-key="' + esc(key) + '">' + options.map(function(o){
+    return '<select class="mini" data-chg="' + chg + '" data-key="' + esc(key) + '" aria-label="' + esc(MINI_LABEL[chg] || chg) + '">' + options.map(function(o){
       return '<option value="' + esc(o.v) + '"' + (String(o.v) === String(value) ? " selected" : "") + ">" + esc(o.l) + "</option>";
     }).join("") + "</select>";
   }
@@ -109,7 +110,7 @@
   function roleOptions(includeAdmin){
     return A.ROLES.filter(function(r){ return includeAdmin || !A.isStaffRole(r.id); }).map(function(r){ return { v:r.id, l:r.label }; });
   }
-  function orgOptions(){ return [{ v:"", l:"— No company" }].concat(D().orgs.map(function(o){ return { v:o.id, l:o.name }; })); }
+  function orgOptions(){ return [{ v:"", l:"No company" }].concat(D().orgs.map(function(o){ return { v:o.id, l:o.name }; })); }
   function personOptions(filter){
     return D().profiles.filter(filter || function(){ return true; }).map(function(p){ return { v:p.id, l:(p.full_name || "") + " (" + (p.email || "") + ")" }; });
   }
@@ -220,7 +221,7 @@
       '<div class="panel"><h3>New accounts by month</h3><div class="pad" id="c1"></div></div>' +
       '<div class="panel"><h3>Enrolments by month</h3><div class="pad" id="c2"></div></div>' +
       '<div class="panel"><h3>Completion rate by course</h3><div class="pad" id="c3"></div></div>' +
-      '<div class="panel"><h3>Lead funnel</h3><div class="pad" id="c4"></div></div>' +
+      '<div class="panel"><h3>Enquiries by stage</h3><div class="pad" id="c4"></div></div>' +
       '<div class="panel"><h3>Learners by company</h3><div class="pad" id="c5"></div></div>' +
       '<div class="panel"><h3>Enrolment status</h3><div class="pad" id="c6"></div></div>' +
       "</div>";
@@ -243,7 +244,7 @@
     }).filter(function(x){ return x.n > 0; }).sort(function(a,b){ return b.n - a.n; }).slice(0, 10);
     A.chart.hbars(A.el("c3"), { items: top, fmt: pctFmt, max: 100, label:"Completion rate by course" });
     var lc = A.countBy(d.leads, "status");
-    A.chart.hbars(A.el("c4"), { items: ["new","contacted","qualified","won","lost"].map(function(s){ return { label:s, value: lc[s] || 0 }; }), color:"var(--chart-2)", label:"Lead funnel" });
+    A.chart.hbars(A.el("c4"), { items: ["new","contacted","qualified","won","lost"].map(function(s){ return { label:s, value: lc[s] || 0 }; }), color:"var(--chart-2)", label:"Enquiries by stage" });
     var orgs = d.orgs.map(function(o){ return { label:o.name, value: d.membersPerOrg[o.id] || 0 }; }).sort(function(a,b){ return b.value - a.value; }).slice(0, 8);
     var noOrg = d.profiles.filter(function(p){ return !p.org_id; }).length; if (noOrg) orgs.push({ label:"No company", value:noOrg });
     A.chart.hbars(A.el("c5"), { items: orgs, label:"Learners by company" });
@@ -287,8 +288,8 @@
       return A.filterRows(list, A.qval("q"), ["full_name","email","role","department", function(r){ return A.orgName(r.org_id); }]);
     }
     function paint(){
-      var roleSel = '<select id="role">' + A.selectOptions([{ id:"", label:"All types" }].concat(A.ROLES), A.params.role || "", function(r){ return r.label; }) + "</select>";
-      var orgSel = '<select id="org"><option value="">All companies</option><option value="none">No company</option>' + d.orgs.map(function(o){ return '<option value="' + esc(o.id) + '">' + esc(o.name) + "</option>"; }).join("") + "</select>";
+      var roleSel = '<select id="role" aria-label="Account type">' + A.selectOptions([{ id:"", label:"All types" }].concat(A.ROLES), A.params.role || "", function(r){ return r.label; }) + "</select>";
+      var orgSel = '<select id="org" aria-label="Company"><option value="">All companies</option><option value="none">No company</option>' + d.orgs.map(function(o){ return '<option value="' + esc(o.id) + '">' + esc(o.name) + "</option>"; }).join("") + "</select>";
       A.out.innerHTML = A.pageHead("Accounts", d.profiles.length + " accounts across " + A.ROLES.length + " types.", '<button class="btn accent" id="add">+ New account</button>') +
         A.searchBar("Search name, email, department, company…", true, roleSel + orgSel) +
         '<div class="panel">' + A.table("accounts", cols, rows(), "No accounts match.") + "</div>";
@@ -453,7 +454,7 @@
         { k:"domain", label:"Domain", type:"select", options:DOMAINS, half:true }, { k:"level", label:"Level", type:"select", options:LEVELS, half:true },
         { k:"format", label:"Format", type:"select", options:FORMATS, half:true }, { k:"hours", label:"Hours", type:"number", required:true, half:true },
         { k:"price_sar", label:"Price (SAR)", type:"number", required:true, half:true }, { k:"sort_order", label:"Sort order", type:"number", half:true },
-        { k:"trainer_id", label:"Trainer", type:"select", options:[{ v:"", l:"— Unassigned" }].concat(trainers.map(function(p){ return { v:p.id, l:(p.full_name || p.email) }; })), hint: trainers.length ? "" : "Create an account with type Trainer to assign one." },
+        { k:"trainer_id", label:"Trainer", type:"select", options:[{ v:"", l:"Unassigned" }].concat(trainers.map(function(p){ return { v:p.id, l:(p.full_name || p.email) }; })), hint: trainers.length ? "" : "Create an account with type Trainer to assign one." },
         { k:"keywords", label:"Keywords", hint:"Space-separated, used by the course search." },
         { k:"valid_for_months", label:"Certificate valid for (months)", type:"number", hint:"Leave empty if the certificate never expires. Sets valid_until on every certificate issued for this course." },
         { k:"has_certificate", label:"Issues a certificate on completion", type:"checkbox" },
@@ -503,9 +504,9 @@
     ];
     function rows(){ return A.filterRows(d.lessons.filter(function(l){ return l.course_id === courseId; }), A.qval("q"), ["kind", function(r){ return A.L(r,"title"); }]); }
     function paint(){
-      var sel = '<select id="course">' + A.selectOptions(d.courses, courseId, function(c){ return A.L(c,"title") + " [" + c.id + "]"; }) + "</select>";
+      var sel = '<select id="course" aria-label="Course">' + A.selectOptions(d.courses, courseId, function(c){ return A.L(c,"title") + " [" + c.id + "]"; }) + "</select>";
       var c = d.courseById[courseId];
-      A.out.innerHTML = A.pageHead("Lessons", c ? A.L(c,"title") + " — " + (d.lessonsPerCourse[courseId] || 0) + " lessons in order." : "Pick a course.", '<a class="btn light" href="#/modules?course=' + esc(courseId) + '">Modules</a> <button class="btn accent" id="add"' + (c ? "" : " disabled") + ">+ New lesson</button>") +
+      A.out.innerHTML = A.pageHead("Lessons", c ? A.L(c,"title") + ", " + (d.lessonsPerCourse[courseId] || 0) + " lessons in order." : "Pick a course.", '<a class="btn light" href="#/modules?course=' + esc(courseId) + '">Modules</a> <button class="btn accent" id="add"' + (c ? "" : " disabled") + ">+ New lesson</button>") +
         A.searchBar("Search lessons…", true, sel) + '<div class="panel">' + A.table("lessons", cols, rows(), "This course has no lessons yet.") + "</div>";
       A.wireCommon(paint); A.wireSort("lessons", paint); A.wireCsv("bassera-lessons-" + courseId + ".csv", cols, rows);
       A.el("course").addEventListener("change", function(){ A.go("lessons", { course:A.el("course").value }); });
@@ -571,9 +572,9 @@
       return A.filterRows(list, A.qval("q"), [function(r){ return A.personName(r.user_id); }, function(r){ return A.courseTitle(r.course_id); }, "status"]);
     }
     function paint(){
-      var f = '<select id="st"><option value="">All statuses</option><option value="active">Active</option><option value="completed">Completed</option></select>' +
-              '<select id="co"><option value="">All courses</option>' + d.courses.map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(A.L(c,"title")) + "</option>"; }).join("") + "</select>" +
-              '<select id="og"><option value="">All companies</option><option value="none">No company</option>' + d.orgs.map(function(o){ return '<option value="' + esc(o.id) + '">' + esc(o.name) + "</option>"; }).join("") + "</select>";
+      var f = '<select id="st" aria-label="Status"><option value="">All statuses</option><option value="active">Active</option><option value="completed">Completed</option></select>' +
+              '<select id="co" aria-label="Course"><option value="">All courses</option>' + d.courses.map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(A.L(c,"title")) + "</option>"; }).join("") + "</select>" +
+              '<select id="og" aria-label="Company"><option value="">All companies</option><option value="none">No company</option>' + d.orgs.map(function(o){ return '<option value="' + esc(o.id) + '">' + esc(o.name) + "</option>"; }).join("") + "</select>";
       var canEnrol = staff || (lead && A.me.org_id);
       A.out.innerHTML = A.pageHead("Enrolments", lead ? "Your company's people and the courses they are on. Enrol someone, or a whole team, on a published course." : "Progress, status and completion are computed by the database as lessons are completed.",
           canEnrol ? '<button class="btn accent keep-rw" id="add">+ Enrol ' + (lead ? "people" : "someone") + "</button>" : "") +
@@ -641,8 +642,8 @@
     var enrolId = A.params.enrol || "";
     var e = d.enrolById[enrolId];
     function paint(){
-      var sel = '<select id="en"><option value="">Pick an enrolment…</option>' + d.enrols.map(function(x){
-        return '<option value="' + esc(x.id) + '"' + (x.id === enrolId ? " selected" : "") + ">" + esc(A.personName(x.user_id) + " — " + A.courseTitle(x.course_id) + " (" + x.progress_pct + "%)") + "</option>";
+      var sel = '<select id="en" aria-label="Enrolment"><option value="">Pick an enrolment…</option>' + d.enrols.map(function(x){
+        return '<option value="' + esc(x.id) + '"' + (x.id === enrolId ? " selected" : "") + ">" + esc(A.personName(x.user_id) + ", " + A.courseTitle(x.course_id) + " (" + x.progress_pct + "%)") + "</option>";
       }).join("") + "</select>";
       var html = A.pageHead("Progress", "Lesson-by-lesson record. Marking or unmarking a lesson recalculates the enrolment.") + '<div class="bar">' + sel + '<div class="spacer"></div>' + (e && A.isStaffRole(A.me.role) ? '<button class="btn danger" id="resetall">Reset all</button>' : "") + '<button class="btn light" id="reload">Refresh</button></div>';
       if (e) {
@@ -716,7 +717,7 @@
       await A.form({
         title:"Issue a certificate", submitLabel:"Issue",
         fields:[
-          { k:"user_id", label:"Account", type:"select", options:[{ v:"", l:"— Not linked to an account" }].concat(personOptions()), hint:"Optional. Linking lets the learner see it in their portal." },
+          { k:"user_id", label:"Account", type:"select", options:[{ v:"", l:"Not linked to an account" }].concat(personOptions()), hint:"Optional. Linking lets the learner see it in their portal." },
           { k:"holder_name", label:"Name printed on the certificate", required:true },
           { k:"course_id", label:"Course", type:"select", options: courseOptions(), required:true },
           { k:"score", label:"Score %", type:"number", half:true }, { k:"issued_on", label:"Issued on", type:"date", required:true, half:true },
@@ -744,14 +745,18 @@
   function leadKind(l){
     var i = l.interest || "";
     if (/^Registration/i.test(i)) return "Registration";
+    if (/^Place request/i.test(i)) return "Place request";
     if (/^In-house proposal/i.test(i)) return "Company proposal";
     if (/^Call me back/i.test(i)) return "Call back";
     if (/^Brochure/i.test(i)) return "Brochure";
     if (/^Quick enquiry/i.test(i)) return "Quick enquiry";
     return "Enquiry";
   }
-  var LEAD_KINDS = ["Registration", "Company proposal", "Call back", "Quick enquiry", "Brochure", "Enquiry"];
+  var LEAD_KINDS = ["Registration", "Place request", "Company proposal", "Call back", "Quick enquiry", "Brochure", "Enquiry"];
   function leadPhone(l){ var m = /(?:^|\n)(?:Phone|Requested by|Registered by):[^\n]*?(\+?[0-9][0-9 ()\-]{6,18}[0-9])/.exec(l.message || ""); return m ? m[1].trim() : ""; }
+  // The reference the person was shown, and the message without the two lines written for the office systems.
+  function leadRef(l){ var m = /(?:^|\n)Reference:\s*([A-Za-z0-9-]{6,24})/.exec(l.message || ""); return m ? m[1] : ""; }
+  function leadBody(l){ return String(l.message || "").split(/\r?\n/).filter(function(x){ return !/^(Reference|Details):/.test(x); }).join("\n").trim(); }
   A.views.leads = function(){
     var d = D(), byId = {}; d.leads.forEach(function(l){ byId[l.id] = l; });
     var cols = [
@@ -772,7 +777,7 @@
     function paint(){
       var f = '<select id="st" aria-label="Status"><option value="">All statuses</option>' + LEAD_STATUSES.map(function(s){ return '<option value="' + s.v + '">' + s.l + "</option>"; }).join("") + "</select>" +
               '<select id="kd" aria-label="Kind"><option value="">All kinds</option>' + LEAD_KINDS.map(function(s){ return '<option value="' + s + '">' + s + "</option>"; }).join("") + "</select>";
-      A.out.innerHTML = A.pageHead("Enquiries", "Everything the website forms send: registrations, company proposals, call-backs, questions. Open one to read it in full.", '<button class="btn accent" id="add">+ Add enquiry</button>') +
+      A.out.innerHTML = A.pageHead("Enquiries", "Everything the website forms and the learning portal send: registrations, place requests, company proposals, call-backs, questions. Open one to read it in full.", '<button class="btn accent" id="add">+ Add enquiry</button>') +
         A.searchBar("Search name, company, email, message…", true, f) + '<div class="panel">' + A.table("leads", cols, rows(), "No enquiries match.") + "</div>";
       A.wireCommon(repaint); A.wireSort("leads", repaint); A.wireCsv("bassera-enquiries.csv", cols, rows);
       A.keepSelect("st", repaint); A.keepSelect("kd", repaint);
@@ -790,16 +795,16 @@
     if (A.params.status && A.el("st")) { A.el("st").value = A.params.status; repaint(); }
 
     function openLead(l){
-      var phone = leadPhone(l);
+      var phone = leadPhone(l), ref = leadRef(l), body = leadBody(l);
       function row(label, html){ return "<dt>" + esc(label) + "</dt><dd>" + html + "</dd>"; }
       var html = '<dl class="facts">' +
-        row("Received", esc(A.when(l.created_at))) + row("Kind", esc(leadKind(l))) + row("Name", esc(l.name)) +
+        row("Received", esc(A.when(l.created_at))) + row("Kind", esc(leadKind(l))) + (ref ? row("Reference", '<span dir="ltr">' + esc(ref) + "</span>") : "") + row("Name", esc(l.name)) +
         (l.company ? row("Company", esc(l.company)) : "") +
         row("Email", '<a href="mailto:' + esc(l.email) + '">' + esc(l.email) + "</a>") +
         (phone ? row("Phone", '<a href="tel:' + esc(phone.replace(/[^0-9+]/g, "")) + '" dir="ltr">' + esc(phone) + "</a>") : "") +
         row("About", esc(l.interest || "—")) + row("Status", esc(l.status)) + row("Came from", esc(l.source || "—")) + "</dl>" +
-        (l.message ? '<h4 class="msg-h">What they wrote</h4><div class="msg" dir="auto">' + esc(l.message) + "</div>" : "") +
-        '<div class="row-btns"><a class="btn" href="mailto:' + esc(l.email) + "?subject=" + encodeURIComponent("Bassera: your enquiry") + '">Reply by email</a>' +
+        (body ? '<h4 class="msg-h">What they wrote</h4><div class="msg" dir="auto">' + esc(body) + "</div>" : "") +
+        '<div class="row-btns"><a class="btn" href="mailto:' + esc(l.email) + "?subject=" + encodeURIComponent("Bassera: your enquiry" + (ref ? " " + ref : "")) + '">Reply by email</a>' +
         (l.status === "new" ? ' <button class="btn light" id="mkContacted" type="button">Mark as contacted</button>' : "") + "</div>";
       var ov = A.showHtml("Enquiry from " + l.name, html, true);
       var b = ov.querySelector("#mkContacted");

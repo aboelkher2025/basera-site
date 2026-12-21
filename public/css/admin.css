@@ -240,6 +240,9 @@ td.cell{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowra
   .modal .body{max-height:none;flex:1;overflow:auto}
   .modal footer{position:sticky;bottom:0}
   .f input,.f select,.f textarea,.gate input{font-size:16px}
+  /* fingers: the things people press are at least 44px high on a phone */
+  .btn,.bar input[type=search],.bar select,select.mini,select.rolepick,.f input:not([type=checkbox]),.f select,.gate input{min-height:44px}
+  a.btn{display:inline-flex;align-items:center}
   .gate{margin:28px auto}
   td,th{padding:8px 10px}
   .toast{bottom:calc(14px + env(safe-area-inset-bottom))}

@@ -16,9 +16,9 @@
   var STATUSES = ["draft","scheduled","running","completed","cancelled"].map(function(s){ return { v:s, l:s }; });
   var ATT = ["present","absent","late","excused"].map(function(s){ return { v:s, l:s }; });
   function courseOptions(){ return D().courses.map(function(c){ return { v:c.id, l:A.L(c,"title") + " [" + c.id + "]" }; }); }
-  function trainerOptions(){ return [{ v:"", l:"— Unassigned" }].concat(D().profiles.filter(function(p){ return p.role === "trainer" || p.role === "partner" || A.isStaffRole(p.role); }).map(function(p){ return { v:p.id, l:(p.full_name || p.email) + " (" + p.role + ")" }; })); }
-  function orgOptions(){ return [{ v:"", l:"— Open to everyone" }].concat(D().orgs.map(function(o){ return { v:o.id, l:o.name }; })); }
-  function cohortLabel(k){ var c = D().courseById[k.course_id]; return (k.title || (c ? A.L(c,"title") : k.course_id)) + (k.starts_at ? " — " + A.date(k.starts_at) : ""); }
+  function trainerOptions(){ return [{ v:"", l:"Unassigned" }].concat(D().profiles.filter(function(p){ return p.role === "trainer" || p.role === "partner" || A.isStaffRole(p.role); }).map(function(p){ return { v:p.id, l:(p.full_name || p.email) + " (" + p.role + ")" }; })); }
+  function orgOptions(){ return [{ v:"", l:"Open to everyone" }].concat(D().orgs.map(function(o){ return { v:o.id, l:o.name }; })); }
+  function cohortLabel(k){ var c = D().courseById[k.course_id]; return (k.title || (c ? A.L(c,"title") : k.course_id)) + (k.starts_at ? ", " + A.date(k.starts_at) : ""); }
   function statusPill(s){ return A.pill(s, s === "running" ? "ok" : s === "scheduled" ? "" : s === "cancelled" ? "bad" : "mute"); }
 
   // ============================================================ Cohorts
@@ -44,7 +44,7 @@
       return A.filterRows(list, A.qval("q"), ["title","format","location","status", function(r){ return A.courseTitle(r.course_id); }, function(r){ return A.personName(r.trainer_id); }]);
     }
     function paint(){
-      var f = '<select id="st"><option value="">All statuses</option>' + STATUSES.map(function(s){ return '<option value="' + s.v + '">' + s.l + "</option>"; }).join("") + "</select>";
+      var f = '<select id="st" aria-label="Status"><option value="">All statuses</option>' + STATUSES.map(function(s){ return '<option value="' + s.v + '">' + s.l + "</option>"; }).join("") + "</select>";
       A.out.innerHTML = A.pageHead("Cohorts", "Scheduled runs of a course: dates, venue, trainer, seats, sessions and attendance.", canWrite() ? '<button class="btn accent" id="add">+ New cohort</button>' : "") +
         A.searchBar("Search course, title, venue, trainer…", true, f) + '<div class="panel">' + A.table("cohorts", cols, rows(), "No cohorts scheduled yet.") + "</div>";
       A.wireCommon(repaint); A.wireSort("cohorts", repaint); A.wireCsv("bassera-cohorts.csv", cols, rows); A.keepSelect("st", repaint);
@@ -67,7 +67,7 @@
         { k:"status", label:"Status", type:"select", options:STATUSES, half:true, hint:"Only scheduled or running groups with no company set are open to everyone for self sign-up." },
         { k:"starts_at", label:"Starts", type:"datetime-local", half:true },
         { k:"ends_at", label:"Ends", type:"datetime-local", half:true },
-        { k:"location", label:"Venue", hint:"Room, building, city — for on-site runs", half:true },
+        { k:"location", label:"Venue", hint:"Room, building, city, for on-site runs", half:true },
         { k:"meeting_url", label:"Meeting link", hint:"For live online runs", half:true },
         { k:"trainer_id", label:"Trainer", type:"select", options: trainerOptions(), half:true },
         { k:"org_id", label:"Company", type:"select", options: orgOptions(), half:true },
@@ -205,7 +205,7 @@
     await A.form({
       title: s ? "Edit session" : "New session", submitLabel: s ? "Save" : "Add session",
       fields:[
-        { k:"title", label:"Title", hint:"Optional, e.g. Day 1 — Foundations" },
+        { k:"title", label:"Title", hint:"Optional, for example Day 1, Foundations" },
         { k:"starts_at", label:"Starts", type:"datetime-local", required:true, half:true },
         { k:"ends_at", label:"Ends", type:"datetime-local", half:true }
       ],
@@ -252,8 +252,8 @@
       { k:"lessons", label:"Lessons", cls:"num", val:function(r){ return lessonsIn[r.id] || 0; }, cell:function(r){ return String(lessonsIn[r.id] || 0); } },
       { k:"_act", label:"", cls:"act", cell:function(r){ return canWrite() ? A.btn("edit", r.id, "Edit") + A.btn("del", r.id, "Delete", "danger") : ""; } }
     ];
-    var sel = '<select id="course">' + A.selectOptions(d.courses, courseId, function(c){ return A.L(c,"title") + " [" + c.id + "]"; }) + "</select>";
-    A.out.innerHTML = A.pageHead("Modules", course ? A.L(course,"title") + " — " + mods.length + " module(s), " + unassigned + " lesson(s) not yet in a module." : "Pick a course.",
+    var sel = '<select id="course" aria-label="Course">' + A.selectOptions(d.courses, courseId, function(c){ return A.L(c,"title") + " [" + c.id + "]"; }) + "</select>";
+    A.out.innerHTML = A.pageHead("Modules", course ? A.L(course,"title") + ", " + mods.length + " module(s), " + unassigned + " lesson(s) not yet in a module." : "Pick a course.",
         '<a class="btn light" href="#/lessons?course=' + esc(courseId) + '">Lessons</a>' + (canWrite() && course ? ' <button class="btn accent" id="add">+ New module</button>' : "")) +
       '<div class="bar">' + sel + '<div class="spacer"></div><button class="btn light" id="reload">Refresh</button></div>' +
       '<div class="panel">' + A.table("modules", cols, mods, "No modules yet. Lessons show as a flat list until you add some.") + "</div>";

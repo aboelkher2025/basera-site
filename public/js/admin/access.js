@@ -65,7 +65,7 @@
               d.profiles.filter(function(x){ return x.role === "super_admin"; }).length <= 1;
             if (p.id === me.id) return '<span class="muted">your own account</span>';
             if (lastSuper) return '<span class="muted">last super admin</span>';
-            return '<select class="rolepick" data-id="' + esc(p.id) + '">' +
+            return '<select class="rolepick" data-id="' + esc(p.id) + '" aria-label="' + esc("Account type of " + (p.full_name || p.email || "this account")) + '">' +
               A.selectOptions(A.ROLES, p.role, function(r){ return r.label; }) + "</select>";
           } }
       ];

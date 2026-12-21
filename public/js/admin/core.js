@@ -189,13 +189,13 @@ window.BA = (function(){
   // A PATCH that RLS filtered down to nothing returns [] with 200 - surface that as a refusal.
   A.patch  = async function(table, filter, body){
     var rows = await A.rest(table + "?" + filter, { method:"PATCH", headers:{ "Prefer":"return=representation" }, body: body });
-    if (Array.isArray(rows) && rows.length === 0) throw new Error("Nothing was changed — your account may not be allowed to edit this.");
+    if (Array.isArray(rows) && rows.length === 0) throw new Error("Nothing was changed. Your account may not be allowed to edit this.");
     return rows;
   };
   // Pass loose = true where removing nothing is fine (clearing a list that may already be empty).
   A.remove = async function(table, filter, loose){
     var rows = await A.rest(table + "?" + filter, { method:"DELETE", headers:{ "Prefer":"return=representation" } });
-    if (!loose && Array.isArray(rows) && rows.length === 0) throw new Error("Nothing was removed — your account may not be allowed to delete this, or it was already gone.");
+    if (!loose && Array.isArray(rows) && rows.length === 0) throw new Error("Nothing was removed. Your account may not be allowed to delete this, or it was already gone.");
     return rows;
   };
   A.q = encodeURIComponent;
@@ -506,7 +506,7 @@ window.BA = (function(){
       var ov = openModal(
         "<header><h2>" + A.esc(cfg.title) + '</h2><button class="x" type="button" aria-label="Close">&times;</button></header>' +
         '<form class="body" id="mf">' + (cfg.intro ? '<p class="muted" style="margin:0 0 14px">' + A.esc(cfg.intro) + "</p>" : "") +
-        '<div class="err" id="mferr" hidden></div>' + fieldsHtml + "</form>" +
+        '<div class="err" id="mferr" role="alert" hidden></div>' + fieldsHtml + "</form>" +
         '<footer><button class="btn light" type="button" id="mfcancel">Cancel</button>' +
         '<button class="btn ' + (cfg.danger ? "danger" : "") + '" type="submit" form="mf" id="mfok">' + A.esc(cfg.submitLabel || "Save") + "</button></footer>",
         cfg.wide);
@@ -544,6 +544,7 @@ window.BA = (function(){
         var vals = read(), bad = false;
         cfg.fields.forEach(function(f){
           var fe = ov.querySelector('[data-f="' + f.k + '"] .ferr'); if (fe) { fe.hidden = true; fe.textContent = ""; }
+          var inp = ov.querySelector('[data-f="' + f.k + '"] input, [data-f="' + f.k + '"] select, [data-f="' + f.k + '"] textarea'); if (inp) inp.removeAttribute("aria-invalid");
           var hidden = f.showIf && !f.showIf(vals);
           if (hidden) return;
           var v = vals[f.k];
@@ -553,7 +554,17 @@ window.BA = (function(){
           } else if (f.type === "json") vals[f.k] = null;
           if (!bad && f.validate) { var m = f.validate(vals[f.k], vals); if (m) { bad = true; if (fe) { fe.hidden = false; fe.textContent = m; } } }
         });
-        if (bad) return;
+        if (bad) {
+          // Say which fields, and put the keyboard on the first one.
+          var firstBad = null;
+          [].forEach.call(ov.querySelectorAll(".ferr:not([hidden])"), function(fe){
+            fe.setAttribute("role", "alert");
+            var inp = fe.parentNode.querySelector("input, select, textarea");
+            if (inp) { inp.setAttribute("aria-invalid", "true"); if (!firstBad) firstBad = inp; }
+          });
+          if (firstBad) firstBad.focus();
+          return;
+        }
         var ok = ov.querySelector("#mfok"), er = ov.querySelector("#mferr");
         ok.disabled = true; er.hidden = true;
         try {
@@ -662,7 +673,7 @@ window.BA = (function(){
     { id:"modules",      label:"Modules",       group:"Catalogue", roles:["super_admin","admin","trainer"], count:function(D){ return D.modules.length; } },
     { id:"paths",        label:"Learning paths",group:"Catalogue", roles:["super_admin","admin"], count:function(D){ return D.paths.length; } },
     { id:"announcements",label:"Announcements", group:"Delivery",  roles:["super_admin","admin","trainer"], count:function(D){ return D.announcements.length; } },
-    { id:"leads",        label:"Leads",         group:"Marketing", roles:STAFF_ONLY, count:function(D){ return D.leads.filter(function(l){ return l.status === "new"; }).length; } },
+    { id:"leads",        label:"Enquiries",       group:"Marketing", roles:STAFF_ONLY, count:function(D){ return D.leads.filter(function(l){ return l.status === "new"; }).length; } },
     { id:"database",     label:"Database",      group:"System",    roles:["super_admin"] }
   ];
   A.routeById = {};
@@ -718,7 +729,7 @@ window.BA = (function(){
       var n = D.roleCounts ? (D.roleCounts[r.id] || 0) : 0;
       var cls = "rchip" + (A.me && A.me.role === r.id ? " me" : "") + (selRole === r.id ? " sel" : "");
       var href = hrefFor ? hrefFor(r.id) : ("#/accounts?role=" + r.id);
-      html += '<a class="' + cls + '" href="' + A.esc(href) + '" title="' + A.esc(r.label + " — " + r.desc) + '">' +
+      html += '<a class="' + cls + '" href="' + A.esc(href) + '" title="' + A.esc(r.label + ": " + r.desc) + '">' +
               A.icon(r.icon) + "<b>" + n + "</b><span>" + A.esc(r.label) + "</span></a>";
     });
     return html + "</div>";
