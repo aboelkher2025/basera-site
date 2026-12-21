@@ -326,5 +326,46 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
   eq("the page never invents dates", /sessions:\s*\[\s*\]/.test(src("content.js")), true);
 }
 
+// ---- the live catalogue (live.js over site.js): a course keeps the field the database gives it ----
+{
+  const live = src("live.js");
+  const LV = vm.runInNewContext(cut(live, "  var lines = ", "  /* Puts shaped content") + "\n({ shape })", {});
+  const d = { fields:[{ code:"HR", name_en:"HR" }, { code:"LEAD", name_en:"Leadership Academy" }, { code:"SS", name_en:"Soft skills" }],
+    courses:[{ code:"LEAD-101", field_code:"LEAD", level:"P", duration:"h20", price_sar:100, title_en:"Leading change" },
+             { code:"HR-99", field_code:"SS", level:"F", duration:"2", price_sar:100, title_en:"Listening" },
+             { code:"XX-01", field_code:"XX", level:"F", duration:"1", price_sar:100, title_en:"No field" }] };
+  const sh = LV.shape(d);
+  eq("a live course carries its field code", sh.courses.map(c => c.f), ["LEAD", "SS"]);
+  eq("a course whose field is unknown is left out", sh.courses.some(c => c.code === "XX-01"), false);
+  eq("hours stay hours", sh.courses[0].d, "h20");
+  const F = vm.runInNewContext(cut(site, "  const field = code => ", "  const fname = ") + "\n({ fcode, fieldOf, inField, course })", { CAT:{ fields:sh.fields, courses:sh.courses.concat([{ code:"PM-01" }]) } });
+  eq("a course is in the field the database says, not the one its code suggests", F.inField("SS").map(c => c.code), ["HR-99"]);
+  eq("a four-letter field finds its course", F.fieldOf(F.course("lead-101")).code, "LEAD");
+  eq("a bundled course falls back to its code prefix", F.fcode({ code:"PM-01" }), "PM");
+  const durOf = (d, lang) => vm.runInNewContext(cut(site, "  function dur(c){", "  function ncourses(") + "\ndur({ d })", { LANG:lang, d });
+  eq("any number of hours reads as hours", durOf("h20", "en"), "20 hours");
+  eq("35 hours in Arabic as before", durOf("h35", "ar"), "35 \u0633\u0627\u0639\u0629");
+  eq("days still read as days", durOf([2, 3], "en"), "2\u20133 days");
+}
+
+// ---- digits typed on an Arabic keyboard ----
+{
+  const D = vm.runInNewContext(cut(site, "  const latinDigits = ", "\n") + "\nlatinDigits", {});
+  eq("Arabic-Indic digits read as 0-9", D("\u0660\u0665\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667"), "0501234567");
+  eq("Persian digits read as 0-9", D("+\u06f9\u06f6\u06f6 \u06f5\u06f0"), "+966 50");
+  eq("Latin text is untouched", D("BSR-2026-00001"), "BSR-2026-00001");
+  const tel = new RegExp("^[0-9+\\(\\) \\-]{7,20}$");
+  eq("a number typed in Arabic digits passes the phone check once read", tel.test(D("\u0660\u0665\u0660 \u0661\u0662\u0663 \u0664\u0665\u0666\u0667")), true);
+}
+
+// ---- the calendar and the home band send the chosen date to the registration form ----
+{
+  const ev = vm.runInNewContext(cut(site, "  function calEvents(live){", "  // The portal groups are fetched") + "\ncalEvents(null)", {
+    data:() => [{ course:"HR-05", start:"2099-02-07", end:"2099-02-08", format:"classroom", lang:"ar", place:{ en:"Riyadh" } }],
+    course:code => code === "HR-05" ? { code:"HR-05", en:{ t:"Law" }, ar:{ t:"Law" } } : null,
+    fcode:c => "HR", courseUrl:c => "course.html?code=" + c.code, isSample:() => false, today:"2026-12-21", calRiyadh:null });
+  eq("a published date registers with its date", ev[0].href, "register.html?course=HR-05&date=2099-02-07");
+}
+
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
 process.exit(failed ? 1 : 0);

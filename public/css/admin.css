@@ -216,8 +216,8 @@ details.tbl th{position:static}
 .card span{display:block;font-size:12px;color:var(--ink-2)}
 
 /* ---------- db browser ---------- */
-.dbwrap{display:grid;grid-template-columns:200px 1fr;gap:16px}
-@media (max-width:860px){ .dbwrap{grid-template-columns:1fr} }
+.dbwrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
+@media (max-width:860px){ .dbwrap{grid-template-columns:minmax(0,1fr)} }
 .dblist a{display:block;padding:6px 10px;border-radius:var(--radius);text-decoration:none;color:var(--ink-2);font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .dblist a:hover{background:var(--mint)}
 .dblist a.sel{background:var(--petrol);color:var(--white)}

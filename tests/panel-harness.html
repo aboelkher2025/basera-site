@@ -20,6 +20,8 @@
 <div id="root"></div>
 <script>
 // ---- Mock backend. Not deployed. Exercises every view with fixture data. ----
+// ?role=super_admin | admin | trainer | client_admin | learner | partner. A trainer and a company lead read only
+// what the database rules let them read (see canRead below), so their pages show what they would really show.
 (function(){
   var b64 = function(o){ return btoa(JSON.stringify(o)).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_"); };
   var ROLE = (location.search.match(/role=([a-z_]+)/) || [])[1] || "super_admin";
@@ -60,7 +62,7 @@
     enrollments:[
       { id:"e1", user_id:"u-l1", course_id:"hr-101", cohort_id:"k1", org_id:"o-acme", status:"completed", progress_pct:100, score:85, assigned_by:null, enrolled_at:iso(50), completed_at:iso(30) },
       { id:"e2", user_id:"u-l2", course_id:"hr-101", org_id:"o-acme", status:"active", progress_pct:66, score:70, assigned_by:"u-lead", enrolled_at:iso(15), completed_at:null },
-      { id:"e3", user_id:"u-l3", course_id:"lead-201", org_id:"o-nour", status:"active", progress_pct:50, score:null, assigned_by:null, enrolled_at:iso(4), completed_at:null },
+      { id:"e3", user_id:"u-l3", course_id:"lead-201", cohort_id:"k2", org_id:"o-nour", status:"active", progress_pct:50, score:null, assigned_by:null, enrolled_at:iso(4), completed_at:null },
       { id:"e4", user_id:"u-l4", course_id:"hr-101", org_id:null, status:"active", progress_pct:0, score:null, assigned_by:null, enrolled_at:iso(1), completed_at:null },
       { id:"e5", user_id:"u-l1", course_id:"lead-201", org_id:"o-acme", status:"completed", progress_pct:100, score:60, assigned_by:null, enrolled_at:iso(40), completed_at:iso(10) }
     ],
@@ -95,12 +97,58 @@
       { code:"BSR-2026-00418", holder_name:"Ali Learner", course_id:"hr-101", issued_on:iso(30).slice(0,10), is_valid:true, created_at:iso(30), user_id:"u-l1", enrollment_id:"e1", score:85 },
       { code:"BSR-2026-00419", holder_name:"Ali Learner", course_id:"lead-201", issued_on:iso(10).slice(0,10), is_valid:false, created_at:iso(10), user_id:"u-l1", enrollment_id:"e5", score:60 }
     ],
+    cohort_materials:[
+      { id:"cm1", cohort_id:"k2", title_en:"Course handbook", title_ar:"دليل الدورة", kind:"file", url:"https://example.com/handbook.pdf", note:"Read before day 1", sort_order:1, is_published:true, created_at:iso(3) }
+    ],
+    cohort_forms:[
+      { id:"cf1", cohort_id:"k2", title_en:"Course evaluation", title_ar:"تقييم الدورة", intro_en:"", intro_ar:"", is_open:true, created_at:iso(2),
+        questions:[ { id:"q1", type:"rating", en:"How useful was the course?", ar:"ما مدى فائدة الدورة؟" }, { id:"q2", type:"text", en:"Anything to add?", ar:"هل من إضافة؟" } ] }
+    ],
+    cohort_form_responses:[ { id:"r1", form_id:"cf1", user_id:"u-l3", answers:{ q1:5, q2:"Very practical" }, submitted_at:iso(1) } ],
+    cohort_questions:[
+      { id:"cq1", cohort_id:"k2", user_id:"u-l3", body:"Will the slides be shared?", answer:"", answered_at:null, is_public:true, created_at:iso(1) },
+      { id:"cq2", cohort_id:"k2", user_id:"u-l3", body:"A private question.", answer:"Answered in private.", answered_at:iso(0.5), is_public:false, created_at:iso(2) }
+    ],
     leads:[
       { id:"ld1", name:"Fahad", company:"Gulf Co", email:"f@gulf.example", interest:"Leadership programme", message:"We have 40 supervisors.", source:"site", created_at:iso(3), status:"new" },
       { id:"ld2", name:"Layla", company:"Nour Retail Group", email:"l@nour.example", interest:"HR", message:null, source:"site", created_at:iso(20), status:"won" },
       { id:"ld3", name:"Sam", company:null, email:"s@x.example", interest:null, message:"Pricing?", source:"linkedin", created_at:iso(40), status:"lost" }
     ]
   };
+  // What a trainer or a company lead may read and change, roughly as the database rules decide it. Staff see everything.
+  var me = function(){ return F.profiles.filter(function(p){ return p.id === SUB; })[0] || {}; };
+  function trains(kid){ return F.cohorts.some(function(k){ return k.id === kid && k.trainer_id === SUB; }); }
+  function canRead(t, r){
+    var p = me(), role = p.role;
+    if (role === "admin" || role === "super_admin") return true;
+    var lead = role === "client_admin" && p.org_id, mineOrg = function(uid){ var x = F.profiles.filter(function(q){ return q.id === uid; })[0]; return x && x.org_id === p.org_id; };
+    var inMine = function(uid){ return F.enrollments.some(function(e){ return e.user_id === uid && trains(e.cohort_id); }); };
+    switch (t) {
+      case "profiles": return r.id === SUB || (lead && r.org_id === p.org_id) || (role === "trainer" && inMine(r.id));
+      case "organizations": return r.id === p.org_id || (role === "trainer" && F.enrollments.some(function(e){ return e.org_id === r.id && trains(e.cohort_id); }));
+      case "courses": case "lessons": case "course_modules": case "learning_paths": case "learning_path_courses": return true;
+      case "enrollments": return r.user_id === SUB || (lead && r.org_id === p.org_id) || trains(r.cohort_id);
+      case "lesson_progress": return F.enrollments.some(function(e){ return e.id === r.enrollment_id && canRead("enrollments", e); });
+      case "certificates": return r.user_id === SUB || (lead && mineOrg(r.user_id));
+      case "cohorts": return r.trainer_id === SUB || (lead && r.org_id === p.org_id) || ((r.status === "scheduled" || r.status === "running") && !r.org_id);
+      case "cohort_sessions": return F.cohorts.some(function(k){ return k.id === r.cohort_id && canRead("cohorts", k); });
+      case "attendance": return r.user_id === SUB || (lead && mineOrg(r.user_id)) || F.cohort_sessions.some(function(x){ return x.id === r.session_id && trains(x.cohort_id); });
+      case "announcements": return r.audience === "all" || (r.audience === "org" && r.org_id === p.org_id) || (r.audience === "cohort" && trains(r.cohort_id));
+      case "cohort_materials": case "cohort_forms": case "cohort_questions": return trains(r.cohort_id);
+      case "cohort_form_responses": return F.cohort_forms.some(function(f){ return f.id === r.form_id && trains(f.cohort_id); });
+      case "leads": return false;
+    }
+    return false;
+  }
+  function canWrite(t, r, m){
+    var p = me(), role = p.role;
+    if (role === "admin" || role === "super_admin") return true;
+    if (role === "trainer") return (t === "cohort_sessions" || t === "cohort_materials" || t === "cohort_forms" || t === "cohort_questions") ? trains(r.cohort_id)
+      : t === "attendance" ? F.cohort_sessions.some(function(x){ return x.id === r.session_id && trains(x.cohort_id); })
+      : t === "announcements" ? r.audience === "cohort" && trains(r.cohort_id) : false;
+    if (role === "client_admin") return t === "enrollments" && (m === "POST" || m === "DELETE") && r.org_id === p.org_id;
+    return false;
+  }
   var openapi = { definitions:{} };
   Object.keys(F).forEach(function(t){
     var props = {}, sample = F[t][0] || {};
@@ -122,10 +170,31 @@
     if (!F[table]) return ok({ message:"relation " + table + " does not exist" }, 404);
     var filters = []; qs.split("&").forEach(function(kv){ var p = kv.split("="); if (p[1] && /^eq\./.test(decodeURIComponent(p[1]))) filters.push([p[0], decodeURIComponent(p[1]).slice(3)]); });
     var match = function(r){ return filters.every(function(f){ return String(r[f[0]]) === f[1]; }); };
-    if (m === "GET") return ok(F[table].filter(match));
-    if (m === "POST") { var row = JSON.parse(opts.body); if (!row.id && table !== "lesson_progress" && table !== "certificates") row.id = "new" + Date.now(); if (!row.created_at) row.created_at = new Date().toISOString(); F[table].unshift(row); return ok([row], 201); }
-    if (m === "PATCH") { var patch = JSON.parse(opts.body), outRows = []; F[table].forEach(function(r){ if (match(r)) { Object.assign(r, patch); outRows.push(r); } }); return ok(outRows); }
-    if (m === "DELETE") { F[table] = F[table].filter(function(r){ return !match(r); }); return new Response(null, { status:204 }); }
+    var deny = function(){ return ok({ code:"42501", message:"new row violates row-level security policy for table \"" + table + "\"" }, 403); };
+    if (m === "GET") return ok(F[table].filter(function(r){ return canRead(table, r) && match(r); }));
+    if (m === "POST") {
+      var rows0 = [].concat(JSON.parse(opts.body)), out0 = [];
+      for (var i = 0; i < rows0.length; i++) {
+        var row = rows0[i];
+        // a company lead enrols only people of their own company, on published courses; the database sets the company
+        if (table === "enrollments" && me().role === "client_admin") {
+          var who0 = F.profiles.filter(function(q){ return q.id === row.user_id; })[0], crs = F.courses.filter(function(c){ return c.id === row.course_id; })[0];
+          if (!crs || !crs.is_published) return ok({ code:"42501", message:"This course is not open for enrolment" }, 403);
+          if (!who0 || who0.org_id !== me().org_id) return ok({ code:"42501", message:"You can enrol only people of your own organisation" }, 403);
+          row.org_id = me().org_id; row.assigned_by = SUB; row.cohort_id = row.cohort_id || null; row.status = "active"; row.progress_pct = 0; row.enrolled_at = new Date().toISOString();
+        }
+        if (!canWrite(table, row, m)) return deny();
+        if (!row.id && table !== "lesson_progress" && table !== "certificates") row.id = "new" + Date.now() + i; if (!row.created_at) row.created_at = new Date().toISOString();
+        F[table].unshift(row); out0.push(row);
+      }
+      return ok(out0, 201);
+    }
+    if (m === "PATCH") { var patch = JSON.parse(opts.body), outRows = []; F[table].forEach(function(r){ if (match(r) && canRead(table, r) && canWrite(table, r, m)) { Object.assign(r, patch); outRows.push(r); } }); return ok(outRows); }
+    if (m === "DELETE") {
+      var gone = F[table].filter(function(r){ return match(r) && canRead(table, r) && canWrite(table, r, m); });
+      F[table] = F[table].filter(function(r){ return gone.indexOf(r) < 0; });
+      return /return=representation/.test(JSON.stringify(opts.headers || {})) ? ok(gone) : new Response(null, { status:204 });
+    }
     return ok({ error:"unmocked" }, 400);
   };
 })();
