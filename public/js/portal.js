@@ -102,6 +102,11 @@
       view_course:"View course", review:"Review", back_cat:"Back to the catalogue", cat_found:"{n} courses shown",
       enrol_now:"Enrol in this course", enrol_fail:"We could not enrol you. Please try again.",
       paid_note:"This is a paid course. Request a place and we will open it for you here as soon as your booking is confirmed.", paid_cta:"Request a place",
+      req_q:"Request a place on {what}?", req_people:"How many people", req_send:"Send request", req_cancel:"Cancel", req_sending:"Sending…",
+      req_ok:"We received your request for {what}. A coordinator will reply by email within two working days with the offer. Your place is confirmed after payment.",
+      req_ok_held:"We received your request for {what}. A seat is held for you on this date while places remain. A coordinator will reply by email within two working days with the offer. Your place is confirmed after payment.",
+      req_ref:"Your reference", req_err:"The request did not go through. Check your connection and try again.",
+      req_wait:"You have sent several requests in the last hour. Please wait a little before sending another.",
       preview_lessons:"What the course covers", start_with:"Start the course", kind_quiz:"Quiz",
       live_note:"This course is delivered by a trainer on set dates. Bassera confirms your place in a group, and your sessions then appear here.",
       live_cta:"Ask about dates",
@@ -236,6 +241,11 @@
       view_course:"عرض الدورة", review:"مراجعة", back_cat:"العودة إلى الدورات", cat_found:"عدد الدورات المعروضة: {n}",
       enrol_now:"سجّل في هذه الدورة", enrol_fail:"تعذّر تسجيلك. حاول مرة أخرى.",
       paid_note:"هذه دورة مدفوعة. اطلب مقعدك وسنفتحها لك هنا فور تأكيد حجزك.", paid_cta:"اطلب مقعداً",
+      req_q:"هل تطلب مقعداً في {what}؟", req_people:"عدد المشاركين", req_send:"أرسل الطلب", req_cancel:"إلغاء", req_sending:"جارٍ الإرسال…",
+      req_ok:"استلمنا طلبك: {what}. سيرد عليك أحد المنسقين بالبريد الإلكتروني خلال يومي عمل بالعرض. يُؤكَّد مقعدك بعد السداد.",
+      req_ok_held:"استلمنا طلبك: {what}. نحجز لك مقعداً مبدئياً في هذا الموعد ما دامت المقاعد متاحة. سيرد عليك أحد المنسقين بالبريد الإلكتروني خلال يومي عمل بالعرض. يُؤكَّد مقعدك بعد السداد.",
+      req_ref:"رقمك المرجعي", req_err:"لم يُرسل الطلب. تحقق من اتصالك وحاول مجدداً.",
+      req_wait:"أرسلت عدة طلبات خلال الساعة الماضية. انتظر قليلاً قبل إرسال طلب آخر.",
       preview_lessons:"محتوى الدورة", start_with:"ابدأ الدورة", kind_quiz:"اختبار",
       live_note:"يقدّم هذه الدورة مدرب في مواعيد محددة. تؤكد بصيرة مقعدك في مجموعة، ثم تظهر جلساتك هنا.",
       live_cta:"اسأل عن المواعيد",
@@ -1061,7 +1071,7 @@
         (own_ ? ' <button class="linkish fine" type="button" data-leave="' + esc(r.id) + '">' + esc(t("run_release")) + '</button>' : "");
     } else if (inOther) action = '<span class="fine">' + esc(t("run_other")) + '</span>';
     else if (full) action = '<span class="done-tag off">' + esc(t("seats_full")) + '</span>';
-    else if (isPaid(course)) action = requestLink(r.course_id, "btn-primary btn-sm");
+    else if (isPaid(course)) action = requestLink(r.course_id, "btn-primary btn-sm", r, course);
     else action = '<button class="btn btn-primary btn-sm" type="button" data-join="' + esc(r.id) + '" data-course="' + esc(r.course_id) + '">' + esc(t("register")) + '</button>';
     return '<article class="card run">' +
       '<div class="meta"><span>' + esc(t(r.kind === "workshop" ? "kind_workshop" : "kind_course")) + '</span><span>' + esc(t("fm_" + r.format)) + '</span><span>' + esc(seatsText(r)) + '</span></div>' +
@@ -1076,8 +1086,37 @@
   }
   // A paid course opens only through a confirmed booking (the server refuses self-enrolment too).
   function isPaid(c){ return !!c && Number(c.price_sar) > 0; }
-  function requestLink(courseId, cls){
-    return '<a class="btn ' + (cls || "btn-primary") + '" href="register.html?course=' + encodeURIComponent(courseId) + '">' + esc(t("paid_cta")) + '</a>';
+  // The request is sent from here, with the signed-in person's name and email, the course and the date when
+  // one was picked. It lands in the enquiries the office works from, so a coordinator answers with the offer.
+  function requestLink(courseId, cls, run, course){
+    return '<button class="btn ' + (cls || "btn-primary") + '" type="button" data-request="' + esc(courseId) + '"' +
+      (run ? ' data-run="' + esc(run.id) + '" data-start="' + esc(String(run.starts_at || "").slice(0, 10)) + '" data-when="' + esc(runDates(run)) + '" data-place="' + esc(run.location || "") + '"' : "") +
+      ' data-title="' + esc(L(course || {}, "title") || courseId) + '" data-title-en="' + esc((course || {}).title_en || "") + '">' + esc(t("paid_cta")) + '</button>';
+  }
+  function requestRef(){ return "BSR-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+  // The line the Bassera Workforce program reads: only letters, digits and - _ . : pass.
+  function detailsLine(d){
+    var parts = ["form", "course", "date", "start", "seats", "kind"].map(function(k){ var v = String(d[k] == null ? "" : d[k]).replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, 40); return v ? k + "=" + v : ""; }).filter(Boolean);
+    return "Details: " + parts.join("; ");
+  }
+  function requestWhat(b){ return b.dataset.title + (b.dataset.when ? sep() + b.dataset.when : ""); }
+  async function sendRequest(b, people){
+    var p = (await getProfile().catch(function(){ return null; })) || {};
+    var company = "";
+    if (p.org_id) { try { var rows = await rest("organizations?select=name&id=eq." + encodeURIComponent(p.org_id)); company = (rows && rows[0] && rows[0].name) || ""; } catch (e) { company = ""; } }
+    var email = p.email || (session && session.user && session.user.email) || "", ref = requestRef();
+    var lead = p.role === "client_admin", n = lead ? Math.max(1, Math.min(200, parseInt(people, 10) || 1)) : 1;
+    var lines = ["Reference: " + ref,
+      detailsLine({ form:"portal", course:b.dataset.request, date:b.dataset.run, start:b.dataset.start, seats:n, kind:lead || n > 1 ? "company" : "individual" }),
+      "Place request from the learning portal (signed-in account" + (lead ? ", company lead" : "") + ")",
+      "Course: " + b.dataset.request + (b.dataset.titleEn ? " " + b.dataset.titleEn : ""),
+      b.dataset.start ? "Chosen date: " + b.dataset.start + (b.dataset.place ? ", " + b.dataset.place : "") : "No date chosen",
+      "People: " + n];
+    await rest("leads", { method: "POST", body: {
+      name: String(p.full_name || email || "Portal user").slice(0, 200), company: company ? company.slice(0, 200) : null, email: String(email).slice(0, 320),
+      interest: ("Place request: " + b.dataset.request + (b.dataset.titleEn ? " " + b.dataset.titleEn : "")).slice(0, 300),
+      message: lines.join("\n"), source: "portal" } });
+    return { ref: ref, held: !!b.dataset.run && n === 1 };
   }
   function runContext(enrs, cohorts, courses, showCourse){
     var ctx = { mine: {}, byCourse: {}, link: {}, courses: {}, showCourse: showCourse };
@@ -1251,7 +1290,7 @@
         flashHtml + (withTrainer ? (runs.length ? runsBlock() : '<div class="note">' + esc(t("live_note")) + ' <a class="linkish" href="contact.html">' + esc(t("live_cta")) + '</a></div>') : "") +
         '<div id="courseMsg"></div>' +
         (isPaid(course)
-          ? '<div class="note" style="margin-bottom:14px">' + esc(t("paid_note")) + '</div><p style="margin-bottom:26px">' + requestLink(courseId) + '</p>'
+          ? '<div class="note" style="margin-bottom:14px">' + esc(t("paid_note")) + '</div><p style="margin-bottom:26px">' + requestLink(courseId, "", null, course) + '</p>'
           : '<p style="margin-bottom:26px"><button class="btn btn-primary" type="button" id="enrolBtn">' + esc(t("enrol_now")) + '</button></p>') +
         (lessons.length
           ? '<div class="toc" style="max-width:640px;position:static"><h2>' + esc(t("preview_lessons")) + ' (' + lessons.length + ')</h2>' + outline(courseId, lessons, modules, {}, true) + '</div>'
@@ -1985,12 +2024,42 @@
       }
     });
   });
+  var requestAsked = null;   // the "Request a place" button whose question is open
   // One listener serves every register, release and track button, whichever screen drew them.
   view.addEventListener("click", async function(ev){
     var j = ev.target.closest("[data-join]"), lv = ev.target.closest("[data-leave]"), ly = ev.target.closest("[data-leave-yes]");
     var ln = ev.target.closest("[data-leave-no]"), tk = ev.target.closest("[data-track]");
     var msg = el("runMsg");
     function say(html){ if (msg) msg.innerHTML = html; }
+    var rq = ev.target.closest("[data-request]"), ry = ev.target.closest("[data-request-yes]"), rn = ev.target.closest("[data-request-no]");
+    if (rq || ry || rn) {
+      // A request made on a date speaks beside the dates; one made on the course speaks under the course.
+      var b = rq || requestAsked, box = b && !b.dataset.run && el("courseMsg") ? el("courseMsg") : (msg || el("courseMsg"));
+      if (!b || !box) return;
+      if (rq) {
+        requestAsked = rq;
+        var lead = cache.profile && cache.profile.role === "client_admin";
+        box.innerHTML = '<div class="note" role="alertdialog" aria-label="' + esc(t("paid_cta")) + '">' + esc(t("req_q").replace("{what}", requestWhat(rq))) +
+          (lead ? '<label class="req-people"><span>' + esc(t("req_people")) + '</span><input type="number" id="reqPeople" min="1" max="200" value="1" inputmode="numeric"></label>' : "") +
+          '<div class="row-btns"><button class="btn btn-dark btn-sm" type="button" data-request-yes>' + esc(t("req_send")) + '</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-request-no>' + esc(t("req_cancel")) + '</button></div></div>';
+        var first = box.querySelector(lead ? "#reqPeople" : "[data-request-yes]"); if (first) first.focus();
+        box.scrollIntoView({ block: "nearest" });
+      } else if (rn) { box.innerHTML = ""; requestAsked = null; b.focus(); }
+      else {
+        ry.disabled = true; ry.textContent = t("req_sending");
+        try {
+          var sent = await sendRequest(b, el("reqPeople") ? el("reqPeople").value : 1);
+          box.innerHTML = '<div class="note ok" role="status" tabindex="-1">' + esc(t(sent.held ? "req_ok_held" : "req_ok").replace("{what}", requestWhat(b))) +
+            '<b class="req-ref">' + esc(t("req_ref")) + ': <span dir="ltr">' + esc(sent.ref) + '</span></b></div>';
+          requestAsked = null; b.disabled = true; box.firstChild.focus();
+        } catch (err) {
+          var m = String(err && err.message || "");
+          box.innerHTML = '<div class="note bad" role="alert">' + esc(err && err.offline ? t("err_offline") : /54000|Too many|many messages/.test(m) ? t("req_wait") : t("req_err")) + '</div>';
+        }
+      }
+      return;
+    }
     if (j) {
       var was = j.textContent; j.disabled = true; j.textContent = t("registering");
       try { await rest("rpc/join_run", { method: "POST", body: { p_cohort: j.dataset.join } }); note("run_joined"); go("#/course/" + encodeURIComponent(j.dataset.course)); }
