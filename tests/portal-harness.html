@@ -190,10 +190,15 @@
         var res = { done:true }, pass = true;
         if (l.kind === "quiz") {
           var right = l.quiz.filter(function(qq, i){ return body.p_answers && body.p_answers[i] === qq.answer; }).length, score = Math.round(right * 100 / l.quiz.length);
-          pass = score >= 70; res = { score:score, passed:pass, pass_mark:70, correct:l.quiz.map(function(qq){ return qq.answer; }) };
+          pass = score >= 70; res = pass ? { score:score, passed:true, pass_mark:70, correct:l.quiz.map(function(qq){ return qq.answer; }) } : { score:score, passed:false, pass_mark:70 };   // no key after a miss
         }
         if (pass && !F.lesson_progress.some(function(x){ return x.enrollment_id === e.id && x.lesson_id === l.id; })) F.lesson_progress.push({ enrollment_id:e.id, lesson_id:l.id, score:res.score == null ? null : res.score, completed_at:at(0) });
         recompute(e); return ok(res);
+      }
+      if (rpc[1] === "lesson_quizzes") {   // questions without answers for a learner
+        var pq = prof(id), staffQ = pq.role === "admin" || pq.role === "super_admin";
+        return ok(F.lessons.filter(function(x){ return x.kind === "quiz" && (!body.p_course || x.course_id === body.p_course) && (staffQ || F.enrollments.some(function(e){ return e.user_id === id && e.course_id === x.course_id; })); })
+          .map(function(x){ return { id:x.id, quiz: staffQ ? x.quiz : x.quiz.map(function(qq){ var c = Object.assign({}, qq); delete c.answer; return c; }) }; }));
       }
       if (rpc[1] === "company_for_code") { var o1 = F.organizations.filter(function(o){ return o.join_code === String(body.p_code || "").trim().toUpperCase(); })[0]; return ok(o1 ? o1.name : null); }
       if (rpc[1] === "join_company") {
@@ -242,7 +247,12 @@
       return err(404, "unmocked rpc " + rpc[1]);
     }
     var mm = url.match(/\/rest\/v1\/([a-z_]+)\??(.*)$/); if (!mm) return err(404, "unmocked " + url);
-    var table = mm[1], qs = mm[2] || ""; if (!F[table]) return err(404, "relation " + table + " does not exist");
+    var table = mm[1], qs = mm[2] || "";
+    if (table === "lesson_outline" && m === "GET") {   // the lessons view without the quiz column
+      table = "lessons";
+      var strip = true;
+    }
+    if (!F[table]) return err(404, "relation " + table + " does not exist");
     var filters = [], order = null, limit = 0;
     qs.split("&").forEach(function(kv){
       var i = kv.indexOf("="), k = kv.slice(0, i), v = decodeURIComponent(kv.slice(i + 1));
@@ -253,6 +263,7 @@
     if (m === "GET") {
       var rows = F[table].filter(function(r){ return canRead(table, r) && match(r); });
       if (order) { var col = order.split(".")[0], desc = /\.desc/.test(order); rows.sort(function(x, y){ return (x[col] > y[col] ? 1 : x[col] < y[col] ? -1 : 0) * (desc ? -1 : 1); }); }
+      if (strip) rows = rows.map(function(r){ var c = Object.assign({}, r); delete c.quiz; return c; });
       return ok(limit ? rows.slice(0, limit) : rows);
     }
     if (m === "POST" && table === "enrollments") {

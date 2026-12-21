@@ -98,6 +98,7 @@
       menu:"Menu",
       view_course:"View course", review:"Review", back_cat:"Back to the catalogue", cat_found:"{n} courses shown",
       enrol_now:"Enrol in this course", enrol_fail:"We could not enrol you. Please try again.",
+      paid_note:"This is a paid course. Request a place and we will open it for you here as soon as your booking is confirmed.", paid_cta:"Request a place",
       preview_lessons:"What the course covers", start_with:"Start the course", kind_quiz:"Quiz",
       live_note:"This course is delivered by a trainer on set dates. Bassera confirms your place in a group, and your sessions then appear here.",
       live_cta:"Ask about dates",
@@ -228,6 +229,7 @@
       menu:"القائمة",
       view_course:"عرض الدورة", review:"مراجعة", back_cat:"العودة إلى الدورات", cat_found:"عدد الدورات المعروضة: {n}",
       enrol_now:"سجّل في هذه الدورة", enrol_fail:"تعذّر تسجيلك. حاول مرة أخرى.",
+      paid_note:"هذه دورة مدفوعة. اطلب مقعدك وسنفتحها لك هنا فور تأكيد حجزك.", paid_cta:"اطلب مقعداً",
       preview_lessons:"محتوى الدورة", start_with:"ابدأ الدورة", kind_quiz:"اختبار",
       live_note:"يقدّم هذه الدورة مدرب في مواعيد محددة. تؤكد بصيرة مقعدك في مجموعة، ثم تظهر جلساتك هنا.",
       live_cta:"اسأل عن المواعيد",
@@ -465,9 +467,18 @@
   function getEnrollments(){
     return rest("enrollments?select=id,course_id,cohort_id,org_id,status,progress_pct,score,assigned_by,enrolled_at,completed_at" + own("user_id") + "&order=enrolled_at.desc");
   }
+  // Lessons come without their quiz; the questions come from the server without the answers
+  // (lesson_quizzes), so the answer key never reaches the browser.
   function getLessons(courseId){
-    return rest("lessons?select=id,course_id,module_id,title_en,title_ar,kind,body_en,body_ar,media_url,duration_min,quiz,sort_order&course_id=eq." +
-      encodeURIComponent(courseId) + "&order=sort_order");
+    return Promise.all([
+      rest("lesson_outline?select=id,course_id,module_id,title_en,title_ar,kind,body_en,body_ar,media_url,duration_min,sort_order&course_id=eq." +
+        encodeURIComponent(courseId) + "&order=sort_order"),
+      rest("rpc/lesson_quizzes", { method: "POST", body: { p_course: courseId } }).catch(function(){ return []; })
+    ]).then(function(r){
+      var quiz = {};
+      (r[1] || []).forEach(function(q){ quiz[q.id] = q.quiz; });
+      return (r[0] || []).map(function(l){ l.quiz = quiz[l.id] || null; return l; });
+    });
   }
   function getProgress(enrollmentId){
     return rest("lesson_progress?select=lesson_id,score,completed_at&enrollment_id=eq." + encodeURIComponent(enrollmentId));
@@ -1000,6 +1011,7 @@
         (own_ ? ' <button class="linkish fine" type="button" data-leave="' + esc(r.id) + '">' + esc(t("run_release")) + '</button>' : "");
     } else if (inOther) action = '<span class="fine">' + esc(t("run_other")) + '</span>';
     else if (full) action = '<span class="done-tag off">' + esc(t("seats_full")) + '</span>';
+    else if (isPaid(course)) action = requestLink(r.course_id, "btn-primary btn-sm");
     else action = '<button class="btn btn-primary btn-sm" type="button" data-join="' + esc(r.id) + '" data-course="' + esc(r.course_id) + '">' + esc(t("register")) + '</button>';
     return '<article class="card run">' +
       '<div class="meta"><span>' + esc(t(r.kind === "workshop" ? "kind_workshop" : "kind_course")) + '</span><span>' + esc(t("fm_" + r.format)) + '</span><span>' + esc(seatsText(r)) + '</span></div>' +
@@ -1011,6 +1023,11 @@
       (r.trainer_name ? '<p class="fine">' + esc(t("trainer_is")) + ': ' + esc(r.trainer_name) + '</p>' : "") +
       '<div class="foot">' + action + '</div>' +
     '</article>';
+  }
+  // A paid course opens only through a confirmed booking (the server refuses self-enrolment too).
+  function isPaid(c){ return !!c && Number(c.price_sar) > 0; }
+  function requestLink(courseId, cls){
+    return '<a class="btn ' + (cls || "btn-primary") + '" href="register.html?course=' + encodeURIComponent(courseId) + '">' + esc(t("paid_cta")) + '</a>';
   }
   function runContext(enrs, cohorts, courses, showCourse){
     var ctx = { mine: {}, byCourse: {}, link: {}, courses: {}, showCourse: showCourse };
@@ -1183,12 +1200,14 @@
         head("#/catalogue", t("back_cat")) + facts(course) +
         flashHtml + (withTrainer ? (runs.length ? runsBlock() : '<div class="note">' + esc(t("live_note")) + ' <a class="linkish" href="contact.html">' + esc(t("live_cta")) + '</a></div>') : "") +
         '<div id="courseMsg"></div>' +
-        '<p style="margin-bottom:26px"><button class="btn btn-primary" type="button" id="enrolBtn">' + esc(t("enrol_now")) + '</button></p>' +
+        (isPaid(course)
+          ? '<div class="note" style="margin-bottom:14px">' + esc(t("paid_note")) + '</div><p style="margin-bottom:26px">' + requestLink(courseId) + '</p>'
+          : '<p style="margin-bottom:26px"><button class="btn btn-primary" type="button" id="enrolBtn">' + esc(t("enrol_now")) + '</button></p>') +
         (lessons.length
           ? '<div class="toc" style="max-width:640px;position:static"><h2>' + esc(t("preview_lessons")) + ' · ' + lessons.length + '</h2>' + outline(courseId, lessons, modules, {}, true) + '</div>'
           : "")
       );
-      el("enrolBtn").addEventListener("click", async function(){
+      if (el("enrolBtn")) el("enrolBtn").addEventListener("click", async function(){
         var b = el("enrolBtn"); b.disabled = true; b.textContent = t("enrolling");
         try { await enrol(courseId); render(); }
         catch (err) {
@@ -1574,10 +1593,10 @@
       }
       var v = quizVerdict(res, PASS_MARK);
 
-      // After a pass every right answer is shown. After a miss only the reader's own answers are
-      // marked, so a second try is still a test.
+      // After a pass every right answer is shown. After a miss the server sends only the score, not the
+      // answer key, so a second try is still a test.
       clearMarks();
-      qs.forEach(function(q, qi){
+      if (v.passed) qs.forEach(function(q, qi){
         var block = host.querySelector('[data-q="' + qi + '"]');
         var correct = v.key[qi];
         block.querySelectorAll(".opt").forEach(function(o){
