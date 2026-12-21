@@ -465,9 +465,18 @@
   function getEnrollments(){
     return rest("enrollments?select=id,course_id,cohort_id,org_id,status,progress_pct,score,assigned_by,enrolled_at,completed_at" + own("user_id") + "&order=enrolled_at.desc");
   }
+  // Lessons come without their quiz; the questions come from the server without the answers
+  // (lesson_quizzes), so the answer key never reaches the browser.
   function getLessons(courseId){
-    return rest("lessons?select=id,course_id,module_id,title_en,title_ar,kind,body_en,body_ar,media_url,duration_min,quiz,sort_order&course_id=eq." +
-      encodeURIComponent(courseId) + "&order=sort_order");
+    return Promise.all([
+      rest("lesson_outline?select=id,course_id,module_id,title_en,title_ar,kind,body_en,body_ar,media_url,duration_min,sort_order&course_id=eq." +
+        encodeURIComponent(courseId) + "&order=sort_order"),
+      rest("rpc/lesson_quizzes", { method: "POST", body: { p_course: courseId } }).catch(function(){ return []; })
+    ]).then(function(r){
+      var quiz = {};
+      (r[1] || []).forEach(function(q){ quiz[q.id] = q.quiz; });
+      return (r[0] || []).map(function(l){ l.quiz = quiz[l.id] || null; return l; });
+    });
   }
   function getProgress(enrollmentId){
     return rest("lesson_progress?select=lesson_id,score,completed_at&enrollment_id=eq." + encodeURIComponent(enrollmentId));
@@ -1574,10 +1583,10 @@
       }
       var v = quizVerdict(res, PASS_MARK);
 
-      // After a pass every right answer is shown. After a miss only the reader's own answers are
-      // marked, so a second try is still a test.
+      // After a pass every right answer is shown. After a miss the server sends only the score, not the
+      // answer key, so a second try is still a test.
       clearMarks();
-      qs.forEach(function(q, qi){
+      if (v.passed) qs.forEach(function(q, qi){
         var block = host.querySelector('[data-q="' + qi + '"]');
         var correct = v.key[qi];
         block.querySelectorAll(".opt").forEach(function(o){
