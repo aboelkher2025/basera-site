@@ -996,6 +996,8 @@ a.crow:hover{background:var(--tint)}
 .form [aria-invalid=true],.steps-form [aria-invalid=true]{animation:shake .38s var(--ease)}
 .field-err{animation:list-in .25s var(--ease-out) both}
 .form-ok,.form-err{border-radius:var(--r-lg);padding:14px 16px}
+/* Brought into view after sending: clear of the header that stays at the top. */
+.form-ok,.form-err{scroll-margin:140px 0 24px}
 .form-ok.show,.form-err.show,.verify-result.ok,.verify-result.no{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;animation:pop-in .45s var(--ease-out) both}
 .form-ok.show::before,.form-err.show::before,.verify-result.ok::before,.verify-result.no::before{content:"\2713";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:600;font-size:15px;line-height:1;animation:tick-in .5s var(--ease-out) .15s both}
 .form-err.show::before,.verify-result.no::before{content:"!";background:var(--bad)}
