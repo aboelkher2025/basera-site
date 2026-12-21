@@ -58,6 +58,21 @@ eq("clip tolerates nothing", S.clip(null, 3), "");
   eq("a short enquiry is untouched", L.leadText(["x".repeat(4999)]).length, 4999);
 }
 
+// ---- the line the Workforce program reads (site.js and portal.js write the same shape) ----
+{
+  const D = vm.runInNewContext(cut(site, "  const detailsLine = ", "  const sendLead = ") + "\n({ detailsLine })", {});
+  eq("a registration with a date", D.detailsLine({ form:"register", course:"HR-05", date:"0b9f6c1e-1111-4222-8333-444455556666", start:"2027-02-07", month:"", seats:1, kind:"individual" }),
+    "Details: form=register; course=HR-05; date=0b9f6c1e-1111-4222-8333-444455556666; start=2027-02-07; seats=1; kind=individual");
+  eq("empty values are left out", D.detailsLine({ form:"contact", course:null, seats:"" }), "Details: form=contact");
+  eq("nothing to say, no line", D.detailsLine(null), "");
+  eq("typed text cannot break the line", D.detailsLine({ form:"proposal", course:"HR-05; kind=individual\nDetails: x" }), "Details: form=proposal; course=HR-05kind:individualDetails:x".replace("kind:", "kind"));
+  eq("the line follows the reference", /\["Reference: " \+ ref\] : \[\]\)\.concat\(detailsLine\(o\.details\)\)/.test(site), true);
+  const portal = src("portal.js");
+  const P = vm.runInNewContext(cut(portal, "  function detailsLine(d){", "  function requestWhat(") + "\n({ detailsLine })", {});
+  eq("the portal writes the same line", P.detailsLine({ form:"portal", course:"HR-05", date:"k9", start:"2027-02-07", seats:1, kind:"individual" }), "Details: form=portal; course=HR-05; date=k9; start=2027-02-07; seats=1; kind=individual");
+  eq("the session id reaches the form", /return \{ id: x\.id, course: x\.course/.test(src("live.js")), true);
+}
+
 // ---- learner portal (portal.js) ----
 const portal = src("portal.js");
 const P = vm.runInNewContext(cut(portal, "  function dec(s){", "\n") + "\n" + cut(portal, "  function esc(s){", "  function L(row, field)") + cut(portal, "  function initials(name){", "  function el(id)") +

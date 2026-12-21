@@ -306,6 +306,7 @@
       table = "lessons";
       var strip = true;
     }
+    if (table === "leads" && !F.leads) F.leads = [];
     if (!F[table]) return err(404, "relation " + table + " does not exist");
     var filters = [], order = null, limit = 0;
     qs.split("&").forEach(function(kv){
@@ -329,6 +330,10 @@
       if (F.enrollments.some(function(x){ return x.user_id === uid2 && x.course_id === body.course_id; })) return err(409, "duplicate key value");
       var row = { id:"e-new" + F.enrollments.length, user_id:uid2, course_id:body.course_id, cohort_id:null, org_id:prof(uid2).org_id, status:"active", progress_pct:0, score:null, enrolled_at:at(0), completed_at:null };
       F.enrollments.unshift(row); return ok([row], 201);
+    }
+    if (m === "POST" && table === "leads") {   // anyone may send an enquiry; nobody but staff reads them back
+      if (!body.name || !body.email || (body.status && body.status !== "new")) return err(403, "new row violates row-level security policy");
+      (window.SENT_LEADS = window.SENT_LEADS || []).push(body); return ok(null, 201);
     }
     if (m === "POST" && table === "cohort_form_responses") {
       var fm = F.cohort_forms.filter(function(f){ return f.id === body.form_id; })[0];

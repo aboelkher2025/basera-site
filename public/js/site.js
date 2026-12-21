@@ -19,7 +19,7 @@
   // text lives in the markup and is captured the first time it is replaced.
   // ---------------------------------------------------------------
   const EN = {
-    hf3_v:"Arabic or English", br_h:"The 2027 course profile", br_p:"All 59 courses in one PDF, with the duration, level and open-seat price of each. Leave your details and the download starts straight away.", br_ok:"Thank you. Your download has started.", br_open:"Open the PDF", hq_title:"Quick answers", hq_all:"All questions and answers", hq_back:"Other questions", cf_format:"Format", cf_format_v:"Classroom or live online", cf_city:"City", cf_next:"Next date", cf_ask:"On request",
+    hf3_v:"Arabic or English", br_h:"The 2027 course profile", br_p:"All 59 courses in one PDF, with the duration, level and open-seat price of each. Leave your details and the download starts straight away.", br_ok:"Thank you. Your download has started. Nothing else is needed: write to us when you would like dates or an offer.", br_open:"Open the PDF", hq_title:"Quick answers", hq_all:"All questions and answers", hq_back:"Other questions", cf_format:"Format", cf_format_v:"Classroom or live online", cf_city:"City", cf_next:"Next date", cf_ask:"On request",
     // The quick answers in the help card: the same words as faq.html (tests/unit.mjs compares them).
     q1:"How do I book a course?", a1:"Individuals choose a course in the catalogue and use Register now on its page. Small companies buy seats in a shared cohort. Companies start with a diagnosis, a skills-gap analysis that produces the programme plan. In every case the contact form reaches a person.", q2:"How is training delivered?", a2:"In the classroom, live online or blended. In-house courses run for one company, open courses are for individuals, and shared cohorts bring small companies together.", q4:"How are prices set?", a4:"Prices are in Saudi riyals, before VAT. Open-seat prices are per person. In-house prices are per training day for one group and are confirmed after the diagnosis. The prices shown are indicative for 2027.", q9:"How long are the courses?", a9:"From one day to five. Exam-preparation courses follow the qualification route, and the PMP course is 35 contact hours. Each course page gives the duration.", q11:"Do you tailor courses for one company?", a11:"Yes. After the diagnosis we adapt the course to your policies, systems and vocabulary, and durations may be adjusted to the group.",
     brand:"Bassera", brand_sub:"Training and consulting", skip:"Skip to content",
@@ -80,7 +80,14 @@
     v_month:"Choose this month or a later one, in the form YYYY-MM.", rg_max:"You can list up to 20 participants here. For a larger group, ask for an in-house course:",
     v_need:"This field is needed.", v_check:"Please tick this box to continue.", v_email:"Enter an email address like name@company.com.", v_phone:"Enter a phone number, digits only, with the country code if outside Saudi Arabia.",
     v_number:"Enter a number in the allowed range.", v_fix:"Please check this field.", l_ref:"Your reference", l_wait:"You have sent several enquiries in the last hour. Please wait a little before sending another.",
-    q_ok:"Sent. We will be in touch within two working days.", q_err:"It did not go through. Check your connection and try again, or email us directly.",
+    q_ok:"Sent. A coordinator will reply within two working days.",
+    nx_enq:"We received your enquiry. A coordinator will reply by email within two working days.",
+    nx_enq_about:"We received your enquiry about {what}. A coordinator will reply by email within two working days.",
+    nx_call:"We received your request. A coordinator will call you within two working days, Sunday to Thursday.",
+    nx_reg:"We received your registration for {what}. A coordinator will reply within two working days with the next dates and the offer. Your seat is confirmed after payment.",
+    nx_reg_held:"We received your registration for {what}. A seat is held for you on this date while places remain. A coordinator will reply within two working days with the offer. Your seat is confirmed after payment.",
+    nx_reg_many:"We received your registration of {n} people for {what}. A coordinator will reply within two working days with the offer for your group. Seats are confirmed after payment.",
+    nx_prop:"We received your in-house request for {what}. A coordinator will reply within two working days to agree the details, then send the written proposal.", q_err:"It did not go through. Check your connection and try again, or email us directly.",
     r_first:"First name", r_last:"Last name", r_title:"Job title", r_email:"Email", r_remove:"Remove", r_participant:"Participant",
     r_pick:"Choose a course", r_other:"A topic that is not in the catalogue",
     nm_courses:"Courses in the catalogue", nm_fields:"Core fields", nm_cert:"Exam-preparation courses", nm_levels:"Levels, Foundation to Executive", nm_formats:"Ways to attend", nm_langs:"Languages of delivery",
@@ -469,7 +476,7 @@
     });
     const bf = $("#brochureForm");
     if (bf) wireForm(bf, () => ({
-      name:val(bf, "name"), email:val(bf, "email"), interest:"Brochure: 2027 Course Profile",
+      name:val(bf, "name"), email:val(bf, "email"), interest:"Brochure: 2027 Course Profile", details:{ form:"brochure" }, done:{ k:"brochure" },
       lines:[val(bf, "phone") && "Phone: " + val(bf, "phone"), "Asked for on the page: " + (PAGE || "home")]
     }), () => { const a = document.createElement("a"); a.href = PROFILE_PDF; a.download = ""; a.hidden = true; document.body.appendChild(a); a.click(); document.body.removeChild(a); });
     if ($("#paletteBtn")) {
@@ -540,7 +547,30 @@
   const leadText = lines => { const s = (lines || []).filter(Boolean).join("\n"); return s.length > 5000 ? s.slice(0, 5000 - CUT_NOTE.length) + CUT_NOTE : s; };
   // A short reference the sender can quote when they follow up. It is written into the enquiry text, so staff can search for it.
   const makeRef = () => "BSR-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const sendLead = (o, ref) => sbPost("leads", { name:clip(o.name, 200), company:o.company ? clip(o.company, 200) : null, email:clip(o.email, 320), interest:clip(o.interest, 300), message:leadText((ref ? ["Reference: " + ref] : []).concat(o.lines || [])), source:"site" });
+  // One line the Bassera Workforce program reads, so the enquiry opens with the course, the date, the number of people and
+  // company or individual already filled in. Only letters, digits and - _ . : pass, so nothing typed can break the line.
+  const detailsLine = d => {
+    if (!d) return "";
+    const parts = ["form", "course", "date", "start", "month", "seats", "kind"].map(k => { const v = String(d[k] == null ? "" : d[k]).replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, 40); return v ? k + "=" + v : ""; }).filter(Boolean);
+    return parts.length ? "Details: " + parts.join("; ") : "";
+  };
+  const sendLead = (o, ref) => sbPost("leads", { name:clip(o.name, 200), company:o.company ? clip(o.company, 200) : null, email:clip(o.email, 320), interest:clip(o.interest, 300), message:leadText((ref ? ["Reference: " + ref] : []).concat(detailsLine(o.details)).concat(o.lines || [])), source:"site" });
+  // What happens next, said after a form is sent: what was received, who replies and when, and what confirms a seat.
+  // Written again after a language switch. d: { k, course, date (a session), n, topic }
+  function nextText(d){
+    const c = d.course && course(d.course), name = c ? c[LANG].t : (d.topic || ""), when = d.date ? dateRange(d.date) : "";
+    const what = [name, when].filter(Boolean).join(sep());
+    if (d.k === "register") return fill(t(d.n > 1 ? "nx_reg_many" : when ? "nx_reg_held" : "nx_reg"), { what:what, n:d.n });
+    if (d.k === "proposal") return fill(t("nx_prop"), { what:what });
+    if (d.k === "callback") return t("nx_call");
+    if (d.k === "brochure") return t("br_ok");
+    return what ? fill(t("nx_enq_about"), { what:what }) : t("nx_enq");
+  }
+  function sayDone(form){
+    const ok = $(".form-ok", form), d = form._done; if (!ok) return;
+    if (d && d.k !== "brochure") ok.textContent = nextText(d);
+    if (form.dataset.ref) refTag(ok, form.dataset.ref);
+  }
   const LIMIT = { name:120, company:160, email:254, phone:24, msg:2000 };
   // At most five enquiries an hour from one browser: enough for a person, not for a script left running.
   const mayType = () => { try { const now = Date.now(), log = JSON.parse(localStorage.getItem("basera_sent") || "[]").filter(x => now - x < 36e5); return log.length < 5 ? log : null; } catch(e){ return []; } };
@@ -588,11 +618,11 @@
       if (trap.value) { ok.classList.add("show"); form.reset(); return; }
       if (!log) { wait.textContent = t("l_wait"); wait.classList.add("show"); return; }
       btn.disabled = true; btn.classList.add("busy");
-      const ref = makeRef();
-      sendLead(build(), ref)
+      const ref = makeRef(), o = build();
+      sendLead(o, ref)
         .then(() => {
           noteSent(log);
-          form.dataset.ref = ref; refTag(ok, ref);
+          form.dataset.ref = ref; form._done = o.done || null; sayDone(form);
           ok.classList.add("show"); form.reset(); if (after) after(); ok.focus();
         })
         .catch(() => { err.classList.add("show"); })
@@ -605,7 +635,7 @@
     const old = $(".form-ref", ok); if (old) old.remove();
     const tag = document.createElement("small"); tag.className = "form-ref"; tag.textContent = t("l_ref") + ": " + ref; ok.appendChild(tag);
   }
-  const keepRefs = () => $$("form[data-ref]").forEach(f => { const ok = $(".form-ok", f); if (ok && ok.classList.contains("show")) refTag(ok, f.dataset.ref); });
+  const keepRefs = () => $$("form[data-ref]").forEach(f => { const ok = $(".form-ok", f); if (ok && ok.classList.contains("show")) sayDone(f); });
 
   // The two pop-up forms: a call back, and a quick enquiry. Opened by any [data-open] link.
   function openQuick(kind, code){
@@ -623,6 +653,7 @@
     wireForm(form, () => ({
       name:val(form, "name"), company:val(form, "company"), email:val(form, "email"),
       interest:(cb ? "Call me back" : "Quick enquiry") + (c ? ": " + c.code + " " + c.en.t : ""),
+      details:{ form:cb ? "callback" : "enquiry", course:c && c.code }, done:{ k:cb ? "callback" : "enquiry", course:c && c.code },
       lines:[val(form, "msg"), val(form, "phone") && "Phone: " + val(form, "phone")]
     }));
     d.onclick = e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); };
@@ -840,7 +871,7 @@
       if (!c) { sum.innerHTML = ""; return; }
       const dates = sessionsFor(c.code), pick = qs.get("date");
       sum.innerHTML = '<dl class="facts light"><div><dt>' + esc(t("c_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div><div><dt>" + esc(t("c_level")) + "</dt><dd>" + level(c) + "</dd></div><div><dt>" + esc(t("h_price")) + "</dt><dd>" + esc(price(c.p)) + "</dd></div></dl>" +
-        (dates.length ? "<h3>" + esc(t("c_dates")) + sampleTag("sessions") + '</h3><div class="dates pick">' + dates.map(s => '<label class="date"><input type="radio" name="session" value="' + esc(sessionLabelEn(s)) + '"' + (s.start === pick ? " checked" : "") + "><b>" + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span>" + "<span>" + esc(venue(s)) + "</span>" + "</label>").join("") + "</div>" : '<p class="muted">' + esc(t("c_nodates")) + "</p>");
+        (dates.length ? "<h3>" + esc(t("c_dates")) + sampleTag("sessions") + '</h3><div class="dates pick">' + dates.map(s => '<label class="date"><input type="radio" name="session" value="' + esc(sessionLabelEn(s)) + '" data-id="' + esc(s.id || "") + '" data-start="' + esc(s.start) + '"' + (s.start === pick ? " checked" : "") + "><b>" + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span>" + "<span>" + esc(venue(s)) + "</span>" + "</label>").join("") + "</div>" : '<p class="muted">' + esc(t("c_nodates")) + "</p>");
     };
     fillCourses(wanted); summary();
     $$(".person", people).forEach((p, i) => relabel(p, i));
@@ -871,8 +902,12 @@
     wireForm(form, () => {
       const c = course(cs.value), chosen = $("input[name=session]:checked", form);
       const ps = $$(".person", people).map(p => $$("input", p).map(i => i.value.trim())).filter(p => p[0] || p[1]);
-      const fmt = form.elements.format;
+      const fmt = form.elements.format, seats = ps.length || 1;
+      const picked = chosen && sessionsFor(c.code).find(s => s.start === chosen.dataset.start && (s.id || "") === chosen.dataset.id);
       return {
+        // One person on a public date is an individual booking; a group gets an offer for the company.
+        details:{ form:"register", course:c.code, date:chosen && chosen.dataset.id, start:chosen && chosen.dataset.start, month:chosen ? "" : val(form, "month"), seats:seats, kind:seats > 1 ? "company" : "individual" },
+        done:{ k:"register", course:c.code, date:picked || (chosen ? { start:chosen.dataset.start } : null), n:seats },
         name:val(form, "first") + " " + val(form, "last"), company:val(form, "company"), email:val(form, "email"),
         interest:"Registration: " + c.code + " " + c.en.t,
         lines:["Attendance: " + enOf(fmt.options[fmt.selectedIndex]), val(form, "month") && "Preferred month: " + val(form, "month"), chosen && "Chosen date: " + chosen.value,
@@ -904,6 +939,7 @@
       return {
         name:val(form, "first") + " " + val(form, "last"), company:val(form, "company"), email:val(form, "email"),
         interest:"In-house proposal: " + (c ? c.code + " " + c.en.t : val(form, "topic") || "topic to be agreed"),
+        details:{ form:"proposal", course:c && c.code, seats:parseInt(latinDigits(val(form, "count")), 10) || "", kind:"company" }, done:{ k:"proposal", course:c && c.code, topic:val(form, "topic") },
         lines:[val(form, "topic") && "Topic: " + val(form, "topic"), "Location: " + val(form, "location"), "Days: " + pick("days"), "Participants: " + val(form, "count"), "Language: " + pick("language"), "Audience: " + pick("audience"),
           "Requested by: " + [val(form, "jobtitle"), val(form, "phone"), val(form, "city")].filter(Boolean).join(", "), val(form, "msg")]
       };
@@ -935,6 +971,7 @@
       const c = course(sel.value);
       return { name:val(form, "name"), company:val(form, "company"), email:val(form, "email"),
         interest:enOf(type.options[type.selectedIndex]) + (c ? ": " + c.code + " " + c.en.t : ""),
+        details:{ form:type.value === "callback" ? "callback" : "contact", course:c && c.code }, done:{ k:type.value === "callback" ? "callback" : "enquiry", course:c && c.code },
         lines:[val(form, "msg"), val(form, "phone") && "Phone: " + val(form, "phone")] };
     }, () => { sel.value = ""; callback(); });
   };
