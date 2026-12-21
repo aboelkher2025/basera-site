@@ -29,6 +29,7 @@ the live site matched the repository.
 | 13 | Company lead | Hand-issued certificates (no enrolment attached) of their own people are now visible to them | `308073b` |
 | 14 | Trainer and company lead landing | A Home page: groups and upcoming sessions for a trainer; people, enrolments, who has not started and upcoming sessions for a company lead | `308073b` |
 | 15 | Panel dialogs and phone | Tab stays inside an open dialog. On a phone the panel's page menu has its own row, so several sections show at once | this release |
+| 24 | Every signed-in persona (21 December) | Company leads enrol their own people from the panel and take back a place not yet started. Controls a role cannot use are shown as plain values. A trainer answers course room questions on the cohort page and sees the material and the evaluation results. Learners can ask a question only the trainer sees, are told what others can read, and see what is new in their course room since their last visit. The page asked for before sign-in (including Live sessions) opens after it. The panel signs out on the server and follows a sign-out in another tab. Headings in sentence case, no middle dots | this branch |
 | 20 | Visitor | Every enquiry shows a reference the sender can quote and writes it into the enquiry text, so staff can search for it | `0819134` |
 
 The database changes are in `supabase/migrations/` as `roles_c1`, `roles_c4`, `roles_c10`, `roles_c11`,
@@ -81,7 +82,7 @@ These need a decision or an outside service. None was guessed.
 
 ## Rounds not done
 
-Rounds 16 to 19 and 21 to 23 of the plan were not carried out. They are kept as the next list:
-employee list and enrol or unenrol on screen for company leads; hiding the controls a role cannot use; a printable summary on
+Rounds 16 to 19 and 21 to 23 of the plan were not carried out. Enrol and unenrol for company leads and hiding the
+controls a role cannot use were done in round 24. The rest is kept as the next list: a printable summary on
 forms; a per-form source on enquiries; reworded promises on the services and FAQ pages; the site
 recognising a signed-in person.

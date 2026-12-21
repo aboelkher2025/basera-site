@@ -600,16 +600,27 @@ window.BA = (function(){
       '<form id="f"><label for="e">Email</label><input id="e" type="email" autocomplete="username" required>' +
       '<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>' +
       '<button class="btn" type="submit" id="go">Sign in</button></form>' +
-      '<div class="foot">Learners use <a href="learn.html">the portal</a>.</div></div></div>';
+      '<div class="foot"><a href="learn.html#/reset">Forgot your password?</a>. Learners use <a href="learn.html">the portal</a>.</div></div></div>';
+    if (msg) { var em = A.el("e"); if (em && lastEmail) em.value = lastEmail; }
     A.el("f").addEventListener("submit", async function(ev){
       ev.preventDefault();
       var go = A.el("go"); go.disabled = true; go.textContent = "Signing in…";
+      lastEmail = A.el("e").value.trim();
       try {
-        saveSession(await authCall("token?grant_type=password", { email: A.el("e").value.trim(), password: A.el("p").value }));
+        saveSession(await authCall("token?grant_type=password", { email: lastEmail, password: A.el("p").value }));
         A.me = null; A.D = {};
         await A.render();
-      } catch(err){ viewSignIn(err.message || "Sign-in failed"); }
+      } catch(err){ viewSignIn(signInError(err.message)); }
     });
+  }
+  var lastEmail = "";
+  // What the sign-in server says, in plain words.
+  function signInError(m){
+    m = String(m || "");
+    if (/invalid|credential|grant/i.test(m)) return "Email or password is not correct.";
+    if (/not confirmed/i.test(m)) return "This email is not confirmed yet. Open the confirmation message, then sign in.";
+    if (/rate|too many/i.test(m)) return "Too many attempts. Please wait a few minutes and try again.";
+    return m || "Sign-in failed. Please try again.";
   }
   // Reached only by an account type with no sections at all (learner,
   // partner). Everyone else lands on their own first page instead.
@@ -624,7 +635,11 @@ window.BA = (function(){
       '<div class="foot"><button class="linkish" id="so">Sign out</button></div></div></div>';
     A.el("so").addEventListener("click", A.signOut);
   }
-  A.signOut = function(){ saveSession(null); A.me = null; A.D = {}; A.render(); };
+  // Signing out ends the session on the server too, so a copied token stops working; the portal shares this sign-in.
+  A.signOut = function(){
+    if (signedIn()) fetchT(SB_URL + "/auth/v1/logout?scope=local", { method:"POST", headers: authHeaders() }).catch(function(){});
+    saveSession(null); A.me = null; A.D = {}; A.render();
+  };
 
   // Every section names the account types that may open it. The top nav
   // and the route guard are both built from this list, so a role cannot
@@ -761,6 +776,13 @@ window.BA = (function(){
       A.render();
     });
     window.addEventListener("hashchange", A.render);
+    // Signing out (or in as someone else) in the portal or another panel tab is followed here.
+    window.addEventListener("storage", function(ev){
+      if (ev.key !== SESSION_KEY) return;
+      var was = signedIn() ? userId() : "";
+      try { A.session = JSON.parse(ev.newValue || "null"); } catch(e){ A.session = null; }
+      if ((signedIn() ? userId() : "") !== was) { A.me = null; A.D = {}; A.render(); }     // a refreshed token of the same person changes nothing
+    });
     A.render();
   };
   return A;

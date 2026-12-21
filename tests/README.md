@@ -6,9 +6,15 @@ root and open `/tests/panel-harness.html?role=super_admin` (roles: super_admin, 
 trainer, client_admin, learner, partner). It is never deployed.
 
 `portal-harness.html` does the same for the learner portal: `/tests/portal-harness.html?as=learner` (also
-`new`, `lead`, `trainer`, `admin`, `out`; add `&link=...` for an email-link sign-in). It mocks sign-in,
+`new`, `client`, `partner`, `lead`, `trainer`, `admin`, `out`; add `&link=...` for an email-link sign-in). It mocks sign-in,
 enrolments, quizzes, certificates, company codes, open live groups (`open_runs`, `join_run`,
-`leave_run`) and tracks (`enrol_track`). `window.__calls` lists the requests it saw.
+`leave_run`), tracks (`enrol_track`) and the course room: seats (`claim_seats`), material, evaluation forms and
+answers, and questions. `as=client` is a paid client whose seat is claimed on the first sign-in.
+`window.__calls` lists the requests it saw.
+
+In the panel harness a trainer and a company lead read and write only what the database rules allow them
+(an emulation of the access rules, not the rules themselves), so a control shown to a role that cannot use
+it shows up as a refusal. The cohort page of a trainer's own group shows its course room.
 
 `check.mjs` is the static test suite: `node tests/check.mjs` from the repository root. It checks that
 every script parses, every page has its basics (title, description, one h1, canonical, share image),
