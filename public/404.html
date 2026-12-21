@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-AQIq7olkcU/2cxb5hml4ZEBG32UaMIjtJrpcn6a2hEE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://brlhihishoilxyslwubj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-w4dluXD9FLsfGjKYa2RYAvss17vDxYgNOhmEfYu1614='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; font-src 'self'; connect-src 'self' https://brlhihishoilxyslwubj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#101750">
@@ -21,6 +21,7 @@ p+p{margin-top:4px}
 nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
 a{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:999px;border:1px solid #2D5BFF;background:#2D5BFF;color:#fff;font-weight:600;text-decoration:none;transition:transform .18s cubic-bezier(.16,1,.3,1),background .18s,box-shadow .18s}
 a.alt{background:#fff;color:#2347DB;border-color:#C9D4FF}
+a span{margin-inline-start:10px;padding-inline-start:10px;border-inline-start:1px solid currentColor}
 a:hover{transform:translateY(-2px);box-shadow:0 12px 22px -14px rgba(27,37,128,.9)}
 a.alt:hover{background:#E7ECFF}
 a:active{transform:scale(.97)}
@@ -40,10 +41,10 @@ a:focus-visible{outline:3px solid #2D5BFF;outline-offset:2px}
   <p>The address may be mistyped, or the page may have moved.</p>
   <p lang="ar" dir="rtl">هذه الصفحة غير موجودة. ربما كُتب العنوان خطأً أو نُقلت الصفحة.</p>
   <nav aria-label="Where to go next">
-    <a data-to="index.html" href="index.html">Home · الرئيسية</a>
-    <a class="alt" data-to="courses.html" href="courses.html">Courses · الدورات</a>
-    <a class="alt" data-to="find.html" href="find.html">Find a course · ابحث عن دورة</a>
-    <a class="alt" data-to="contact.html" href="contact.html">Contact · تواصل معنا</a>
+    <a data-to="index.html" href="index.html">Home<span lang="ar" dir="rtl">الرئيسية</span></a>
+    <a class="alt" data-to="courses.html" href="courses.html">Courses<span lang="ar" dir="rtl">الدورات</span></a>
+    <a class="alt" data-to="find.html" href="find.html">Find a course<span lang="ar" dir="rtl">ابحث عن دورة</span></a>
+    <a class="alt" data-to="contact.html" href="contact.html">Contact<span lang="ar" dir="rtl">تواصل معنا</span></a>
   </nav>
 </main>
 <script>
@@ -59,7 +60,7 @@ a:focus-visible{outline:3px solid #2D5BFF;outline-offset:2px}
     "login":"learn.html", "signin":"learn.html", "sign-in":"learn.html", "portal":"learn.html", "lms":"learn.html",
     "certificate":"verify.html", "verification":"verify.html", "booking":"register.html", "registration":"register.html",
     "jobs":"careers.html", "privacy-policy":"privacy.html", "terms-and-conditions":"terms.html", "faqs":"faq.html", "help":"faq.html" };
-  var code = /^([a-z]{2})-?(\d{2})$/.exec(last);
+  var code = /^([a-z]{2,4})-?(\d{2,3})$/.exec(last);   // course codes: HR-05, hr05, LEAD-101
   var to = MEANT[last] || (code ? "course.html?code=" + code[1].toUpperCase() + "-" + code[2] : "");
   if (to && !/[?&]from=404/.test(location.search)) { location.replace(root + to + (to.indexOf("?") < 0 ? "?" : "&") + "from=404"); return; }
   var links = document.querySelectorAll("a[data-to]");
