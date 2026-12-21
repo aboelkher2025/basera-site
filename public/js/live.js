@@ -60,7 +60,7 @@
         },
         clients: (d.clients || []).map(function (c) { return { industry: both(c.industry), names: lines(c.names) }; }).filter(function (c) { return c.names.length; }),
         testimonials: (d.testimonials || []).map(function (q) { return { quote: both(q.quote), name: both(q.name), company: both(q.company) }; }),
-        sessions: (d.sessions || []).map(function (x) { return { course: x.course, start: x.start, end: x.end || x.start, format: x.format, lang: x.lang, place: both(x.place) }; })
+        sessions: (d.sessions || []).map(function (x) { return { id: x.id, course: x.course, start: x.start, end: x.end || x.start, format: x.format, lang: x.lang, place: both(x.place) }; })
       };
     }
     return out;
