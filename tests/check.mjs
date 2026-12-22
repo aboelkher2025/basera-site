@@ -124,7 +124,42 @@ for (const [f, s] of big) fail("weight", f + " is " + Math.round(s / 1024) + " K
   }
 }
 
-// ---- 8. things only the owner can supply: reported, never a failure
+// ---- 8. nothing unused is kept, and nothing is written twice
+{
+  const js = Object.fromEntries(scripts.map(f => [path.relative(path.join(PUB, "js"), f).replace(/\\/g, "/"), read(f)]));
+  const everything = Object.values(js).join("\n") + "\n" + Object.values(html).join("\n");
+  // Names built at run time ("f-" + format, "lv_" + level): any text ending in - or _ that is joined to a value.
+  const built = new Set([...everything.matchAll(/(?<![\w-])([A-Za-z][\w-]*[-_])["'`]\s*\+|(?<![\w-])([A-Za-z][\w-]*[-_])\$\{/g)].map(m => m[1] || m[2]));
+  const isBuilt = name => [...built].some(p => name.startsWith(p));
+  const named = name => new RegExp("(?<![\\w-])" + name.replace(/[$]/g, "\\$") + "(?![\\w-])").test(everything);
+  // a. every style class is named by a page or a script
+  for (const f of fs.readdirSync(path.join(PUB, "css")).filter(f => f.endsWith(".css"))) {
+    const selectors = read(path.join(PUB, "css", f)).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}");
+    const unused = [...new Set([...selectors.matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map(m => m[1]))].filter(c => !named(c) && !isBuilt(c));
+    if (unused.length) fail("unused", "css/" + f + " has classes no page or script names: " + unused.join(" "));
+  }
+  // b. every text entry is asked for
+  const quoted = k => new RegExp("[\"'`]" + k + "[\"'`]").test(everything);
+  const block = (text, from) => { const a = text.indexOf(from), b = text.indexOf("\n  };", a); return [text.slice(a + from.length - 1, b + 4), text.slice(0, a) + text.slice(b)]; };
+  const lists = [];
+  { const [obj] = block(js["site.js"], "  const EN = {"); lists.push(["site.js EN", Object.keys(new Function("return (" + obj + ")")())]); }
+  lists.push(["i18n.js", Object.keys(AR)]);
+  { const [obj] = block(js["portal.js"], "  var T = {"); const T = new Function("return (" + obj + ")")(); lists.push(["portal.js en", Object.keys(T.en)], ["portal.js ar", Object.keys(T.ar)]); }
+  for (const [where, keys] of lists) {
+    const unused = keys.filter(k => !quoted(k) && !isBuilt(k));
+    if (unused.length) fail("unused", where + " has text no page or script asks for: " + unused.join(" "));
+  }
+  // c. the database address and its key are written once, in config.js
+  for (const [f, text] of Object.entries(js)) if (f !== "config.js" && /supabase\.co|eyJhbGci/.test(text)) fail("twice", "js/" + f + " writes out the database address or key: read it from config.js");
+  // d. no helper is declared and then never used
+  for (const [f, text] of Object.entries(js)) {
+    const names = new Set([...text.matchAll(/(?:^|\n)\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(|(?:^|\n)\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/g)].map(m => m[1] || m[2]));
+    const unused = [...names].filter(n => (everything.match(new RegExp("(?<![\\w$])" + n.replace(/[$]/g, "\\$") + "(?![\\w$])", "g")) || []).length < 2);
+    if (unused.length) fail("unused", "js/" + f + " declares and never uses: " + unused.join(" "));
+  }
+}
+
+// ---- 9. things only the owner can supply: reported, never a failure
 if (/TODO/.test(read(path.join(PUB, "js", "config.js")))) notes.push("config.js still has placeholder contact details (the email address and the phone number shown on every page)");
 for (const p of WAITING) notes.push(p + " has no content yet (content.js): hidden from menus, search engines and the sitemap");
 for (const k of ["whatsapp", "crNumber", "vatNumber"]) if (!CFG[k]) notes.push("config.js: " + k + " is empty");

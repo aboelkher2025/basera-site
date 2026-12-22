@@ -5,9 +5,9 @@
 window.BA = (function(){
   "use strict";
 
-  var SB_URL = "https://brlhihishoilxyslwubj.supabase.co";
-  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I";
-  var SESSION_KEY = "basera_session";      // shared with learn.html
+  // The session, the request helpers and the text helpers are shared with the portal (js/session.js).
+  var S = window.BASERA_SESSION, SB_URL = S.url, SESSION_KEY = S.STORE;
+  var fetchT = S.fetchT, saveSession = S.save, signedIn = S.signedIn, userId = S.userId, authHeaders = S.headers, refreshSession = S.refresh;
   var LANG_KEY    = "basera_admin_lang";
   var PORTAL_URL  = location.href.replace(/admin\.html.*$/, "learn.html");
 
@@ -46,13 +46,8 @@ window.BA = (function(){
   // Small helpers
   // ------------------------------------------------------------
   A.el  = function(id){ return document.getElementById(id); };
-  // A link with a broken %-escape must open the default page, not an error screen.
-  A.dec = function(s){ try { return decodeURIComponent(s); } catch(e){ return s; } };
-  A.esc = function(s){
-    return String(s == null ? "" : s)
-      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-  };
+  A.dec = S.dec;
+  A.esc = S.esc;
   A.L = function(row, base){
     if (!row) return "";
     return row[base + "_" + A.CLANG] || row[base + "_en"] || row[base + "_ar"] || "";
@@ -99,45 +94,12 @@ window.BA = (function(){
   // ------------------------------------------------------------
   // Session + REST — mirrors learn.html so a sign-in carries across
   // ------------------------------------------------------------
-  A.session = null;
-  try { A.session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch(e){ A.session = null; }
   A.CLANG = localStorage.getItem(LANG_KEY) || "en";
   A.me = null;
   A.D = {};
   A.out = null;
   A.params = {};
   var sortState = {};
-
-  function saveSession(s){
-    A.session = s;
-    if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-    else localStorage.removeItem(SESSION_KEY);
-  }
-  function signedIn(){ return !!(A.session && A.session.access_token); }
-  function authHeaders(){
-    return {
-      "apikey": SB_KEY,
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + (signedIn() ? A.session.access_token : SB_KEY)
-    };
-  }
-  async function refreshSession(){
-    if (!A.session || !A.session.refresh_token) return false;
-    var r = await fetchT(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
-      method:"POST", headers:{ "apikey":SB_KEY, "Content-Type":"application/json" },
-      body: JSON.stringify({ refresh_token: A.session.refresh_token })
-    });
-    if (!r.ok) { saveSession(null); return false; }
-    saveSession(await r.json());
-    return true;
-  }
-  // Every request is abandoned after 20 seconds and a lost connection is reported in plain words.
-  async function fetchT(url, opts){
-    var stop = new AbortController(), timer = setTimeout(function(){ stop.abort(); }, 20000);
-    try { return await fetch(url, Object.assign({ signal: stop.signal }, opts || {})); }
-    catch (e) { throw new Error("Could not reach the server. Check your connection and try again."); }
-    finally { clearTimeout(timer); }
-  }
 
   // The database refuses values that break its rules. Say which rule, in plain words.
   var RULES = {
@@ -170,7 +132,7 @@ window.BA = (function(){
       headers: Object.assign(authHeaders(), opts.headers || {}),
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
     });
-    if (r.status === 401 && !retried && A.session) {
+    if (r.status === 401 && !retried && S.get()) {
       if (await refreshSession()) return A.rest(path, opts, true);
       saveSession(null); A.render();
       throw new Error("Signed out");
@@ -205,7 +167,7 @@ window.BA = (function(){
     var r = await fetchT(SB_URL + "/functions/v1/" + name, {
       method:"POST", headers: authHeaders(), body: JSON.stringify(body || {})
     });
-    if (r.status === 401 && !retried && A.session && await refreshSession()) return A.fn(name, body, true);
+    if (r.status === 401 && !retried && S.get() && await refreshSession()) return A.fn(name, body, true);
     var data = await r.json().catch(function(){ return {}; });
     if (!r.ok) {
       var e = new Error(data.error || data.message || ("Function error " + r.status));
@@ -213,24 +175,6 @@ window.BA = (function(){
     }
     return data;
   };
-  async function authCall(endpoint, body){
-    var r = await fetchT(SB_URL + "/auth/v1/" + endpoint, {
-      method:"POST", headers:{ "apikey":SB_KEY, "Content-Type":"application/json" }, body: JSON.stringify(body)
-    });
-    var data = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(data.error_description || data.msg || data.message || "Sign-in failed");
-    return data;
-  }
-  function userId(){
-    try {
-      var p = A.session.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
-      var json = decodeURIComponent(atob(p).split("").map(function(c){
-        return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
-      }).join(""));
-      return JSON.parse(json).sub;
-    } catch(e){ return ""; }
-  }
-
   // ------------------------------------------------------------
   // Data — every table fetched flat and joined here. It avoids depending on PostgREST embedding.
   // The API returns at most 1,000 rows per request, so each table is read in pages until it
@@ -618,7 +562,7 @@ window.BA = (function(){
       var go = A.el("go"); go.disabled = true; go.textContent = "Signing in…";
       lastEmail = A.el("e").value.trim();
       try {
-        saveSession(await authCall("token?grant_type=password", { email: lastEmail, password: A.el("p").value }));
+        saveSession(await S.auth("token?grant_type=password", { email: lastEmail, password: A.el("p").value }, "Sign-in failed"));
         A.me = null; A.D = {};
         await A.render();
       } catch(err){ viewSignIn(signInError(err.message)); }
@@ -648,8 +592,7 @@ window.BA = (function(){
   }
   // Signing out ends the session on the server too, so a copied token stops working; the portal shares this sign-in.
   A.signOut = function(){
-    if (signedIn()) fetchT(SB_URL + "/auth/v1/logout?scope=local", { method:"POST", headers: authHeaders() }).catch(function(){});
-    saveSession(null); A.me = null; A.D = {}; A.render();
+    S.signOut(); A.me = null; A.D = {}; A.render();
   };
 
   // Every section names the account types that may open it. The top nav
@@ -791,7 +734,7 @@ window.BA = (function(){
     window.addEventListener("storage", function(ev){
       if (ev.key !== SESSION_KEY) return;
       var was = signedIn() ? userId() : "";
-      try { A.session = JSON.parse(ev.newValue || "null"); } catch(e){ A.session = null; }
+      S.adopt(ev.newValue);
       if ((signedIn() ? userId() : "") !== was) { A.me = null; A.D = {}; A.render(); }     // a refreshed token of the same person changes nothing
     });
     A.render();

@@ -2,6 +2,12 @@
    contactPhoneHref is the dial string (no spaces); contactPhone is what people read.
    Anything left empty is simply not shown. */
 window.BASERA_CONFIG = {
+  // The database behind the site. The key is the public one: it is meant to be in the page, and
+  // row-level security in the database decides what it may read or write. Named once, here.
+  backend: {
+    url: "https://brlhihishoilxyslwubj.supabase.co",
+    key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I"
+  },
   contactEmail: "hello@basera.sa",        // TODO: replace with the real address before launch
   contactPhone: "+966 50 000 0000",       // TODO: replace with the real number before launch
   contactPhoneHref: "+966500000000",

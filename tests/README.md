@@ -61,3 +61,5 @@ the database.
 
 Signed-in flows on the real backend are not covered by any of this. They were checked with
 database dry-runs that roll back, with the harness, and with a fake session over a stubbed network.
+
+`check.mjs` also keeps the code tidy: it fails when a style class, a text entry or a helper is no longer named by any page or script, and when the database address or key is written anywhere but `js/config.js`.

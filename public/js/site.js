@@ -8,8 +8,7 @@
   "use strict";
 
   const CAT = window.BASERA_CATALOGUE, CFG = window.BASERA_CONFIG || {}, AR = window.BASERA_AR || {}, CONTENT = window.BASERA_CONTENT || {};
-  const SB_URL = "https://brlhihishoilxyslwubj.supabase.co";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I"; // public anon key; row-level security protects the data
+  const SB_URL = CFG.backend.url, SB_KEY = CFG.backend.key;
   const PROFILE_PDF = "downloads/Bassera_Course_Profile.pdf";
   const PAGE = document.body.dataset.page || "";
   const qs = new URLSearchParams(location.search);
@@ -22,11 +21,10 @@
     hf3_v:"Arabic or English", br_h:"The 2027 course profile", br_p:"All 59 courses in one PDF, with the duration, level and open-seat price of each. Leave your details and the download starts straight away.", br_ok:"Thank you. Your download has started. Nothing else is needed: write to us when you would like dates or an offer.", br_open:"Open the PDF", hq_title:"Quick answers", hq_all:"All questions and answers", hq_back:"Other questions", cf_format:"Format", cf_format_v:"Classroom or live online", cf_city:"City", cf_next:"Next date", cf_ask:"On request",
     // The quick answers in the help card: the same words as faq.html (tests/unit.mjs compares them).
     q1:"How do I book a course?", a1:"Individuals choose a course in the catalogue and use Register now on its page. Small companies buy seats in a shared cohort. Companies start with a diagnosis, a skills-gap analysis that produces the programme plan. In every case the contact form reaches a person.", q2:"How is training delivered?", a2:"In the classroom, live online or blended. In-house courses run for one company, open courses are for individuals, and shared cohorts bring small companies together.", q4:"How are prices set?", a4:"Prices are in Saudi riyals, before VAT. Open-seat prices are per person. In-house prices are per training day for one group and are confirmed after the diagnosis. The prices shown are indicative for 2027.", q9:"How long are the courses?", a9:"From one day to five. Exam-preparation courses follow the qualification route, and the PMP course is 35 contact hours. Each course page gives the duration.", q11:"Do you tailor courses for one company?", a11:"Yes. After the diagnosis we adapt the course to your policies, systems and vocabulary, and durations may be adjusted to the group.",
-    brand:"Bassera", brand_sub:"Training and consulting", skip:"Skip to content",
-    util_tag:"The 2027 course profile is out: 59 courses in ten fields.",
-    u_ai:"AI courses", u_downloads:"Downloads", u_faq:"FAQ", u_verify:"Verify a certificate", u_lms:"Learner sign in",
+    brand:"Bassera", skip:"Skip to content",
+    u_downloads:"Downloads", u_verify:"Verify a certificate", u_lms:"Learner sign in",
     n_home:"Home", n_courses:"Courses", n_services:"Services", n_about:"About Us", n_more:"More", n_faq:"FAQ", n_contact:"Contact Us",
-    n_search:"Search", n_menu:"Menu", n_new:"New",
+    n_search:"Search", n_menu:"Menu",
     m_fields:"Course fields", m_browse:"Browse", m_cats:"All categories", m_all:"All courses", m_cert:"Certification preparation",
     m_levels:"By level", m_profile:"Download the 2027 course profile",
     s_all:"All services", s_inhouse:"In-house training", s_open:"Open courses", s_cohort:"Shared cohorts for small companies",
@@ -52,7 +50,7 @@
     c_who:"Target audience", c_why:"Who it is for", c_can:"Course objectives", c_can_p:"By the end of the course, participants will be able to:",
     c_covers:"Course outline", c_fees:"Schedule and fees", c_overview:"Overview", c_cert:"Certification",
     c_method_h:"Course methodology", c_method:"Classroom, live online or blended, in Arabic or English with bilingual materials. A short assessment before and after the course shows what changed, and the client receives a results report.",
-    c_dur:"Duration", c_level:"Level", c_lang:"Language", c_lang_v:"Arabic or English, with bilingual materials",
+    c_dur:"Duration", c_level:"Level", c_lang:"Language",
     c_format:"Format", c_format_v:"Classroom, live online or blended",
     c_open:"Open seat", c_open_v:"from SAR {p} per person",
     c_ih:"In-house, one group", c_ih_v:"SAR {a} to {b} per training day",

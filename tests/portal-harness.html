@@ -358,7 +358,13 @@
   });
   var holder = document.createElement("div"); holder.style.display = "contents"; holder.innerHTML = doc.body.innerHTML;
   document.body.appendChild(holder);
-  var s = document.createElement("script"); s.src = "../public/js/portal.js?" + Date.now(); document.body.appendChild(s);
+  // The same scripts as learn.html, in the same order.
+  (function next(list){
+    if (!list.length) return;
+    var s = document.createElement("script"); s.src = "../public/js/" + list[0] + "?" + Date.now();
+    s.onload = function(){ next(list.slice(1)); };
+    document.body.appendChild(s);
+  })(["config.js", "session.js", "portal.js"]);
 })();
 </script>
 </body>

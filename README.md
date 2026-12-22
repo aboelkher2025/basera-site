@@ -29,7 +29,10 @@ public/                 everything that is deployed (GitHub Pages serves this fo
   css/site.css          public site: its own palette (:root), the four alternative palettes, and all motion
   css/portal.css        learner portal
   css/admin.css         control panel  (+ admin-nav.css for the role-aware top nav)
-  js/config.js          contact details and portal URL - edit here, not in markup
+  js/config.js          contact details, portal URL and the address and public key of the database - named once,
+                        here; every other script reads them from it
+  js/session.js         the signed-in session shared by the portal and the control panel: stored session, token
+                        refresh, request timeout, sign-in and sign-out calls, text escaping
   js/catalogue.js       the course catalogue, English and Arabic - edit here; every public page reads it
   js/content.js         what only Bassera can supply: team, clients, testimonials, vision/mission/values, timeline, course dates.
                         A section shows once its list has entries; open any page with ?preview=1 to see all of them with marked samples
@@ -88,7 +91,7 @@ the page is scrolled or a panel opens (`paintHead` in `js/site.js`, class `over`
 opens with one full-screen photograph, the headline at the bottom, three facts and one button.
 Sections are rounded sheets that slide over each other (`.strip`, with `--lap` as the overlap);
 the brochure band and the footer do the same on every page. The ten fields are photo cards in a
-row that scrolls, snaps and drags (`#fieldRail`); each card's picture is
+grid; each card's picture is
 `img/fields/<field code>.webp`, 640 by 800. A course page opens with a facts strip (duration,
 level, language, format, city, next date, price). The brochure band above the footer takes a name
 and an email, records the request in the leads list and starts the PDF download; it is left off
@@ -114,6 +117,33 @@ keep it cheap and polite:
 WCAG AA contrast, or if a keyframe animates anything but transform and opacity. `tests/check.mjs`
 fails if an inline script no longer matches the hash in its page's Content-Security-Policy
 (`404.html` is the one page with an inline script).
+
+## How the code is organised
+
+Three surfaces, each with its own scripts and styles, and one rule for what they share.
+
+| Surface | Pages | Scripts, in load order | Styles |
+| --- | --- | --- | --- |
+| Public site | every page except the two below | `config` `catalogue` `content` `live` `i18n` `site` | `site.css` |
+| Learner portal | `learn.html` | `frame-guard` `config` `session` `portal` | `tokens.css` `portal.css` |
+| Control panel | `admin.html` | `frame-guard` `config` `session` `admin/core` then the views, `admin/start` last | `tokens.css` `admin.css` `admin-nav.css` |
+
+- **Data files hold data, script files hold behaviour.** `config.js`, `catalogue.js`, `content.js` and `i18n.js` only
+  set one `window.BASERA_*` object each. Nothing else may set a global.
+- **One copy of anything two surfaces need.** The database address lives in `config.js`; the session lives in
+  `session.js`. A helper that only one surface uses stays in that surface's file. The one deliberate exception is
+  `detailsLine` (the line the program reads from an enquiry), which the public site and the portal each carry
+  because they share no script; `tests/unit.mjs` runs both copies against the same cases.
+- **Each script is one closed function** with its sections in the same order: variables and text, helpers, backend
+  calls, views or pages, wiring. Nothing runs at load time above the wiring section except reading stored state.
+- **Everything written into the page goes through `esc`**, and links typed by staff through `safeUrl` (portal) or
+  the checks in `live.js` (public site). Content from the database is checked for its form in `live.js` before any
+  page sees it.
+- **No build step, on purpose.** Files are served as written, so splitting a script into many small files would cost
+  a request each on the first visit. A surface is split only where a page can skip the part it does not need (the
+  panel's views are the example).
+- **Nothing unused is kept.** `tests/check.mjs` fails when a style class, a text entry or a helper is no longer
+  named by any page or script.
 
 ## Run locally
 
@@ -146,7 +176,7 @@ stamp. If a run fails, re-run it from the Actions tab or with
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261222a`, used everywhere).
+`20261222b`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.
