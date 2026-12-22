@@ -75,7 +75,7 @@ eq("clip tolerates nothing", S.clip(null, 3), "");
   const P = vm.runInNewContext(cut(portal, "  function detailsLine(d){", "  function requestWhat(") + "\n({ detailsLine })", {});
   eq("the portal writes the same line", P.detailsLine({ form:"portal", course:"HR-05", date:"k9", start:"2027-02-07", seats:1, kind:"individual" }), "Details: form=portal; course=HR-05; date=k9; start=2027-02-07; seats=1; kind=individual");
   eq("the session id reaches the form", /return \{ id: x\.id, course: x\.course/.test(src("live.js")), true);
-  eq("events from the program reach the calendar", /events: \(d\.events \|\| \[\]\)\.map/.test(src("live.js")) && /data\("events"\)/.test(src("site.js")), true);
+  eq("events from the program reach the calendar", /events: \(d\.events \|\| \[\]\)\.filter\(dated\)\.map/.test(src("live.js")) && /data\("events"\)/.test(src("site.js")), true);
   eq("the page never invents events", /events:\s*\[\s*\]/.test(src("content.js")), true);
 }
 
@@ -399,6 +399,18 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
   eq("a live course carries its field code", sh.courses.map(c => c.f), ["LEAD", "SS"]);
   eq("a course whose field is unknown is left out", sh.courses.some(c => c.code === "XX-01"), false);
   eq("hours stay hours", sh.courses[0].d, "h20");
+  // Content is checked again on the page, because it is also drawn from the copy kept in the browser.
+  const odd = LV.shape({ fields:[{ code:"HR", name_en:"HR" }, { code:'"><b>', name_en:"x" }],
+    courses:[{ code:"HR-01", field_code:"HR", level:"F", duration:"1", title_en:"ok" }, { code:'HR-1"onx', field_code:"HR", level:"F", duration:"1", title_en:"bad code" }, { code:"HR-02", field_code:"HR", level:"Z", duration:"1", title_en:"bad level" }],
+    settings:{ linkedin:{ en:"https://www.linkedin.com/company/bassera" }, x:{ en:"javascript:alert(1)" }, youtube:{ en:"http://youtube.com/x" }, instagram:{ en:'https://x.example/"><script>' } },
+    team:[{ grp:"management", name:{ en:"A" }, photo:"https://cdn.example/a.webp" }, { grp:"management", name:{ en:"B" }, photo:"javascript:alert(1)" }, { grp:"trainers", name:{ en:"C" }, photo:"img/team/c.webp" }],
+    sessions:[{ id:1, course:"HR-01", start:"2027-01-10" }, { id:2, course:"HR-01", start:'2027-01-10"><i>' }, { id:3, course:"<x>", start:"2027-01-10" }],
+    events:[{ id:1, title:{ en:"Open day" }, start:"2027-02-01" }, { id:2, title:{ en:"Bad" }, start:"soon" }] });
+  eq("only well-formed codes and levels reach the page", [odd.fields.map(f => f.code), odd.courses.map(c => c.code)], [["HR"], ["HR-01"]]);
+  eq("only https links are kept as social links", odd.config.social, { linkedin:"https://www.linkedin.com/company/bassera", x:"", youtube:"", instagram:"" });
+  eq("a photograph is an https address or a picture of the site", [odd.content.team.management.map(p => p.photo || ""), odd.content.team.trainers[0].photo], [["https://cdn.example/a.webp", ""], "img/team/c.webp"]);
+  eq("dates and events need a real day", [odd.content.sessions.map(x => x.id), odd.content.events.map(x => x.id)], [[1], [1]]);
+  eq("a catalogue with nothing usable leaves the bundled one in place", "courses" in LV.shape({ fields:[{ code:"bad code" }], courses:[{ code:"HR-01", field_code:"HR", level:"F" }] }), false);
   const F = vm.runInNewContext(cut(site, "  const field = code => ", "  const fname = ") + "\n({ fcode, fieldOf, inField, course })", { CAT:{ fields:sh.fields, courses:sh.courses.concat([{ code:"PM-01" }]) } });
   eq("a course is in the field the database says, not the one its code suggests", F.inField("SS").map(c => c.code), ["HR-99"]);
   eq("a four-letter field finds its course", F.fieldOf(F.course("lead-101")).code, "LEAD");
