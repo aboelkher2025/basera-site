@@ -61,7 +61,7 @@
     c_cert_note:"Bassera prepares participants for the exam. The certificate is issued by the awarding body, and its exam and membership fees are separate. Trademarks of awarding bodies belong to their owners.",
     c_cert_tag:"Exam preparation",
     c_dates:"Upcoming dates", c_nodates:"No dates are published for this course yet. Register your interest and we will send you the next one.",
-    fm_classroom:"Classroom", fm_online:"Live online", fm_blended:"Blended", lg_ar:"Arabic", lg_en:"English",
+    fm_classroom:"Classroom", fm_online:"Live online", fm_blended:"Blended", fm_event:"Event", cal_ask:"Ask about this event", cal_time:"Time", lg_ar:"Arabic", lg_en:"English",
     n_calendar:"Training calendar", cal_lead:"Open dates for classroom, live online and blended courses. Filter by field, format and language, then register or add a date to your calendar.",
     cb_h:"Upcoming training dates", cb_p:"The next open dates for classroom, live online and blended courses.", cb_all:"Open the full calendar",
     cal_prev:"Previous month", cal_next:"Next month", cal_today:"Today", cal_month:"Month", cal_list:"List", cal_view:"View",
@@ -1069,7 +1069,7 @@
     const range = e => dateRange(e);
     const place = e => { const p = loc(e.place); return fold(p) === fold(t("fm_" + e.format)) ? "" : p; };   // the format is shown on its own, so "Live online" is not repeated as a venue
     const seatText = e => e.seats == null ? "" : e.seats <= 0 ? t("cal_full") : e.seats === 1 ? t("cal_seat1") : t("cal_seats").replace("{n}", e.seats);
-    const FORMATS = ["classroom", "online", "blended"], LANGS = ["ar", "en"];
+    const FORMATS = ["classroom", "online", "blended", "event"], LANGS = ["ar", "en"];
 
     const chip = e => '<button type="button" class="cev f-' + esc(e.format) + (e.sample ? " smp" : "") + '" data-ev="' + esc(e.id) + '" title="' + esc(title(e) + sep() + range(e)) + '">' + esc(label(e)) + "</button>";
     function grid(){
@@ -1094,7 +1094,7 @@
         const d = new Date(e.start + "T00:00:00Z"), seats = seatText(e);
         out += '<article class="cal-row f-' + esc(e.format) + '"><div class="cal-date"><b>' + Number(e.start.slice(8)) + "</b><span>" + esc(fMon.format(d)) + "</span><small>" + esc(fWeek.format(d)) + "</small></div>" +
           '<div class="cal-main"><h4>' + (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + '<button type="button" class="linkish" data-ev="' + esc(e.id) + '">' + esc(title(e)) + "</button>" + (e.sample ? sampleTag("sessions") : "") + "</h4>" +
-          '<p class="cal-meta"><span>' + esc(range(e)) + "</span><span>" + esc(t("fm_" + e.format)) + "</span>" + (e.lang ? "<span>" + esc(t("lg_" + e.lang)) + "</span>" : "") + (place(e) ? "<span>" + esc(place(e)) + "</span>" : "") +
+          '<p class="cal-meta"><span>' + esc(range(e)) + "</span>" + (e.time ? '<span><bdi dir="ltr">' + esc(e.time) + "</bdi></span>" : "") + "<span>" + esc(t("fm_" + e.format)) + "</span>" + (e.lang ? "<span>" + esc(t("lg_" + e.lang)) + "</span>" : "") + (place(e) ? "<span>" + esc(place(e)) + "</span>" : "") +
           (e.kind === "workshop" ? '<span class="pill-w">' + esc(t("cal_workshop")) + "</span>" : "") + (seats ? '<span class="' + (e.seats <= 0 ? "full" : "") + '">' + esc(seats) + "</span>" : "") + "</p></div>" +
           '<div class="cal-act"><a class="btn btn-primary" href="' + esc(e.href) + '">' + esc(t(e.hrefKey)) + '</a><button type="button" class="btn btn-ghost" data-ics="' + esc(e.id) + '">' + esc(t("cal_ics")) + "</button></div></article>";
       });
@@ -1137,8 +1137,8 @@
     function eventDialog(e){
       const { title, place, seatText, range } = H(), seats = seatText(e);
       return '<div class="cal-dlg-in"><button type="button" class="x" data-cal="close" aria-label="' + esc(t("cal_close")) + '">&times;</button>' +
-        (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + '<h2 id="calDlgTitle">' + esc(title(e)) + "</h2>" + (e.sub && e.sub !== title(e) ? "<p>" + esc(e.sub) + "</p>" : "") +
-        "<dl><div><dt>" + esc(t("cal_dates")) + "</dt><dd>" + esc(range(e)) + "</dd></div><div><dt>" + esc(t("cal_format")) + "</dt><dd>" + esc(t("fm_" + e.format)) + "</dd></div>" +
+        (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + '<h2 id="calDlgTitle">' + esc(title(e)) + "</h2>" + (e.sub && e.sub !== title(e) ? "<p>" + esc(e.sub) + "</p>" : "") + (loc(e.about) ? "<p>" + esc(loc(e.about)) + "</p>" : "") +
+        "<dl><div><dt>" + esc(t("cal_dates")) + "</dt><dd>" + esc(range(e)) + "</dd></div>" + (e.time ? "<div><dt>" + esc(t("cal_time")) + '</dt><dd><span dir="ltr">' + esc(e.time) + "</span></dd></div>" : "") + "<div><dt>" + esc(t("cal_format")) + "</dt><dd>" + esc(t("fm_" + e.format)) + "</dd></div>" +
         (e.lang ? "<div><dt>" + esc(t("cal_language")) + "</dt><dd>" + esc(t("lg_" + e.lang)) + "</dd></div>" : "") + (place(e) ? "<div><dt>" + esc(t("cal_venue")) + "</dt><dd>" + esc(place(e)) + "</dd></div>" : "") +
         (seats ? "<div><dt>" + esc(t("cal_seats_h")) + "</dt><dd>" + esc(seats) + "</dd></div>" : "") + "</dl>" +
         '<div class="cal-dlg-act"><a class="btn btn-primary" href="' + esc(e.href) + '">' + esc(t(e.hrefKey)) + '</a><button type="button" class="btn btn-ghost" data-ics="' + esc(e.id) + '">' + esc(t("cal_ics")) + "</button>" +
@@ -1181,6 +1181,11 @@
       out.push({ id:"s-" + s.course + "-" + s.start, code:c.code, field:fcode(c), title:{ en:c.en.t, ar:c.ar.t }, start:s.start, end:s.end || s.start, format:s.format, lang:s.lang, place:s.place || null,
         href:"register.html?course=" + c.code + "&date=" + s.start, hrefKey:"cal_register", course:courseUrl(c), sample:isSample("sessions") });
     });
+    // Open days, talks and other events the team chose to show here from its own calendar.
+    (data("events") || []).forEach(x => {
+      out.push({ id:"e-" + x.id, code:"", field:"", title:x.title, start:x.start, end:x.end || x.start, format:"event", lang:null, place:x.place && (x.place.en || x.place.ar) ? x.place : null,
+        time:x.from ? x.from + (x.to ? "–" + x.to : "") : "", about:x.about || null, href:"contact.html", hrefKey:"cal_ask", course:"" });
+    });
     if (live) live.runs.forEach(r => {
       if (!r.starts_at) return;
       const co = live.courses[r.course_id] || {};
@@ -1209,7 +1214,7 @@
     box.innerHTML = list.map(e => {
       const d = new Date(e.start + "T00:00:00Z"), title = loc(e.title) || e.sub || e.code, venue = loc(e.place), seats = e.seats == null ? "" : e.seats <= 0 ? t("cal_full") : e.seats === 1 ? t("cal_seat1") : t("cal_seats").replace("{n}", e.seats);
       return '<a class="cb f-' + esc(e.format) + '" href="' + esc(e.href) + '"><span class="cb-date"><b>' + Number(e.start.slice(8)) + "</b><span>" + esc(fD.format(d).replace(/[\d\s]+/g, "")) + "</span><small>" + esc(fW.format(d)) + "</small></span>" +
-        '<span class="cb-body">' + (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + "<b>" + esc(title) + (e.sample ? sampleTag("sessions") : "") + "</b><small>" + esc([dateRange(e), t("fm_" + e.format), fold(venue) !== fold(t("fm_" + e.format)) ? venue : ""].filter(Boolean).join(sep())) + "</small>" +
+        '<span class="cb-body">' + (e.code ? '<span class="code">' + esc(e.code) + "</span>" : "") + "<b>" + esc(title) + (e.sample ? sampleTag("sessions") : "") + "</b><small>" + esc([dateRange(e), e.time || "", t("fm_" + e.format), fold(venue) !== fold(t("fm_" + e.format)) ? venue : ""].filter(Boolean).join(sep())) + "</small>" +
         (seats ? '<small class="' + (e.seats <= 0 ? "full" : "") + '">' + esc(seats) + "</small>" : "") + "</span></a>";
     }).join("");
   }

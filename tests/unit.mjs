@@ -74,6 +74,8 @@ eq("clip tolerates nothing", S.clip(null, 3), "");
   const P = vm.runInNewContext(cut(portal, "  function detailsLine(d){", "  function requestWhat(") + "\n({ detailsLine })", {});
   eq("the portal writes the same line", P.detailsLine({ form:"portal", course:"HR-05", date:"k9", start:"2027-02-07", seats:1, kind:"individual" }), "Details: form=portal; course=HR-05; date=k9; start=2027-02-07; seats=1; kind=individual");
   eq("the session id reaches the form", /return \{ id: x\.id, course: x\.course/.test(src("live.js")), true);
+  eq("events from the program reach the calendar", /events: \(d\.events \|\| \[\]\)\.map/.test(src("live.js")) && /data\("events"\)/.test(src("site.js")), true);
+  eq("the page never invents events", /events:\s*\[\s*\]/.test(src("content.js")), true);
 }
 
 // ---- learner portal (portal.js) ----
@@ -379,10 +381,11 @@ eq("the portal no longer marks a quiz itself", /q\.answer/.test(portal), false);
 // ---- the calendar and the home band send the chosen date to the registration form ----
 {
   const ev = vm.runInNewContext(cut(site, "  function calEvents(live){", "  // The portal groups are fetched") + "\ncalEvents(null)", {
-    data:() => [{ course:"HR-05", start:"2099-02-07", end:"2099-02-08", format:"classroom", lang:"ar", place:{ en:"Riyadh" } }],
+    data:key => key === "events" ? [{ id:"x1", title:{ en:"Open day" }, start:"2099-03-01", from:"16:00", to:"19:00", place:{ en:"", ar:"" } }] : [{ course:"HR-05", start:"2099-02-07", end:"2099-02-08", format:"classroom", lang:"ar", place:{ en:"Riyadh" } }],
     course:code => code === "HR-05" ? { code:"HR-05", en:{ t:"Law" }, ar:{ t:"Law" } } : null,
     fcode:c => "HR", courseUrl:c => "course.html?code=" + c.code, isSample:() => false, today:"2026-12-21", calRiyadh:null });
   eq("a published date registers with its date", ev[0].href, "register.html?course=HR-05&date=2099-02-07");
+  eq("an event sits beside the course dates, with its hours and no empty place", JSON.stringify([ev[1].id, ev[1].format, ev[1].time, ev[1].place]), JSON.stringify(["e-x1", "event", "16:00\u201319:00", null]));
 }
 
 console.log(failed ? failed + " failed, " + passed + " passed" : "unit tests: " + passed + " passed");
