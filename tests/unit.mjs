@@ -22,6 +22,7 @@ const cut = (text, from, to) => {
 // ---- catalogue search (site.js) ----
 const win = {};
 vm.runInNewContext(src("catalogue.js"), { window: win });
+vm.runInNewContext(src("config.js"), { window: win });
 const CAT = win.BASERA_CATALOGUE, site = src("site.js");
 const S = vm.runInNewContext(
   "const field = code => CAT.fields.find(f => f.code === code); const fieldOf = c => field(c.code.slice(0, 2));\n" +
@@ -78,11 +79,52 @@ eq("clip tolerates nothing", S.clip(null, 3), "");
   eq("the page never invents events", /events:\s*\[\s*\]/.test(src("content.js")), true);
 }
 
+// ---- the shared session (session.js) ----
+// The whole file runs as shipped, on a stand-in for the browser's storage. `stored` is what an earlier visit left.
+const loadSession = (stored, fetch) => {
+  const store = stored ? { basera_session: JSON.stringify(stored) } : {};
+  const ctx = {
+    window: { BASERA_CONFIG: win.BASERA_CONFIG },
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    atob: t => Buffer.from(t, "base64").toString("binary"),
+    fetch, AbortController, setTimeout, clearTimeout, TypeError, Error, JSON, Object, String,
+  };
+  vm.runInNewContext(src("session.js"), ctx);
+  return Object.assign(ctx.window.BASERA_SESSION, { store });
+};
+{
+  const none = loadSession(null);
+  eq("nobody signed in", [none.signedIn(), none.userId(), none.get()], [false, "", null]);
+  eq("requests without a session carry the public key", none.headers().Authorization, "Bearer " + win.BASERA_CONFIG.backend.key);
+  const S1 = loadSession({ access_token: "tok", refresh_token: "r" });
+  eq("a stored session signs the requests", [S1.signedIn(), S1.headers().Authorization], [true, "Bearer tok"]);
+  S1.adopt('{"access_token":"other"}');
+  eq("another tab's sign-in is taken without writing it back", [S1.get().access_token, JSON.parse(S1.store.basera_session).access_token], ["other", "tok"]);
+  S1.adopt("not json");
+  eq("a broken stored value signs out", S1.signedIn(), false);
+  S1.save({ access_token: "new" });
+  eq("saving writes the session", JSON.parse(S1.store.basera_session).access_token, "new");
+  let asked = [];
+  const S2 = loadSession({ access_token: "tok" }, async (url, o) => { asked.push([url, o.method]); return { ok: true, json: async () => ({}) }; });
+  S2.signOut();
+  eq("signing out tells the server and clears the browser", [asked.length, /\/auth\/v1\/logout\?scope=local$/.test(asked[0][0]), S2.signedIn(), "basera_session" in S2.store], [1, true, false, false]);
+  const S3 = loadSession(null, async () => { throw new Error("down"); });
+  const off = await S3.fetchT("https://x").catch(e => e);
+  eq("a lost connection is marked so the page can say so", [off.offline, off instanceof TypeError || off.name === "TypeError"], [true, true]);
+  const S4 = loadSession(null, async () => ({ ok: false, status: 400, json: async () => ({ error_description: "Invalid login credentials", error_code: "invalid_credentials" }) }));
+  const bad = await S4.auth("token?grant_type=password", {}).catch(e => e);
+  eq("a refused sign-in carries the server's words, status and code", [bad.message, bad.status, bad.code], ["Invalid login credentials", 400, "invalid_credentials"]);
+  const S5 = loadSession({ access_token: "old", refresh_token: "r" }, async () => ({ ok: false, status: 400, json: async () => ({}) }));
+  eq("a refresh that is refused signs out", [await S5.refresh(), S5.signedIn()], [false, false]);
+  for (const f of ["site.js", "live.js", "portal.js", "admin/core.js"])
+    eq(f + " takes the database address from config.js", /supabase\.co|eyJhbGci/.test(src(f)), false);
+}
+
 // ---- learner portal (portal.js) ----
 const portal = src("portal.js");
-const P = vm.runInNewContext(cut(portal, "  function dec(s){", "\n") + "\n" + cut(portal, "  function esc(s){", "  function L(row, field)") + cut(portal, "  function initials(name){", "  function el(id)") +
+const P = vm.runInNewContext("var esc = S.esc, dec = S.dec;\n" + cut(portal, "  function safeUrl(u){", "  function L(row, field)") + cut(portal, "  function initials(name){", "  function el(id)") +
   cut(portal, "  function validEmail(s){", "\n") + "\n" +
-  cut(portal, "  function quizVerdict(res, fallbackPass){", "\n  }\n") + "\n  }\n({ esc, safeUrl, initials, validEmail, quizVerdict, dec })", {});
+  cut(portal, "  function quizVerdict(res, fallbackPass){", "\n  }\n") + "\n  }\n({ esc, safeUrl, initials, validEmail, quizVerdict, dec })", { S: loadSession(null) });
 eq("https link is kept", P.safeUrl(" https://meet.example.com/x "), "https://meet.example.com/x");
 eq("script link is dropped", P.safeUrl("javascript:alert(1)"), "");
 eq("data link is dropped", P.safeUrl("data:text/html,<script>"), "");
@@ -101,8 +143,7 @@ eq("email with a space refused", P.validEmail("a b@c.com"), false);
 {
   const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
   const run = session => vm.runInNewContext(
-    "var session = " + JSON.stringify(session) + ";\n" + cut(portal, "  function uid(){", "\n  function own(column)") + "\n" +
-    cut(portal, "  function own(column){", "\n") + "\n({ uid, own })", { atob: s => Buffer.from(s, "base64").toString("binary") });
+    "var uid = S.userId;\n" + cut(portal, "  function own(column){", "\n") + "\n({ uid, own })", { S: loadSession(session), encodeURIComponent });
   const linkSession = { access_token: "h." + b64({ sub: "11111111-2222-3333-4444-555555555555", role: "authenticated" }) + ".s" };
   eq("the portal reads its id from a link session with no user object", run(linkSession).uid(), "11111111-2222-3333-4444-555555555555");
   eq("the portal id falls back to the stored user", run({ access_token: "broken", user: { id: "u-9" } }).uid(), "u-9");
@@ -126,7 +167,7 @@ eq("email with a space refused", P.validEmail("a b@c.com"), false);
     };
     const code = "var cache = {}; var session = " + (signed ? '{"access_token":"t"}' : "null") + ";\n" +
       "function signedIn(){ return !!session; } function saveSession(s){ session = s; }\n" +
-      cut(portal, "  function dec(s){", "\n") + "\n" +
+      "function dec(s){ try { return decodeURIComponent(s); } catch(e){ return s; } }\n" +
       cut(portal, "  function note(key){", "\n") + "\n" +
       cut(portal, "  function captureAuthRedirect(){", "\n  // Where to go after signing in") + "\n" +
       cut(portal, "  function wanted(){", "\n  }\n") + "\n  }\n" +

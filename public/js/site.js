@@ -8,8 +8,7 @@
   "use strict";
 
   const CAT = window.BASERA_CATALOGUE, CFG = window.BASERA_CONFIG || {}, AR = window.BASERA_AR || {}, CONTENT = window.BASERA_CONTENT || {};
-  const SB_URL = "https://brlhihishoilxyslwubj.supabase.co";
-  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I"; // public anon key; row-level security protects the data
+  const SB_URL = CFG.backend.url, SB_KEY = CFG.backend.key;
   const PROFILE_PDF = "downloads/Bassera_Course_Profile.pdf";
   const PAGE = document.body.dataset.page || "";
   const qs = new URLSearchParams(location.search);

@@ -9,8 +9,7 @@
    The bundled files stay as the fallback: with the database unreachable the site shows them, as before. */
 (function () {
   "use strict";
-  var SB_URL = "https://brlhihishoilxyslwubj.supabase.co";
-  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I";
+  var BACKEND = (window.BASERA_CONFIG || {}).backend || {}, SB_URL = BACKEND.url, SB_KEY = BACKEND.key;
   var STORE = "basera_live_v1", RELOADED = "basera_live_reloaded";
 
   var lines = function (s) { return String(s || "").split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); };

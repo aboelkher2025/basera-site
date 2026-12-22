@@ -2,11 +2,12 @@
   "use strict";
 
   // ============================================================
-  // Config — same project as index.html. The anon key is public
-  // by design; row-level security is what protects the data.
+  // Shared with the control panel: the session, the request helpers and the
+  // text helpers live in js/session.js.
   // ============================================================
-  var SB_URL = "https://brlhihishoilxyslwubj.supabase.co";
-  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I";
+  var S = window.BASERA_SESSION, SB_URL = S.url, SESSION_KEY = S.STORE;
+  var esc = S.esc, dec = S.dec, fetchT = S.fetchT, auth = S.auth;
+  var saveSession = S.save, signedIn = S.signedIn, uid = S.userId, authHeaders = S.headers, refreshSession = S.refresh;
   var PASS_MARK = 70;   // percent needed to clear a quiz lesson
 
   // ============================================================
@@ -336,13 +337,6 @@
   // ============================================================
   // Small helpers
   // ============================================================
-  // A link with a broken %-escape must open the default page, not an error screen.
-  function dec(s){ try { return decodeURIComponent(s); } catch(e){ return s; } }
-  function esc(s){
-    return String(s == null ? "" : s)
-      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-  }
   // Links typed by staff are written into the page only when they are ordinary web links.
   function safeUrl(u){ u = String(u == null ? "" : u).trim(); return /^https?:\/\//i.test(u) ? u : ""; }
   function L(row, field){                    // localised column picker
@@ -361,55 +355,9 @@
   function sep(){ return CUR === "ar" ? "، " : ", "; }
 
   // ============================================================
-  // Session — stored locally, refreshed when the token expires
+  // Requests
   // ============================================================
-  var SESSION_KEY = "basera_session";
-  var session = null;
-  try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch(e){ session = null; }
-
-  function saveSession(s){
-    session = s;
-    if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-    else localStorage.removeItem(SESSION_KEY);
-  }
-  function signedIn(){ return !!(session && session.access_token); }
-  // Whose account this is, read from the access token. A session that came from an invitation
-  // or a reset link has a token but no user object, and a company lead, a trainer or staff may
-  // read other people's rows, so every "my" request names this id.
-  function uid(){
-    try {
-      if (!session) return "";
-      var part = String(session.access_token).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-      return String(JSON.parse(atob(part + "===".slice((part.length + 3) % 4))).sub || "");
-    } catch (e) { return String((session && session.user && session.user.id) || ""); }
-  }
   function own(column){ return "&" + column + "=eq." + encodeURIComponent(uid()); }
-
-  function authHeaders(){
-    var h = { "apikey": SB_KEY, "Content-Type": "application/json" };
-    h["Authorization"] = "Bearer " + (signedIn() ? session.access_token : SB_KEY);
-    return h;
-  }
-
-  async function refreshSession(){
-    if (!session || !session.refresh_token) return false;
-    var r = await fetchT(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
-      method: "POST",
-      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh_token: session.refresh_token })
-    });
-    if (!r.ok) { saveSession(null); return false; }
-    saveSession(await r.json());
-    return true;
-  }
-
-  // Every request is abandoned after 20 seconds, so no screen waits forever on a stalled connection.
-  async function fetchT(url, opts){
-    var stop = new AbortController(), timer = setTimeout(function(){ stop.abort(); }, 20000);
-    try { return await fetch(url, Object.assign({ signal: stop.signal }, opts || {})); }
-    catch (e) { var off = new TypeError("Failed to fetch"); off.offline = true; throw off; }
-    finally { clearTimeout(timer); }
-  }
 
   // REST call with one automatic retry after a token refresh.
   async function rest(path, opts, retried){
@@ -419,7 +367,7 @@
       headers: Object.assign(authHeaders(), opts.headers || {}),
       body: opts.body ? JSON.stringify(opts.body) : undefined
     });
-    if (r.status === 401 && !retried && session) {
+    if (r.status === 401 && !retried && S.get()) {
       if (await refreshSession()) return rest(path, opts, true);
       saveSession(null);
       note("note_ended");
@@ -442,21 +390,6 @@
     if (!r.ok) {
       var e = new Error(data.error_description || data.msg || data.message || "auth error");
       e.status = r.status; e.code = data.error_code || data.code || "";
-      throw e;
-    }
-    return data;
-  }
-
-  async function auth(endpoint, body){
-    var r = await fetchT(SB_URL + "/auth/v1/" + endpoint, {
-      method: "POST",
-      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    var data = await r.json().catch(function(){ return {}; });
-    if (!r.ok) {
-      var e = new Error(data.error_description || data.msg || data.message || "auth error");
-      e.status = r.status;
       throw e;
     }
     return data;
@@ -619,7 +552,7 @@
     menuBtn.hidden = !signedIn();
     if (signedIn()) {
       var name = (cache.profile && cache.profile.full_name) ||
-                 (session.user && session.user.email) || "?";
+                 (S.get().user && S.get().user.email) || "?";
       el("avatar").textContent = initials(name);
       el("avatar").title = name;
     }
@@ -1119,7 +1052,7 @@
     var p = (await getProfile().catch(function(){ return null; })) || {};
     var company = "";
     if (p.org_id) { try { var rows = await rest("organizations?select=name&id=eq." + encodeURIComponent(p.org_id)); company = (rows && rows[0] && rows[0].name) || ""; } catch (e) { company = ""; } }
-    var email = p.email || (session && session.user && session.user.email) || "", ref = requestRef();
+    var email = p.email || (S.get() && S.get().user && S.get().user.email) || "", ref = requestRef();
     var lead = p.role === "client_admin", n = lead ? requestPeople(people) || 1 : 1;
     var lines = ["Reference: " + ref,
       detailsLine({ form:"portal", course:b.dataset.request, date:b.dataset.run, start:b.dataset.start, seats:n, kind:lead || n > 1 ? "company" : "individual" }),
@@ -2148,8 +2081,7 @@
   // Signing out ends the session on the server as well, so a copied token stops working, and
   // other open tabs (the control panel shares this sign-in) follow through the storage event.
   function signOut(){
-    if (signedIn()) fetchT(SB_URL + "/auth/v1/logout?scope=local", { method: "POST", headers: authHeaders() }).catch(function(){});
-    saveSession(null);
+    S.signOut();
     cache.profile = null; cache.courses = null;
     try { sessionStorage.removeItem("basera_next"); } catch (e) {}
     el("nav").classList.remove("open");
@@ -2161,7 +2093,7 @@
   window.addEventListener("storage", function(ev){
     if (ev.key !== SESSION_KEY) return;
     var was = uid();
-    try { session = JSON.parse(ev.newValue || "null"); } catch (e) { session = null; }
+    S.adopt(ev.newValue);
     if (uid() !== was) { cache.profile = null; cache.courses = null; render(); }
   });
   el("menuBtn").addEventListener("click", function(){
