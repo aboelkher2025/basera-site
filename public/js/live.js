@@ -60,7 +60,8 @@
         },
         clients: (d.clients || []).map(function (c) { return { industry: both(c.industry), names: lines(c.names) }; }).filter(function (c) { return c.names.length; }),
         testimonials: (d.testimonials || []).map(function (q) { return { quote: both(q.quote), name: both(q.name), company: both(q.company) }; }),
-        sessions: (d.sessions || []).map(function (x) { return { id: x.id, course: x.course, start: x.start, end: x.end || x.start, format: x.format, lang: x.lang, place: both(x.place) }; })
+        sessions: (d.sessions || []).map(function (x) { return { id: x.id, course: x.course, start: x.start, end: x.end || x.start, format: x.format, lang: x.lang, place: both(x.place) }; }),
+        events: (d.events || []).map(function (x) { return { id: x.id, title: both(x.title), about: both(x.about), start: x.start, end: x.end || x.start, from: x.from || "", to: x.to || "", place: both(x.place) }; })
       };
     }
     return out;
@@ -81,7 +82,7 @@
     var pick = function (o, keys) { var r = {}; keys.forEach(function (k) { r[k] = o[k]; }); return r; };
     return JSON.stringify([CAT.fields, (CAT.courses || []).map(function (c) { return [c.code, c.f, c.lv, c.d, c.p, c.ih, !!c.cert, c.en, c.ar]; }),
       pick(CFG, ["contactEmail", "contactPhone", "whatsapp", "address", "crNumber", "vatNumber", "social"]),
-      pick(CON, ["about", "team", "clients", "testimonials", "sessions"])]);
+      pick(CON, ["about", "team", "clients", "testimonials", "sessions", "events"])]);
   }
 
   var saved = null;

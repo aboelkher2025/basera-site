@@ -1368,6 +1368,7 @@ main{padding-bottom:calc(40px + var(--lap))}
 .f-classroom{--c:#1B2580;--bg:#E4E8FF}
 .f-online{--c:#2D5BFF;--bg:#DCE6FF}
 .f-blended{--c:#C75F00;--bg:#FFE9D2}
+.f-event{--c:#0F7B5F;--bg:#DDF3EA}
 .cmore{margin-top:3px;padding:0 6px;font-size:.76rem;color:var(--link);font-weight:600}
 .cmore:hover{text-decoration:underline}
 .cal-list{display:none}
@@ -1393,7 +1394,7 @@ main{padding-bottom:calc(40px + var(--lap))}
 .cal-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cal-note{margin-top:12px;font-size:.85rem;color:var(--ink-3)}
 .cal .linkish,.cal-dlg .linkish{background:none;border:0;padding:0;cursor:pointer}
-.cal-dlg{border:0;border-radius:var(--r-lg);padding:0;width:min(560px,92vw);box-shadow:var(--shadow-pop);color:var(--ink)}
+.cal-dlg{margin:auto;border:0;border-radius:var(--r-lg);padding:0;width:min(560px,92vw);box-shadow:var(--shadow-pop);color:var(--ink)}
 .cal-dlg::backdrop{background:rgba(var(--deep-rgb),.55)}
 .cal-dlg-in{position:relative;padding:28px 28px 24px}
 .cal-dlg h2{font-size:1.5rem;margin:6px 28px 8px 0}

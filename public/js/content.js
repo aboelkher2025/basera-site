@@ -33,5 +33,9 @@ window.BASERA_CONTENT = {
   // Course dates, shown on the course page and in the registration form:
   // { course:"HR-05", start:"2027-02-07", end:"2027-02-08", format:"classroom" | "online" | "blended",
   //   lang:"ar" | "en", place:{ en:"Riyadh", ar:"الرياض" } }
-  sessions: []
+  sessions: [],
+
+  // Events on the calendar (open days, talks): { id, title:{en,ar}, about:{en,ar}, start, end, from:"16:00", to:"19:00", place:{en,ar} }
+  // They come from the program's calendar through the database; keep this empty.
+  events: []
 };
