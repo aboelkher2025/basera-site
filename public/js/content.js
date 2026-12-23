@@ -30,6 +30,10 @@ window.BASERA_CONTENT = {
   // Publish a quote only with the person's permission.
   testimonials: [],
 
+  // Reviews on a course page: { course:"HR-05", stars:5, quote:{en,ar}, name:{en,ar}, company:{en,ar} }
+  // The rating on the course page is the average of the stars. Publish a review only with the person's permission.
+  reviews: [],
+
   // Course dates, shown on the course page and in the registration form:
   // { course:"HR-05", start:"2027-02-07", end:"2027-02-08", format:"classroom" | "online" | "blended",
   //   lang:"ar" | "en", place:{ en:"Riyadh", ar:"الرياض" } }

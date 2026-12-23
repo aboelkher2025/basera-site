@@ -12,6 +12,7 @@ window.BASERA_CONFIG = {
   contactPhone: "+966 50 000 0000",       // TODO: replace with the real number before launch
   contactPhoneHref: "+966500000000",
   whatsapp: "",                           // digits only, with country code, e.g. "9665XXXXXXXX"
+  adviser: { name:{ en:"", ar:"" }, role:{ en:"", ar:"" } },   // the person named on each course page as the course adviser
   address: { en: "", ar: "" },            // office address, shown in the footer and on the contact page
   crNumber: "",                           // commercial registration number
   vatNumber: "",                          // VAT registration number

@@ -24,36 +24,61 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/home/hero.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261223a">
-<link rel="stylesheet" href="css/site.css?v=20261223a">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261223b">
+<link rel="stylesheet" href="css/site.css?v=20261223b">
 </head>
 <body data-page="home">
 <div id="chrome-top"></div>
 
 <main id="main">
 <section class="stage" id="stage">
-  <div class="stage-photo"><img src="img/home/hero.webp" alt="" width="1920" height="1280" fetchpriority="high" decoding="async"></div>
+  <div class="stage-photo" id="stagePhotos"><img class="on" src="img/home/hero.webp" alt="" width="1920" height="1280" fetchpriority="high" decoding="async"><img src="img/home/slide-2.webp" alt="" width="1460" height="624" loading="lazy" decoding="async"><img src="img/home/slide-3.webp" alt="" width="1460" height="624" loading="lazy" decoding="async"><img src="img/home/slide-5.webp" alt="" width="1460" height="624" loading="lazy" decoding="async"></div>
   <div class="wrap stage-in">
-    <h1 data-i18n="hm_h1">Insight before impact</h1>
-    <p class="stage-lead" data-i18n="hm_lead">Training courses and consulting in Riyadh. Every programme starts from a measured gap and ends with a measured result.</p>
+    <div class="stage-banners slider" id="stageSlider" role="region" aria-roledescription="carousel" aria-label="Highlights">
+      <div class="slides" tabindex="0">
+        <div class="stage-banner"><h1 data-i18n="hm_h1">Insight before impact</h1><p class="stage-lead" data-i18n="hm_lead">Training courses and consulting in Riyadh. Every programme starts from a measured gap and ends with a measured result.</p><a class="btn btn-primary stage-cta" href="courses.html"><span data-i18n="hm_cta">Browse the courses</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <div class="stage-banner"><p class="stage-h" data-i18n="hb2_h">Train your whole team in-house</p><p class="stage-lead" data-i18n="hb2_p">The work starts with a skills-gap diagnosis, so the programme is fitted to your group before the first day.</p><a class="btn btn-primary stage-cta" href="proposal.html"><span data-i18n="a_inhouse">Request an In-House Proposal</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <div class="stage-banner"><p class="stage-h" data-i18n="hb3_h">Prepare for your professional certificate</p><p class="stage-lead" data-i18n="hb3_p">Exam preparation for the certificates of international awarding bodies, with mock exams and timed practice.</p><a class="btn btn-primary stage-cta" href="body.html"><span data-i18n="hb3_a">See the certificates</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+        <div class="stage-banner"><p class="stage-h" data-i18n="hb4_h">Find a date that suits you</p><p class="stage-lead" data-i18n="hb4_p">Classroom courses in Riyadh, live online courses and blended courses, in Arabic or English.</p><a class="btn btn-primary stage-cta" href="calendar.html"><span data-i18n="cb_all">Open the full calendar</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      </div>
+      <div class="dots"></div>
+    </div>
     <div class="stage-foot">
       <dl class="stage-facts">
         <div><dt data-i18n="hf1_k">Open courses</dt><dd data-i18n="hf1_v">59 courses in ten fields</dd></div>
         <div><dt data-i18n="hf2_k">Delivery</dt><dd data-i18n="hf2_v">Riyadh classroom, live online or in-house</dd></div>
         <div><dt data-i18n="hf3_k">Language</dt><dd data-i18n="hf3_v">Arabic or English</dd></div>
       </dl>
-      <a class="btn btn-primary stage-cta" href="courses.html"><span data-i18n="hm_cta">Browse the courses</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </div>
 </section>
 
-<section class="strip strip-paper calband" id="calBand" aria-labelledby="calBandTitle">
+<section class="strip strip-paper" id="bodies">
+  <div class="wrap">
+    <div class="strip-head">
+      <div><h2 data-i18n="ex_h">Certifications</h2><p data-i18n="ex_p">In line with its commitment to measured results, Bassera offers a number of courses that prepare professionals for the certification exams of international awarding bodies in areas like project management, human resources, cybersecurity, cloud, risk and compliance, and procurement. Bassera prepares participants for the exam; the awarding body examines and issues the certificate.</p></div>
+      <div class="calband-all"><a class="btn" href="courses.html?cert=1"><span data-i18n="ex_a">All Certification Courses</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </div>
+    <div class="wall" id="bodyWall"></div>
+  </div>
+</section>
+
+<section class="strip strip-light calband" id="calBand" aria-labelledby="calBandTitle">
   <div class="wrap">
     <div class="strip-head">
       <div><h2 id="calBandTitle" data-i18n="cb_h">Upcoming training dates</h2><p data-i18n="cb_p">The next open dates for classroom, live online and blended courses.</p></div>
       <div class="calband-all"><a class="btn btn-primary" href="calendar.html"><span data-i18n="cb_all">Open the full calendar</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </div>
     <div class="calband-list" id="calBandList" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="strip strip-paper" id="cities">
+  <div class="wrap">
+    <div class="strip-head">
+      <div><h2 data-i18n="ct_h">Courses by location</h2><p data-i18n="ct_p">Open classroom courses run in Riyadh. Live online courses can be joined from anywhere, and in-house courses run at your premises across Saudi Arabia.</p></div>
+    </div>
+    <div class="citygrid" id="cityGrid"></div>
   </div>
 </section>
 
@@ -118,21 +143,7 @@
   </div>
 </section>
 
-<section class="strip strip-paper">
-  <div class="wrap assoc">
-    <div class="assoc-text">
-      <h2 data-i18n="ex_h">Certifications</h2>
-      <p data-i18n="ex_p">In line with its commitment to measured results, Bassera offers a number of courses that prepare professionals for the certification exams of international awarding bodies in areas like project management, human resources, cybersecurity, cloud, risk and compliance, and procurement. Bassera prepares participants for the exam; the awarding body examines and issues the certificate.</p>
-      <a class="btn" href="courses.html?cert=1"><span data-i18n="ex_a">All Certification Courses</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div>
-    <div class="assoc-box slider" id="assocSlider" role="region" aria-roledescription="carousel" aria-label="Certifications">
-      <div class="slides" id="examPages" tabindex="0"></div>
-      <div class="dots"></div>
-    </div>
-  </div>
-</section>
-
-<section class="strip strip-sky quotes-strip" id="homeTestimonials" hidden>
+<section class="strip strip-light quotes-strip" id="homeTestimonials" hidden>
   <div class="wrap">
     <h2><span data-i18n="ab_testimonials">Testimonials</span><span id="homeQuotesTag"></span></h2>
     <div class="quotes-wrap">
@@ -143,14 +154,20 @@
     <p class="quotes-more"><a href="testimonials.html" data-i18n="tm_more">Looking for more Testimonials?</a></p>
   </div>
 </section>
+<section class="strip strip-paper" id="callback">
+  <div class="wrap callband">
+    <div class="callband-text"><h2 data-i18n="cbk_h">Request a call back</h2><p data-i18n="cbk_p">Leave your number and a coordinator will call you within two working days, Sunday to Thursday. If you prefer to write, the contact page takes a longer enquiry.</p><a class="btn btn-ghost" href="contact.html" data-i18n="n_contact">Contact Us</a></div>
+    <div class="callband-form" id="callbackBox"></div>
+  </div>
+</section>
 </main>
 
 <div id="chrome-foot"></div>
-<script src="js/config.js?v=20261223a"></script>
-<script src="js/catalogue.js?v=20261223a"></script>
-<script src="js/content.js?v=20261223a"></script>
-<script src="js/live.js?v=20261223a"></script>
-<script src="js/i18n.js?v=20261223a"></script>
-<script src="js/site.js?v=20261223a"></script>
+<script src="js/config.js?v=20261223b"></script>
+<script src="js/catalogue.js?v=20261223b"></script>
+<script src="js/content.js?v=20261223b"></script>
+<script src="js/live.js?v=20261223b"></script>
+<script src="js/i18n.js?v=20261223b"></script>
+<script src="js/site.js?v=20261223b"></script>
 </body>
 </html>

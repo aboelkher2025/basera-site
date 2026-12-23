@@ -18,6 +18,41 @@
   // text lives in the markup and is captured the first time it is replaced.
   // ---------------------------------------------------------------
   const EN = {
+    m_bodies:"By awarding body", m_cities:"By location", f_field:"Field", f_level:"Level", f_when:"Dates",
+    lp_field:"Course fields", lp_body:"Awarding bodies", lp_city:"Training locations",
+    lpl_field:"Ten fields. Choose one to see its courses, the certificates it prepares for and the ways to attend.",
+    lpl_body:"Bassera prepares participants for the exams of these awarding bodies. Each body examines and issues its own certificate, and its exam and membership fees are separate.",
+    lpl_city:"Open classroom courses run in Riyadh. Live online courses can be joined from anywhere, and in-house courses run at your premises across Saudi Arabia.",
+    lp_a1:"Explore the courses", lp_a2:"Build a company programme", lp_a3:"Speak to an adviser",
+    lp_body_h:"{b} exam preparation", lp_body_lead:"Courses that prepare for {x}. Bassera prepares participants for the exam; the awarding body examines and issues the certificate, and its exam and membership fees are separate.",
+    lp_city_h:"Training courses in {c}", lp_online_h:"Live online training courses",
+    lp_city_open:"Open classroom courses in {c}, with live online and in-house options. Every course starts from a measured gap and ends with a measured result.",
+    lp_city_ih:"In-house courses for companies in {c}, delivered at your premises, and live online courses that can be joined from {c}.",
+    lp_online_lead:"Courses led live by the trainer and joined from anywhere, in Arabic or English.",
+    lp_tile_open:"Open classroom courses", lp_tile_ih:"In-house for companies", lp_tile_online:"Join from anywhere",
+    lp_exams:"Certificates in this field", lp_exams_b:"Exams this page covers", lp_exam_by:"awarded by {b}",
+    lp_find:"Find your course", lp_all:"View all {n}", lp_when_any:"Any time", lp_when_30:"In the next 30 days", lp_when_90:"In the next 3 months", lp_when_999:"With a published date", lp_where_any:"Anywhere",
+    lp_dates:"Upcoming dates in {c}", lp_dates_online:"Upcoming live online dates", lp_dates_none:"No date is published here right now. Tell us what you need and we will send the next dates.",
+    lp_formats:"Ways to attend",
+    lfh_1:"Classroom", lfp_1:"Face to face with the trainer and the group, in Riyadh.",
+    lfh_2:"Live online", lfp_2:"The same course led live by the trainer, joined from anywhere.",
+    lfh_3:"Blended", lfp_3:"Classroom days joined with live online sessions.",
+    lfh_4:"In-house", lfp_4:"For one company, at your premises, fitted to your group after a diagnosis.",
+    lp_steps:"For companies", lp_steps_p:"A company programme follows four steps.",
+    lsh_1:"Diagnose", lsp_1:"A skills-gap analysis shows what the group needs.",
+    lsh_2:"Design", lsp_2:"The programme is fitted to your policies, systems and vocabulary.",
+    lsh_3:"Deliver", lsp_3:"Practitioners teach it in Arabic or English, in the classroom, live online or blended.",
+    lsh_4:"Measure", lsp_4:"A short assessment before and after, and a results report for the client.",
+    lp_qs:"Common questions", lp_more_q:"All questions and answers",
+    lpo_field:"Other fields", lpo_body:"Other awarding bodies", lpo_city:"Other locations",
+    c_modes:"How would you like to attend?", c_mode_all:"All dates", c_mode_none:"No date in this format is published for this course yet.",
+    c_suggest:"Suggest a date and location", c_suggest_msg:"I would like to suggest a date and a city for this course: ",
+    a_brochure:"Course brochure (PDF)", c_qs:"Questions",
+    cq1:"Who is this course for?", cq2:"How long is it and what does it cost?", ca2:"{d}. An open seat costs from SAR {p} per person, before VAT.",
+    cq3:"How is it delivered?", cq4:"Will I receive a certificate?", ca4:"Each Bassera certificate carries a code that anyone can check on the Verify a certificate page of this site.", cq5:"Can this course run for my company only?",
+    cq6:"How do I register?", ca6:"Use Register now on this page. A coordinator replies within two working days with the dates and the offer, and your seat is confirmed after payment.",
+    c_reviews:"Reviews", c_reviews_h:"What participants say", c_rating:"Rating", c_rating_v:"{r} out of 5", c_rating_n:"{r} out of 5, from {n} reviews",
+    c_adv_h:"Your course adviser", c_adv_p:"Ask about dates, prices or which level fits you.", c_adv_wa:"Chat on WhatsApp", c_adv_wa_msg:"Hello, I have a question about the course {c}.",
     hf3_v:"Arabic or English", br_h:"The 2027 course profile", br_p:"All 59 courses in one PDF, with the duration, level and open-seat price of each. Leave your details and the download starts straight away.", br_ok:"Thank you. Your download has started. Nothing else is needed: write to us when you would like dates or an offer.", br_open:"Open the PDF", hq_title:"Quick answers", hq_all:"All questions and answers", hq_back:"Other questions", cf_format:"Format", cf_format_v:"Classroom or live online", cf_city:"City", cf_next:"Next date", cf_ask:"On request",
     // The quick answers in the help card: the same words as faq.html (tests/unit.mjs compares them).
     q1:"How do I book a course?", a1:"Individuals choose a course in the catalogue and use Register now on its page. Small companies buy seats in a shared cohort. Companies start with a diagnosis, a skills-gap analysis that produces the programme plan. In every case the contact form reaches a person.", q2:"How is training delivered?", a2:"In the classroom, live online or blended. In-house courses run for one company, open courses are for individuals, and shared cohorts bring small companies together.", q4:"How are prices set?", a4:"Prices are in Saudi riyals, before VAT. Open-seat prices are per person. In-house prices are per training day for one group and are confirmed after the diagnosis. The prices shown are indicative for 2027.", q9:"How long are the courses?", a9:"From one day to five. Exam-preparation courses follow the qualification route, and the PMP course is 35 contact hours. Each course page gives the duration.", q11:"Do you tailor courses for one company?", a11:"Yes. After the diagnosis we adapt the course to your policies, systems and vocabulary, and durations may be adjusted to the group.",
@@ -69,7 +104,7 @@
     cal_none_a:"Ask for dates", cal_none_b:"Request an in-house programme", cal_nomatch:"Nothing matches these filters.",
     cal_seats_h:"Seats", cal_seats:"{n} seats left", cal_seat1:"1 seat left", cal_full:"Full", cal_workshop:"Workshop", cal_venue:"Venue", cal_language:"Language", cal_format:"Format", cal_dates:"Dates",
     cal_close:"Close", cal_on:"Sessions on {d}", cal_note:"Dates are Gregorian. Groups that open for sign-up in the learner portal appear here automatically.",
-    a_book:"Register Now", a_inhouse:"Request an In-House Proposal", a_enquiry:"Quick Enquiry", a_callback:"Call Me Back", a_profile:"Download Brochure", a_print:"Print this outline",
+    a_book:"Register Now", a_inhouse:"Request an In-House Proposal", a_enquiry:"Quick Enquiry", a_callback:"Call Me Back", a_profile:"Download Brochure",
     c_more:"More in this field", c_team_h:"Training a whole team?", c_team_p:"In-house delivery starts with a diagnosis, so the course is fitted to your group before the first day.",
     c_missing_h:"That course code is not in the catalogue", c_missing_p:"It may have been retired or mistyped. The full list is on the courses page.", c_missing_a:"See all courses",
     ct_any:"No particular course",
@@ -182,6 +217,7 @@
       { industry:S("Sample industry three", "قطاع نموذجي ثالث"), names:["Sample client F"] }
     ],
     testimonials: [1, 2, 3].map(i => ({ quote:S("Sample testimonial " + i + ". Replace it with a client's own words, published with their permission.", "شهادة نموذجية " + i + ". استبدلها بكلمات العميل نفسه، وتُنشر بإذنه."), name:S("Sample name", "اسم نموذجي"), company:S("Sample company", "شركة نموذجية") })),
+    reviews: [5, 5, 4].map((n, i) => ({ course:"", stars:n, quote:S("Sample review " + (i + 1) + ". Replace it with a participant's own words, published with their permission.", "تقييم نموذجي " + (i + 1) + ". استبدله بكلمات المشارك نفسه، ويُنشر بإذنه."), name:S("Sample name", "اسم نموذجي"), company:S("Sample company", "شركة نموذجية") })),
     sessions: [
       { course:"HR-05", start:"2027-02-07", end:"2027-02-08", format:"classroom", lang:"ar", place:S("Riyadh", "الرياض") },
       { course:"HR-05", start:"2027-04-11", end:"2027-04-12", format:"online", lang:"en", place:S("Live online", "مباشر عن بُعد") },
@@ -271,6 +307,57 @@
   const venue = s => { const p = loc(s.place); return fold(p) === fold(t("fm_" + s.format)) ? "" : p; };   // "Live online" is the format, not a place
   const today = new Date().toISOString().slice(0, 10);
   const sessionsFor = code => (data("sessions") || []).filter(s => s.course === code && (s.end || s.start) >= today).sort((a, b) => a.start < b.start ? -1 : 1);
+  const upcoming = () => (data("sessions") || []).filter(s => (s.end || s.start) >= today && course(s.course));
+  // Awarding bodies whose exams the catalogue prepares for, each exam with its course. Names only: a logo needs its owner's permission.
+  const BODIES = [
+    { id:"pmi", name:"PMI", full:"Project Management Institute", exams:[["PMP","PM-01"],["PgMP","PM-02"],["PfMP","PM-02"]] },
+    { id:"shrm", name:"SHRM", full:"Society for Human Resource Management", exams:[["SHRM-CP","HR-01"],["SHRM-SCP","HR-01"]] },
+    { id:"cipd", name:"CIPD", full:"Chartered Institute of Personnel and Development", exams:[["CIPD","HR-06"]] },
+    { id:"hrci", name:"HRCI", full:"HR Certification Institute", exams:[["aPHRi","HR-06"]] },
+    { id:"isc2", name:"ISC2", full:"International Information System Security Certification Consortium", exams:[["CISSP","AI-01"]] },
+    { id:"ec-council", name:"EC-Council", full:"International Council of E-Commerce Consultants", exams:[["CEH","AI-01"]] },
+    { id:"aws", name:"AWS", full:"Amazon Web Services", exams:[["AWS","AI-04"]] },
+    { id:"microsoft", name:"Microsoft", full:"Microsoft Azure", exams:[["Azure","AI-04"]] },
+    { id:"scrum", name:"Scrum", full:"Scrum Alliance, Scrum.org", exams:[["Scrum","PM-03"]] },
+    { id:"peoplecert", name:"PeopleCert", full:"PeopleCert", exams:[["PRINCE2","PM-03"]] },
+    { id:"garp", name:"GARP", full:"Global Association of Risk Professionals", exams:[["FRM","FN-01"]] },
+    { id:"acams", name:"ACAMS", full:"Association of Certified Anti-Money Laundering Specialists", exams:[["CAMS","FN-01"]] },
+    { id:"cips", name:"CIPS", full:"Chartered Institute of Procurement & Supply", exams:[["CIPS","SC-01"]] }
+  ];
+  // The catalogue is managed live: a course taken out of it drops its exams, and a body left with none drops out.
+  const liveBodies = () => BODIES.map(b => Object.assign({}, b, { exams:b.exams.filter(x => course(x[1])) })).filter(b => b.exams.length);
+  const bodyCourses = b => Array.from(new Set(b.exams.map(x => x[1]))).map(course);
+  // Where training runs. Open classroom courses are in Riyadh; the other cities are served in-house and live online.
+  const CITIES = [
+    { id:"riyadh", en:"Riyadh", ar:"الرياض", open:true },
+    { id:"jeddah", en:"Jeddah", ar:"جدة" },
+    { id:"dammam", en:"Dammam", ar:"الدمام" },
+    { id:"khobar", en:"Khobar", ar:"الخبر" },
+    { id:"online", en:"Live online", ar:"مباشر عن بُعد", online:true }
+  ];
+  // A date belongs to a city when its place names it. A classroom date with no place is in Riyadh.
+  const inCity = (s, c) => {
+    if (c.online) return s.format === "online";
+    if (s.format === "online") return false;
+    const p = fold([(s.place || {}).en, (s.place || {}).ar].filter(Boolean).join(" "));
+    return p ? p.includes(fold(c.en)) || p.includes(fold(c.ar)) : !!c.open;
+  };
+  // Courses of a list that pass the level, and that have a date in the chosen city and period when one is chosen.
+  function pickCourses(list, f){
+    const city = CITIES.find(c => c.id === f.city), need = city || f.when;
+    const ses = need ? upcoming().filter(s => (!city || inCity(s, city)) && (!f.when || s.start <= dayAdd(today, Number(f.when)))) : null;
+    return list.filter(c => (!f.level || c.lv === f.level) && (!ses || ses.some(s => s.course === c.code)));
+  }
+  const cityOptions = () => '<option value="">' + esc(t("lp_where_any")) + "</option>" + CITIES.map(c => '<option value="' + c.id + '">' + esc(loc(c)) + "</option>").join("");
+  const whenOptions = () => '<option value="">' + esc(t("lp_when_any")) + "</option>" + ["30", "90", "999"].map(w => '<option value="' + w + '">' + esc(t("lp_when_" + w)) + "</option>").join("");
+  const bodyTiles = list => (list || liveBodies()).map(b => '<a class="wtile" href="body.html?b=' + b.id + '"><b dir="ltr">' + esc(b.name) + '</b><small dir="ltr">' + esc(b.exams.map(x => x[0]).join(", ")) + "</small></a>").join("");
+  const cityTiles = () => CITIES.map(c => '<a class="ctile' + (c.open ? " ctile-main" : "") + '" href="city.html?c=' + c.id + '"><span class="ctile-ico" aria-hidden="true">' + (c.online ? ICON.globe : ICON.pin) + "</span><b>" + esc(loc(c)) + "</b><small>" + esc(t(c.online ? "lp_tile_online" : c.open ? "lp_tile_open" : "lp_tile_ih")) + "</small>" + ICON.arr + "</a>").join("");
+  const fieldCats = () => CAT.fields.map(f => '<a class="cat" href="field.html?f=' + f.code + '"><span class="code">' + f.code + "</span><h2>" + esc(fname(f)) + "</h2><p>" + esc(fblurb(f)) + "</p><small>" + esc(ncourses(inField(f.code).length)) + "</small></a>").join("");
+  // The average of the stars in a course's real reviews, or null when it has none: { r:"4.7", n:3 }.
+  function courseRating(c){
+    const list = isSample("reviews") ? [] : (data("reviews") || []).filter(r => r.course === c.code && r.stars >= 1 && r.stars <= 5);
+    return list.length ? { r:(list.reduce((a, r) => a + r.stars, 0) / list.length).toFixed(1), n:list.length } : null;
+  }
   function dateRange(s){
     const f = new Intl.DateTimeFormat(LANG === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
     const a = new Date(s.start + "T00:00:00Z"), b = s.end && s.end !== s.start ? new Date(s.end + "T00:00:00Z") : null;
@@ -361,9 +448,9 @@
         '<a class="logo" href="index.html">' + ICON.logo + ICON.logoLight + "</a>" +
         '<nav class="main" id="mainNav" aria-label="Main">' +
           '<a href="index.html" class="nav-home' + (PAGE === "home" ? ' on" aria-current="page' : "") + '">' + esc(t("n_home")) + "</a>" +
-          menu("menuCourses", "n_courses", ["courses","course","categories","find","register"].includes(PAGE),
+          menu("menuCourses", "n_courses", ["courses","course","categories","find","register","field","body","city"].includes(PAGE),
             '<div class="mega-fields"><h2>' + esc(t("m_fields")) + '</h2><div class="mega-list">' + fieldLinks + "</div></div>" +
-            '<div class="mega-side"><h2>' + esc(t("m_browse")) + "</h2>" + link("categories.html", "m_cats") + link("courses.html", "m_all") + link("courses.html?cert=1", "m_cert") + link("find.html", "s_find") + link("calendar.html", "n_calendar") +
+            '<div class="mega-side"><h2>' + esc(t("m_browse")) + "</h2>" + link("categories.html", "m_cats") + link("courses.html", "m_all") + link("courses.html?cert=1", "m_cert") + link("body.html", "m_bodies") + link("city.html", "m_cities") + link("find.html", "s_find") + link("calendar.html", "n_calendar") +
             "<h2>" + esc(t("m_levels")) + "</h2>" + ["F","P","A","E"].map(l => '<a href="courses.html?level=' + l + '">' + esc(t("lv_" + l)) + "</a>").join("") +
             '<a class="mega-pdf" href="' + PROFILE_PDF + '">' + esc(t("m_profile")) + "</a></div>", " mega") +
           menu("menuServices", "n_services", ["services","proposal","verify"].includes(PAGE),
@@ -416,12 +503,12 @@
         "</div></div>" +
         '<h2 class="foot-head"><span class="foot-ico">' + ICON.grid + "</span>" + esc(t("ft_explore")) + "</h2>" +
         '<div class="foot-cols">' +
-          "<div><h3>" + esc(t("ft_courses")) + '</h3><ul class="two-col">' + CAT.fields.map(f => '<li><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + "</a></li>").join("") + "</ul></div>" +
+          "<div><h3>" + esc(t("ft_courses")) + '</h3><ul class="two-col">' + CAT.fields.map(f => '<li><a href="field.html?f=' + f.code + '">' + esc(fname(f)) + "</a></li>").join("") + "</ul></div>" +
           "<div><h3>" + esc(t("ft_services")) + '</h3><ul class="two-col">' + SERVICES.map(s => '<li><a href="services.html#' + s[1] + '">' + esc(t(s[0])) + "</a></li>").join("") + "<li>" + link("find.html", "s_find") + "</li></ul></div>" +
           "<div><h3>" + esc(t("ft_company")) + '</h3><ul class="two-col">' + aboutLinks().concat([["contact.html","n_contact"], ["verify.html","u_verify"], ["learn.html","u_lms"]]).map(x => "<li>" + link(x[0], x[1]) + "</li>").join("") + "</ul></div>" +
         "</div>" +
       "</div>" +
-      '<div class="wrap foot-other"><b>' + esc(t("ft_other")) + "</b>" + link("faq.html", "n_faq") + link("calendar.html", "n_calendar") + link("downloads.html", "u_downloads") + link("sitemap.html", "mo_sitemap") + link("privacy.html", "ft_privacy") + link("terms.html", "ft_terms") + "</div>" +
+      '<div class="wrap foot-other"><b>' + esc(t("ft_other")) + "</b>" + link("faq.html", "n_faq") + link("calendar.html", "n_calendar") + link("body.html", "lp_body") + link("city.html", "lp_city") + link("downloads.html", "u_downloads") + link("sitemap.html", "mo_sitemap") + link("privacy.html", "ft_privacy") + link("terms.html", "ft_terms") + "</div>" +
       '<div class="foot-bar"><div class="wrap"><span>' + esc(t("ft_rights")) + "</span><span>" + esc(t("ft_marks")) + "</span>" + (social ? '<span class="foot-social">' + social + "</span>" : "") + "</div></div></footer>" +
       // floating: share this page, back to top, and the help card
       '<div class="share" role="group" aria-label="' + esc(t("sh_label")) + '">' +
@@ -518,7 +605,7 @@
     if (!e.target.closest(".has-menu")) closeMenus();
     if (!e.target.closest("#help") && $("#helpCard") && !$("#helpCard").hidden) setHelp(false);
     const opener = e.target.closest("[data-open]");
-    if (opener) { e.preventDefault(); setHelp(false); openQuick(opener.dataset.open, opener.dataset.course || ""); }
+    if (opener) { e.preventDefault(); setHelp(false); openQuick(opener.dataset.open, opener.dataset.course || "", opener.dataset.note ? t(opener.dataset.note) : ""); }
     if (e.target.closest("[data-print]")) print();
   });
   document.addEventListener("keydown", e => {
@@ -651,24 +738,31 @@
   const keepRefs = () => $$("form[data-ref]").forEach(f => { const ok = $(".form-ok", f); if (ok && ok.classList.contains("show")) sayDone(f); });
 
   // The two pop-up forms: a call back, and a quick enquiry. Opened by any [data-open] link.
-  function openQuick(kind, code){
-    const d = $("#quick"), c = course(code), cb = kind === "callback";
-    if (!d || !d.showModal) { location.href = "contact.html?type=" + (cb ? "callback" : "enquiry") + (c ? "&course=" + c.code : ""); return; }
+  // The call-back and quick-enquiry form. head is the pop-up's title row; a form on a page has its own heading beside it.
+  function quickForm(box, kind, c, head, note){
+    const cb = kind === "callback";
     const f = (name, key, type, req) => "<label><span>" + esc(t(key)) + (req ? " *" : "") + '</span><input name="' + name + '" type="' + type + '"' + (req ? " required" : "") + (type === "tel" ? ' dir="ltr" autocomplete="tel"' : "") + "></label>";
-    d.innerHTML = '<form class="form" novalidate><header><h2 id="quickTitle">' + esc(t(cb ? "a_callback" : "a_enquiry")) + '</h2><button type="button" class="x" data-close aria-label="' + esc(t("q_close")) + '">&times;</button></header>' +
+    box.innerHTML = '<form class="form" novalidate>' + (head || "") +
       (c ? '<p class="quick-course"><span class="code">' + c.code + "</span>" + esc(c[LANG].t) + "</p>" : "") +
       f("name", "q_name", "text", true) + f("company", "q_company", "text", false) + f("phone", "q_phone", "tel", cb) + f("email", "q_email", "email", !cb) +
-      (cb ? "" : "<label><span>" + esc(t("q_msg")) + ' *</span><textarea name="msg" rows="4" required></textarea></label>') +
+      (cb ? "" : "<label><span>" + esc(t("q_msg")) + ' *</span><textarea name="msg" rows="4" required>' + esc(note || "") + "</textarea></label>") +
       '<label class="check"><input type="checkbox" name="terms" required><span>' + t("q_terms") + " *</span></label>" +
       '<button class="btn btn-primary" type="submit">' + esc(t("q_send")) + "</button>" +
       '<div class="form-ok" role="status" tabindex="-1">' + esc(t("q_ok")) + '</div><div class="form-err" role="alert">' + esc(t("q_err")) + "</div></form>";
-    const form = $("form", d);
+    const form = $("form", box);
     wireForm(form, () => ({
       name:val(form, "name"), company:val(form, "company"), email:val(form, "email"),
       interest:(cb ? "Call me back" : "Quick enquiry") + (c ? ": " + c.code + " " + c.en.t : ""),
       details:{ form:cb ? "callback" : "enquiry", course:c && c.code }, done:{ k:cb ? "callback" : "enquiry", course:c && c.code },
       lines:[val(form, "msg"), val(form, "phone") && "Phone: " + val(form, "phone")]
     }));
+    return form;
+  }
+  // The two pop-up forms: a call back, and a quick enquiry. Opened by any [data-open] link; note starts the message.
+  function openQuick(kind, code, note){
+    const d = $("#quick"), c = course(code), cb = kind === "callback";
+    if (!d || !d.showModal) { location.href = "contact.html?type=" + (cb ? "callback" : "enquiry") + (c ? "&course=" + c.code : ""); return; }
+    quickForm(d, kind, c, '<header><h2 id="quickTitle">' + esc(t(cb ? "a_callback" : "a_enquiry")) + '</h2><button type="button" class="x" data-close aria-label="' + esc(t("q_close")) + '">&times;</button></header>', note);
     d.onclick = e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); };
     d.showModal();
   }
@@ -677,7 +771,6 @@
   // Pages
   // ---------------------------------------------------------------
   const pages = {};
-  const EXAMS = [["CISSP","AI-01"],["CEH","AI-01"],["AWS","AI-04"],["Azure","AI-04"],["PMP","PM-01"],["PgMP","PM-02"],["PfMP","PM-02"],["Scrum","PM-03"],["PRINCE2","PM-03"],["SHRM-CP","HR-01"],["SHRM-SCP","HR-01"],["CIPD","HR-06"],["aPHRi","HR-06"],["FRM","FN-01"],["CAMS","FN-01"],["CIPS","SC-01"]];
   const quoteCards = list => list.map(q => '<figure class="quote"><blockquote>' + esc(loc(q.quote)) + '</blockquote><span class="quote-ico" aria-hidden="true">' + ICON.quote + "</span><figcaption><b>" + esc(loc(q.name)) + "</b>" + esc(loc(q.company)) + "</figcaption></figure>").join("");
 
   // A scroll-snap carousel: one page per view, dots to jump, optional autoplay.
@@ -705,7 +798,7 @@
   }
 
   pages.home = function(){
-    $("#fieldGrid").innerHTML = CAT.fields.map(f => '<a class="fcard" href="courses.html?field=' + f.code + '" draggable="false"><img src="img/fields/' + f.code.toLowerCase() + '.webp" alt="" width="640" height="800" loading="lazy" decoding="async">' +
+    $("#fieldGrid").innerHTML = CAT.fields.map(f => '<a class="fcard" href="field.html?f=' + f.code + '" draggable="false"><img src="img/fields/' + f.code.toLowerCase() + '.webp" alt="" width="640" height="800" loading="lazy" decoding="async">' +
       '<span class="fcard-code" aria-hidden="true">' + f.code + '</span><span class="fcard-text"><b>' + esc(fname(f)) + "</b><small>" + esc(ncourses(inField(f.code).length)) + '</small></span><span class="fcard-go" aria-hidden="true">' + svg('<path d="M5 12h14M13 6l6 6-6 6"/>') + "</span></a>").join("");
     calLoad().then(calBand);
 
@@ -713,13 +806,16 @@
       .map(n => '<div class="num"><b>' + n[0] + "</b><span>" + esc(t(n[1])) + "</span></div>").join("");
     if (CFG.homeImage) $("#numbersArt").innerHTML = '<img src="' + esc(CFG.homeImage) + '" alt="" width="438" height="900" loading="lazy" decoding="async">';
 
-    // the exams the catalogue prepares for, eight to a page
-    const exam = x => '<a href="course.html?code=' + x[1] + '"><span><b>' + x[0] + "</b><small>" + esc(course(x[1])[LANG].t) + "</small></span></a>";
-    const exams = EXAMS.filter(x => course(x[1]));   // the catalogue is managed live: a course taken out of it drops its exam here
-    let pagesHtml = "";
-    for (let i = 0; i < exams.length; i += 8) pagesHtml += '<div class="assoc-page">' + exams.slice(i, i + 8).map(exam).join("") + "</div>";
-    $("#examPages").innerHTML = pagesHtml;
-    slider($("#assocSlider"));
+    $("#bodyWall").innerHTML = bodyTiles();
+    $("#cityGrid").innerHTML = cityTiles();
+    // The banners at the top: the slider turns them, and the photograph behind follows the banner in view.
+    const stage = $("#stageSlider"), photos = $$("#stagePhotos img");
+    slider(stage, 7000);
+    const paint = () => { const k = $$(".stage-banner", stage).findIndex(b => b.classList.contains("on")); photos.forEach((im, i) => im.classList.toggle("on", i === Math.max(0, k))); };
+    paint();
+    // The call-back form on the page. It is left alone once someone has typed in it or sent it.
+    const box = $("#callbackBox"), old = $("form", box);
+    if (!old || (!old.dataset.ref && !$$("input:not([type=checkbox])", old).some(el => el.value))) quickForm(box, "callback", null, "", "");
 
     const qt = data("testimonials") || [], track = $("#homeQuotes");
     $("#homeTestimonials").hidden = !qt.length;
@@ -727,13 +823,16 @@
     $("#homeQuotesTag").innerHTML = sampleTag("testimonials");
     if (pages.home.wired) return;
     pages.home.wired = true;
+    $(".slides", stage).addEventListener("scroll", paint, { passive:true });
     const step = dir => track.scrollBy({ left:dir * (document.documentElement.dir === "rtl" ? -1 : 1) * track.clientWidth });
     $("#quotesPrev").addEventListener("click", () => step(-1));
     $("#quotesNext").addEventListener("click", () => step(1));
   };
 
   pages.courses = function(){
-    const state = pages.courses.state || (pages.courses.state = { q:qs.get("q") || "", field:qs.get("field") || "", level:qs.get("level") || "", cert:qs.get("cert") === "1", view:qs.get("view") === "name" ? "name" : "field" });
+    const state = pages.courses.state || (pages.courses.state = { q:qs.get("q") || "", field:qs.get("field") || "", level:qs.get("level") || "", cert:qs.get("cert") === "1", view:qs.get("view") === "name" ? "name" : "field", city:qs.get("city") || "", when:qs.get("when") || "" });
+    if (!CITIES.some(c => c.id === state.city)) state.city = "";
+    if (!["30", "90", "999"].includes(state.when)) state.when = "";
     if (state.field && !field(state.field)) state.field = "";
     if (!LV[state.level]) state.level = "";
     const f = state.field ? field(state.field) : null;
@@ -747,10 +846,14 @@
       CAT.fields.map(x => '<a href="courses.html?field=' + x.code + '" data-field="' + x.code + '"' + (f === x ? ' class="on"' : "") + '><span class="code">' + x.code + "</span>" + esc(fname(x)) + "<small>" + inField(x.code).length + "</small></a>").join("");
     const fs = $("#fField"), ls = $("#fLevel"), q = $("#fQuery"), cb = $("#fCert");
     fs.innerHTML = fieldOptions(); ls.innerHTML = levelOptions();
+    // Location and dates filter on published dates, so they show only while there are some.
+    const cs = $("#fCity"), ws = $("#fWhen"), dated = upcoming().length > 0;
+    cs.innerHTML = cityOptions(); ws.innerHTML = whenOptions(); cs.value = state.city; ws.value = state.when;
+    $("#fCityBox").hidden = $("#fWhenBox").hidden = !dated && !state.city && !state.when;
     fs.value = state.field; ls.value = state.level; cb.checked = state.cert; if (document.activeElement !== q) q.value = state.q;
     $$("input[name=view]").forEach(r => { r.checked = r.value === state.view; });
 
-    const list = findCourses(state.q).filter(c => (!f || fcode(c) === f.code) && (!state.level || c.lv === state.level) && (!state.cert || c.cert));
+    const list = pickCourses(findCourses(state.q), state).filter(c => (!f || fcode(c) === f.code) && (!state.cert || c.cert));
     $("#listCount").textContent = ncourses(list.length);
     let html = "";
     if (!list.length) html = '<div class="empty"><p>' + esc(t("l_none")) + '</p><button class="btn btn-line" type="button" id="clearFilters">' + esc(t("l_clear")) + "</button></div>";
@@ -766,7 +869,7 @@
     pages.courses.wired = true;
     const sync = () => {
       const p = new URLSearchParams();
-      if (state.q) p.set("q", state.q); if (state.field) p.set("field", state.field); if (state.level) p.set("level", state.level); if (state.cert) p.set("cert", "1"); if (state.view === "name") p.set("view", "name");
+      if (state.q) p.set("q", state.q); if (state.field) p.set("field", state.field); if (state.level) p.set("level", state.level); if (state.cert) p.set("cert", "1"); if (state.view === "name") p.set("view", "name"); if (state.city) p.set("city", state.city); if (state.when) p.set("when", state.when);
       history.replaceState(null, "", "courses.html" + (p.toString() ? "?" + p : ""));
       pages.courses();
     };
@@ -774,6 +877,8 @@
     fs.addEventListener("change", () => { state.field = fs.value; sync(); });
     ls.addEventListener("change", () => { state.level = ls.value; sync(); });
     cb.addEventListener("change", () => { state.cert = cb.checked; sync(); });
+    cs.addEventListener("change", () => { state.city = cs.value; sync(); });
+    ws.addEventListener("change", () => { state.when = ws.value; sync(); });
     $$("input[name=view]").forEach(r => r.addEventListener("change", () => { state.view = r.value; sync(); }));
     $("#filters").addEventListener("submit", e => e.preventDefault());
     $("#fieldNav").addEventListener("click", e => {
@@ -783,12 +888,12 @@
     });
     $("#courseList").addEventListener("click", e => {
       if (!e.target.closest("#clearFilters")) return;
-      state.q = ""; state.field = ""; state.level = ""; state.cert = false; q.value = ""; sync();
+      state.q = ""; state.field = ""; state.level = ""; state.cert = false; state.city = ""; state.when = ""; q.value = ""; sync();
     });
   };
 
   pages.categories = function(){
-    $("#catGrid").innerHTML = CAT.fields.map(f => '<a class="cat" href="courses.html?field=' + f.code + '"><span class="code">' + f.code + "</span><h2>" + esc(fname(f)) + "</h2><p>" + esc(fblurb(f)) + "</p><small>" + esc(ncourses(inField(f.code).length)) + "</small></a>").join("");
+    $("#catGrid").innerHTML = fieldCats();
   };
 
   pages.course = function(){
@@ -798,12 +903,16 @@
       return;
     }
     const x = c[LANG], f = fieldOf(c), sibs = inField(f.code).filter(s => s !== c), dates = sessionsFor(c.code);
-    const active = pages.course.tab || ({ "#outline":"outline", "#certification":"certification", "#fees":"fees" }[location.hash]) || "overview";
+    // Reviews are shown once Bassera has entered some for this course; the rating is their average.
+    const reviews = (data("reviews") || []).filter(r => isSample("reviews") || r.course === c.code), stars = courseRating(c);
+    const active = pages.course.tab || ({ "#outline":"outline", "#certification":"certification", "#fees":"fees", "#questions":"questions", "#reviews":"reviews" }[location.hash]) || "overview";
+    const wa = CFG.whatsapp ? "https://wa.me/" + esc(CFG.whatsapp) + "?text=" + encodeURIComponent(fill(t("c_adv_wa_msg"), { c:c.code + " " + x.t })) : "";
+    const adviser = CFG.adviser && loc(CFG.adviser.name) ? "<p><b>" + esc(loc(CFG.adviser.name)) + "</b>" + (loc(CFG.adviser.role) ? "<br>" + esc(loc(CFG.adviser.role)) : "") + "</p>" : "";
     document.title = c.code + " " + x.t + " | " + t("brand");
     const canon = document.querySelector('link[rel="canonical"]');
     if (canon) canon.href = canon.href.split("?")[0] + "?code=" + c.code;
     const li = a => a.map(s => "<li>" + esc(s) + "</li>").join("");
-    const tabs = [["overview", "c_overview"], ["outline", "c_covers"]].concat(c.cert ? [["certification", "c_cert"]] : [], [["fees", "c_fees"]]);
+    const tabs = [["overview", "c_overview"], ["outline", "c_covers"]].concat(c.cert ? [["certification", "c_cert"]] : [], [["fees", "c_fees"], ["questions", "c_qs"]], reviews.length ? [["reviews", "c_reviews"]] : []);
     const panel = (id, body) => '<section class="panel tabpanel" id="' + id + '" role="tabpanel" aria-labelledby="tab-' + id + '"' + (id === active ? "" : " hidden") + ">" + body + "</section>";
     out.innerHTML =
       '<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">' + esc(t("bc_home")) + '</a><a href="courses.html">' + esc(t("bc_courses")) + '</a><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + '</a><span aria-current="page">' + c.code + "</span></nav>" +
@@ -812,9 +921,9 @@
         "<h1>" + esc(x.t) + "</h1>" +
         '<p class="banner-lead"><b>' + esc(t("c_why")) + "</b> " + esc(x.who) + ".</p>" +
         '<dl class="facts wide">' + [[t("c_dur"), esc(dur(c))], [t("c_level"), level(c)], [t("c_lang"), esc(t("hf3_v"))], [t("cf_format"), esc(t("cf_format_v"))], [t("cf_city"), esc(t("ft_riyadh"))],
-          [t("cf_next"), esc(dates.length ? dateRange(dates[0]) : t("cf_ask"))], [t("h_price"), esc(price(c.p))]].map(x => "<div><dt>" + esc(x[0]) + "</dt><dd>" + x[1] + "</dd></div>").join("") + "</dl>" +
+          [t("cf_next"), esc(dates.length ? dateRange(dates[0]) : t("cf_ask"))], [t("h_price"), esc(price(c.p))]].concat(stars ? [[t("c_rating"), '<span class="stars" aria-hidden="true">★</span> ' + esc(fill(t("c_rating_v"), { r:stars.r }))]] : []).map(x => "<div><dt>" + esc(x[0]) + "</dt><dd>" + x[1] + "</dd></div>").join("") + "</dl>" +
       "</header>" +
-      '<div class="actions panel"><a class="btn btn-line" href="proposal.html?course=' + c.code + '">' + esc(t("a_inhouse")) + '</a><a class="btn btn-line" href="contact.html?course=' + c.code + '" data-open="enquiry" data-course="' + c.code + '">' + esc(t("a_enquiry")) + '</a><a class="btn btn-line" href="' + PROFILE_PDF + '">' + esc(t("a_profile")) + '</a><a class="btn btn-line" href="contact.html?type=callback&course=' + c.code + '" data-open="callback" data-course="' + c.code + '">' + esc(t("a_callback")) + '</a><a class="btn btn-primary" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a></div>" +
+      '<div class="actions panel"><a class="btn btn-line" href="proposal.html?course=' + c.code + '">' + esc(t("a_inhouse")) + '</a><a class="btn btn-line" href="contact.html?course=' + c.code + '" data-open="enquiry" data-course="' + c.code + '">' + esc(t("a_enquiry")) + '</a><button class="btn btn-line" type="button" data-print>' + esc(t("a_brochure")) + '</button><a class="btn btn-line" href="contact.html?type=callback&course=' + c.code + '" data-open="callback" data-course="' + c.code + '">' + esc(t("a_callback")) + '</a><a class="btn btn-primary" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a></div>" +
       '<div class="tabs" role="tablist" aria-label="' + esc(x.t) + '">' + tabs.map(tb => '<button type="button" role="tab" id="tab-' + tb[0] + '" aria-controls="' + tb[0] + '" aria-selected="' + (tb[0] === active) + '"' + (tb[0] === active ? "" : ' tabindex="-1"') + ">" + esc(t(tb[1])) + "</button>").join("") + "</div>" +
       '<div class="course-grid"><div>' +
         panel("overview", "<h2>" + esc(t("c_method_h")) + "</h2><p>" + esc(t("c_method")) + "</p>" +
@@ -830,16 +939,35 @@
           "<div><dt>" + esc(t("c_dur")) + "</dt><dd>" + esc(dur(c)) + "</dd></div></dl>" +
           "<h2>" + esc(t("c_dates")) + sampleTag("sessions") + "</h2>" +
           (dates.length
-            ? '<div class="dates">' + dates.map((s, i) => '<div class="date"><b>' + esc(dateRange(s)) + "</b><span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span>" + "<span>" + esc(venue(s)) + "</span>" + '<a class="btn btn-dark" href="register.html?course=' + c.code + "&date=" + s.start + '">' + esc(t("a_book")) + "</a></div>").join("") + "</div>"
+            ? '<div class="modes" role="group" aria-label="' + esc(t("c_modes")) + '">' + [["all", "c_mode_all"], ["classroom", "fm_classroom"], ["online", "fm_online"], ["blended", "fm_blended"], ["inhouse", "lfh_4"]].map((m, i) => '<button type="button" data-mode="' + m[0] + '" aria-pressed="' + (i === 0) + '">' + esc(t(m[1])) + "</button>").join("") + "</div>" +
+              '<div class="dates" id="courseDates">' + dates.map(s => dateRow(s, false)).join("") + "</div>" +
+              '<p class="mode-note" id="modeNone" hidden>' + esc(t("c_mode_none")) + "</p>" +
+              '<div class="mode-note" id="modeInhouse" hidden><p>' + esc(t("c_team_p")) + '</p><a class="btn btn-dark" href="proposal.html?course=' + c.code + '">' + esc(t("a_inhouse")) + "</a></div>"
             : "<p>" + esc(t("c_nodates")) + '</p><a class="btn btn-dark" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a>") +
+          '<p class="suggest"><a href="contact.html?course=' + c.code + '" data-open="enquiry" data-course="' + c.code + '" data-note="c_suggest_msg">' + esc(t("c_suggest")) + "</a></p>" +
           '<p class="note">' + esc(t("c_note")) + "</p>") +
+        panel("questions", "<h2>" + esc(t("c_qs")) + "</h2>" + qaList([[t("cq1"), x.who + "."], [t("cq2"), fill(t("ca2"), { d:dur(c), p:money(c.p) })], [t("cq3"), t("c_method")], [t("cq4"), c.cert ? t("c_cert_note") : t("ca4")], [t("cq5"), t("c_team_p")], [t("cq6"), t("ca6")]])) +
+        (reviews.length ? panel("reviews", "<h2>" + esc(t("c_reviews_h")) + sampleTag("reviews") + "</h2>" + (stars ? '<p class="rating"><span class="stars" aria-hidden="true">★</span> ' + esc(fill(t("c_rating_n"), { r:stars.r, n:stars.n })) + "</p>" : "") + '<div class="quotes">' + quoteCards(reviews) + "</div>") : "") +
       "</div><aside>" +
+        '<section class="panel adviser"><h2>' + esc(t("c_adv_h")) + "</h2>" + adviser + "<p>" + esc(t("c_adv_p")) + "</p><ul>" +
+          (CFG.contactPhone ? '<li><a href="tel:' + esc(CFG.contactPhoneHref || CFG.contactPhone) + '" dir="ltr">' + esc(CFG.contactPhone) + "</a></li>" : "") +
+          (CFG.contactEmail ? '<li><a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></li>" : "") + "</ul>" +
+          (wa ? '<a class="btn btn-dark" href="' + wa + '" target="_blank" rel="noopener">' + esc(t("c_adv_wa")) + "</a>" : "") +
+          '<a class="btn btn-line" href="contact.html?type=callback&course=' + c.code + '" data-open="callback" data-course="' + c.code + '">' + esc(t("a_callback")) + "</a></section>" +
         '<section class="panel team"><h2>' + esc(t("c_team_h")) + "</h2><p>" + esc(t("c_team_p")) + '</p><a class="btn btn-dark" href="proposal.html?course=' + c.code + '">' + esc(t("a_inhouse")) + "</a></section>" +
-        '<section class="panel more"><h2>' + esc(t("c_more")) + '</h2><div class="more-list">' + sibs.map(s => '<a href="' + courseUrl(s) + '"><span class="code">' + s.code + "</span>" + esc(s[LANG].t) + "</a>").join("") + '</div></section><button class="btn btn-line print-btn" type="button" data-print>' + esc(t("a_print")) + "</button>" +
+        '<section class="panel more"><h2>' + esc(t("c_more")) + '</h2><div class="more-list">' + sibs.map(s => '<a href="' + courseUrl(s) + '"><span class="code">' + s.code + "</span>" + esc(s[LANG].t) + "</a>").join("") + "</div></section>" +
       "</aside></div>" +
       '<div class="cta-bar"><a class="btn btn-line" href="contact.html?course=' + c.code + '" data-open="enquiry" data-course="' + c.code + '">' + esc(t("a_enquiry")) + '</a><a class="btn btn-primary" href="register.html?course=' + c.code + '">' + esc(t("a_book")) + "</a></div>";
     document.body.classList.add("has-cta-bar");
 
+    // Choosing how to attend narrows the dates to that format; in-house has no dates, so it shows the way to ask.
+    const modes = $$("[data-mode]", out), rows = $$("#courseDates .date", out);
+    modes.forEach(b => b.addEventListener("click", () => {
+      const m = b.dataset.mode; let n = 0;
+      modes.forEach(o => o.setAttribute("aria-pressed", o === b));
+      rows.forEach(r => { r.hidden = m !== "all" && r.dataset.format !== m; if (!r.hidden) n++; });
+      $("#modeInhouse").hidden = m !== "inhouse"; $("#modeNone").hidden = m === "inhouse" || n > 0;
+    }));
     const btns = $$("[role=tab]", out);
     const select = (id, focus) => {
       pages.course.tab = id;
@@ -855,6 +983,82 @@
       });
     });
   };
+
+  // Questions that open and close: a question with its answer under it.
+  const qaList = pairs => pairs.map(x => '<details class="cq"><summary>' + esc(x[0]) + "</summary><p>" + esc(x[1]) + "</p></details>").join("");
+  // One published date as a row: when, what or how, where, and the way to register.
+  const dateRow = (s, withCourse) => { const c = course(s.course);
+    return '<div class="date" data-format="' + esc(s.format) + '"><b>' + esc(dateRange(s)) + "</b>" + (withCourse ? '<a class="date-course" href="' + courseUrl(c) + '">' + esc(c[LANG].t) + "</a>" : "") + "<span>" + esc(t("fm_" + s.format)) + "</span><span>" + esc(t("lg_" + s.lang)) + "</span>" + (withCourse ? "" : "<span>" + esc(venue(s)) + "</span>") +
+      '<a class="btn btn-dark" href="register.html?course=' + c.code + "&date=" + s.start + '">' + esc(t("a_book")) + "</a></div>"; };
+
+  // Landing pages: one field, one awarding body or one location. With no choice in the address the page lists them all.
+  const LP_KEY = { field:"f", body:"b", city:"c" };
+  function landing(kind){
+    const out = $("#lpOut"), page = kind + ".html", id = (qs.get(LP_KEY[kind]) || "").trim();
+    const item = !id ? null : kind === "field" ? field(id.toUpperCase()) : kind === "body" ? liveBodies().find(b => b.id === id.toLowerCase()) : CITIES.find(c => c.id === id.toLowerCase());
+    if (id && !item) { location.replace(page); return; }
+    const all = t("lp_" + kind), home = '<a href="index.html">' + esc(t("bc_home")) + "</a>";
+    if (!item) {
+      $("#lpCrumbs").innerHTML = home + '<span aria-current="page">' + esc(all) + "</span>";
+      $("#lpTitle").textContent = all; $("#lpLead").textContent = t("lpl_" + kind); $("#lpCta").innerHTML = "";
+      document.title = all + " | " + t("brand");
+      out.innerHTML = kind === "field" ? '<div class="cats">' + fieldCats() + "</div>" : kind === "body" ? '<div class="wall">' + bodyTiles() + "</div>" : '<div class="citygrid">' + cityTiles() + "</div>";
+      return;
+    }
+    const st = landing.state || (landing.state = { level:"", when:"", field:"", all:false });
+    const name = kind === "field" ? fname(item) : kind === "body" ? item.name : loc(item);
+    const title = kind === "field" ? name : kind === "body" ? fill(t("lp_body_h"), { b:name }) : item.online ? t("lp_online_h") : fill(t("lp_city_h"), { c:name });
+    const lead = kind === "field" ? fblurb(item) : kind === "body" ? fill(t("lp_body_lead"), { x:item.exams.map(x => x[0]).join(sep()) }) : item.online ? t("lp_online_lead") : fill(t(item.open ? "lp_city_open" : "lp_city_ih"), { c:name });
+    const scope = kind === "field" ? inField(item.code) : kind === "body" ? bodyCourses(item) : CAT.courses;
+    $("#lpCrumbs").innerHTML = home + '<a href="' + page + '">' + esc(all) + '</a><span aria-current="page">' + esc(name) + "</span>";
+    $("#lpTitle").textContent = title; $("#lpLead").textContent = lead;
+    document.title = title + " | " + t("brand");
+    const canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.href = canon.href.split("?")[0] + "?" + LP_KEY[kind] + "=" + (kind === "field" ? item.code : item.id);
+    $("#lpCta").innerHTML = '<a class="btn btn-primary" href="#lpFinder">' + esc(t("lp_a1")) + '</a><a class="btn btn-light" href="proposal.html">' + esc(t("lp_a2")) + '</a><a class="btn btn-light" href="contact.html?type=callback" data-open="callback">' + esc(t("lp_a3")) + "</a>";
+
+    // The certificates: a field shows the bodies that examine in it, a body shows its exams with the course for each.
+    const bodies = kind === "field" ? liveBodies().filter(b => bodyCourses(b).some(c => fcode(c) === item.code)) : [];
+    const exams = kind === "field"
+      ? (bodies.length ? '<section class="panel"><h2>' + esc(t("lp_exams")) + '</h2><div class="wall">' + bodyTiles(bodies) + "</div></section>" : "")
+      : kind === "body" ? '<section class="panel"><h2>' + esc(t("lp_exams_b")) + '</h2><ul class="lp-exams">' + item.exams.map(x => '<li><b dir="ltr">' + esc(x[0]) + "</b><span>" + esc(fill(t("lp_exam_by"), { b:item.full })) + '</span><a href="' + courseUrl(course(x[1])) + '">' + esc(course(x[1])[LANG].t) + "</a></li>").join("") + '</ul><p class="note">' + esc(t("c_cert_note")) + "</p></section>" : "";
+
+    // A location shows its published dates first.
+    const here = kind === "city" ? upcoming().filter(s => inCity(s, item)).sort((a, b) => a.start < b.start ? -1 : 1).slice(0, 12) : [];
+    const dates = kind !== "city" ? "" : '<section class="panel"><h2>' + esc(item.online ? t("lp_dates_online") : fill(t("lp_dates"), { c:name })) + sampleTag("sessions") + "</h2>" +
+      (here.length ? '<div class="dates lp-dates">' + here.map(s => dateRow(s, true)).join("") + '</div><p class="lp-more"><a class="btn btn-line" href="calendar.html">' + esc(t("cb_all")) + "</a></p>"
+        : "<p>" + esc(t("lp_dates_none")) + '</p><p class="lp-more"><a class="btn btn-dark" href="contact.html" data-open="enquiry">' + esc(t("cal_none_a")) + '</a><a class="btn btn-line" href="proposal.html">' + esc(t("cal_none_b")) + "</a></p>") + "</section>";
+
+    // The finder: the courses of this page, narrowed by field, level and date where that helps.
+    const list = pickCourses(scope, { level:st.level, when:kind === "city" ? "" : st.when, city:"" }).filter(c => !st.field || fcode(c) === st.field);
+    const shown = st.all ? list : list.slice(0, 8);
+    const sel = (key, label, options) => "<label><span>" + esc(t(label)) + '</span><select data-lp="' + key + '">' + options + "</select></label>";
+    const filters = scope.length > 4 ? '<form class="filters lp-filters">' + (kind === "city" ? sel("field", "f_field", fieldOptions()) : "") + sel("level", "f_level", levelOptions()) + (kind !== "city" && upcoming().some(s => scope.some(c => c.code === s.course)) ? sel("when", "f_when", whenOptions()) : "") + "</form>" : "";
+    const finder = '<section class="panel" id="lpFinder"><div class="panel-head"><h2>' + esc(t("lp_find")) + '</h2><p class="muted">' + esc(ncourses(list.length)) + "</p></div>" + filters +
+      (list.length ? '<div class="ccards">' + shown.map(card).join("") + "</div>" : '<div class="empty"><p>' + esc(t("l_none")) + '</p><button class="btn btn-line" type="button" data-lp-clear>' + esc(t("l_clear")) + "</button></div>") +
+      (list.length > shown.length ? '<p class="lp-more"><button class="btn btn-line" type="button" data-lp-all>' + esc(fill(t("lp_all"), { n:ncourses(list.length) })) + "</button></p>" : "") + "</section>";
+
+    const formats = '<section class="panel"><h2>' + esc(t("lp_formats")) + '</h2><div class="lp-cards">' + [1, 2, 3, 4].map(i => "<div><h3>" + esc(t("lfh_" + i)) + "</h3><p>" + esc(t("lfp_" + i)) + "</p></div>").join("") + "</div></section>";
+    const steps = '<section class="panel"><h2>' + esc(t("lp_steps")) + "</h2><p>" + esc(t("lp_steps_p")) + '</p><ol class="lp-steps">' + [1, 2, 3, 4].map(i => "<li><b>" + esc(t("lsh_" + i)) + "</b><span>" + esc(t("lsp_" + i)) + "</span></li>").join("") + '</ol><a class="btn btn-dark" href="proposal.html">' + esc(t("a_inhouse")) + "</a></section>";
+    const questions = '<section class="panel"><h2>' + esc(t("lp_qs")) + "</h2>" + qaList(HELP_Q.map(n => [t("q" + n), t("a" + n)])) + '<p class="lp-more"><a class="btn btn-line" href="faq.html">' + esc(t("lp_more_q")) + "</a></p></section>";
+    const others = kind === "field" ? CAT.fields.filter(f => f !== item).map(f => ["field.html?f=" + f.code, fname(f)]) : kind === "body" ? liveBodies().filter(b => b.id !== item.id).map(b => ["body.html?b=" + b.id, b.name]) : CITIES.filter(c => c !== item).map(c => ["city.html?c=" + c.id, loc(c)]);
+    const more = '<section class="panel"><h2>' + esc(t("lpo_" + kind)) + '</h2><div class="lp-links">' + others.map(o => '<a href="' + o[0] + '">' + esc(o[1]) + "</a>").join("") + "</div></section>";
+    out.innerHTML = exams + dates + finder + formats + steps + questions + more;
+    $$("[data-lp]", out).forEach(el => { el.value = st[el.dataset.lp]; });
+
+    if (landing.wired) return;
+    landing.wired = true;
+    const again = () => { const y = scrollY; landing(kind); scrollTo({ top:y, behavior:"instant" }); };
+    out.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.lp; if (!k) return; st[k] = e.target.value; again(); const el = $('[data-lp="' + k + '"]', out); if (el) el.focus(); });
+    out.addEventListener("submit", e => e.preventDefault());
+    out.addEventListener("click", e => {
+      if (e.target.closest("[data-lp-all]")) { st.all = true; again(); }
+      if (e.target.closest("[data-lp-clear]")) { st.level = ""; st.when = ""; st.field = ""; again(); }
+    });
+  }
+  pages.field = () => landing("field");
+  pages.body = () => landing("body");
+  pages.city = () => landing("city");
 
   pages.find = function(){
     const fs = $("#fdField"), ls = $("#fdLevel"), keepF = fs.value, keepL = ls.value;
@@ -1237,7 +1441,7 @@
   }
 
   pages.sitemap = function(){
-    const pagesList = [["index.html","n_home"], ["categories.html","m_cats"], ["courses.html","m_all"], ["courses.html?cert=1","m_cert"], ["find.html","s_find"], ["calendar.html","n_calendar"], ["register.html","a_book"], ["proposal.html","a_inhouse"], ["services.html","n_services"]]
+    const pagesList = [["index.html","n_home"], ["categories.html","m_cats"], ["courses.html","m_all"], ["courses.html?cert=1","m_cert"], ["field.html","lp_field"], ["body.html","lp_body"], ["city.html","lp_city"], ["find.html","s_find"], ["calendar.html","n_calendar"], ["register.html","a_book"], ["proposal.html","a_inhouse"], ["services.html","n_services"]]
       .concat(aboutLinks(), moreLinks(), [["verify.html","u_verify"], ["learn.html","u_lms"], ["privacy.html","ft_privacy"], ["terms.html","ft_terms"]]);
     $("#sitemapOut").innerHTML = '<section class="panel"><h2>' + esc(t("sm_pages")) + '</h2><ul class="sm-list">' + pagesList.map(p => "<li>" + link(p[0], p[1]) + "</li>").join("") + "</ul></section>" +
       '<section class="panel"><h2>' + esc(t("sm_courses")) + '</h2><div class="sm-fields">' + CAT.fields.map(f => '<div><h3><a href="courses.html?field=' + f.code + '">' + esc(fname(f)) + "</a></h3><ul>" + inField(f.code).map(c => '<li><a href="' + courseUrl(c) + '">' + esc(c[LANG].t) + "</a></li>").join("") + "</ul></div>").join("") + "</div></section>";
@@ -1288,7 +1492,8 @@
       describe(x.t + ". " + x.who + ". " + (x.can || []).slice(0, 2).join(". ") + ".");
       ld("ld-course", Object.assign({ "@type":"Course", "@id":url, url, name:x.t, description:x.who, courseCode:c.code, inLanguage:["en", "ar"],
         provider:{ "@type":"EducationalOrganization", "@id":SITE + "#org", name:"Bassera", url:SITE }, teaches:x.can, about:f ? fname(f) : undefined },
-        typeof c.p === "number" ? { offers:{ "@type":"Offer", price:c.p, priceCurrency:"SAR", category:"Paid", url } } : {}));
+        typeof c.p === "number" ? { offers:{ "@type":"Offer", price:c.p, priceCurrency:"SAR", category:"Paid", url } } : {},
+        courseRating(c) ? { aggregateRating:{ "@type":"AggregateRating", ratingValue:courseRating(c).r, reviewCount:courseRating(c).n, bestRating:5 } } : {}));
       ld("ld-crumbs", { "@type":"BreadcrumbList", itemListElement:[
         { "@type":"ListItem", position:1, name:t("bc_home"), item:SITE },
         { "@type":"ListItem", position:2, name:f ? fname(f) : t("l_all"), item:SITE + "courses.html" + (f ? "?field=" + f.code : "") },
