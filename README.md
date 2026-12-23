@@ -23,6 +23,8 @@ public/                 everything that is deployed (GitHub Pages serves this fo
   privacy.html  terms.html   legal pages, bilingual
   learn.html            learner portal
   admin.html            control panel (staff)
+  workforce.html        AI workforce demo (staff, not indexed): AI employees answer enquiries, draft proposals and
+                        invoices, meet weekly; quotes come from js/catalogue.js, everything else is sample data
   downloads/            the Course Profile PDF the catalogue was built from
   css/tokens.css        palette, type family and radius set of the portal and the control panel
   brand/                logos (one dark and one light per palette), symbol, share image
@@ -49,6 +51,7 @@ public/                 everything that is deployed (GitHub Pages serves this fo
   js/admin/access.js    panel: Users & access (super admin only)
   js/admin/reports.js   panel: ten reports with CSV export
   js/admin/db.js        panel: generic browser over every table the API exposes
+  js/workforce.js       AI workforce demo: roles, sample clients, scripted replies, approvals, meetings (+ css/workforce.css)
 supabase/               the backend, synced to the project by Supabase's GitHub integration
   config.toml
   migrations/           full history, one file per applied version, byte-identical to what ran

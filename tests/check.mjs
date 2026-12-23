@@ -11,7 +11,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes:true }).flatMap(e => e.isDir
 
 const pages = fs.readdirSync(PUB).filter(f => f.endsWith(".html")).sort();
 const html = Object.fromEntries(pages.map(p => [p, read(path.join(PUB, p))]));
-const PRIVATE = new Set(["learn.html", "admin.html", "404.html"]);       // not indexed, own chrome
+const PRIVATE = new Set(["learn.html", "admin.html", "404.html", "workforce.html"]);       // not indexed, own chrome
 
 // ---- 1. scripts parse, and the data files load
 const win = {};
@@ -91,7 +91,7 @@ for (const c of CAT.courses) if (!sm.includes("course.html?code=" + c.code + "<"
 if ((sm.match(/<loc>/g) || []).length !== (sm.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length) fail("seo", "sitemap.xml has urls without a last-modified date");
 if (!/"@type":"Course"/.test(read(path.join(PUB, "js", "site.js")))) fail("seo", "course pages no longer publish structured data");
 
-for (const f of fs.readdirSync(PUB).filter(f => f.endsWith(".html") && !["404.html", "admin.html", "learn.html"].includes(f))) {
+for (const f of fs.readdirSync(PUB).filter(f => f.endsWith(".html") && !["404.html", "admin.html", "learn.html", "workforce.html"].includes(f))) {
   const k = "md_" + f.replace(".html", "");
   if (!AR[k]) fail("i18n", f + " has no Arabic description (" + k + ")");
   else if (AR[k].length < 40 || AR[k].length > 170) fail("i18n", k + " should be 40 to 170 characters, is " + AR[k].length);
