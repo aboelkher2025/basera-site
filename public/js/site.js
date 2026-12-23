@@ -238,9 +238,12 @@
   const latinDigits = s => String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, d => String(d.charCodeAt(0) - 0x6f0));
   const hayCache = {};
   const hay = c => hayCache[c.code] || (hayCache[c.code] = fold([c.code, c.code.replace("-", ""), c.en.t, c.en.who, c.en.covers.join(" "), c.en.can.join(" "), c.ar.t, c.ar.who, c.ar.covers.join(" "), c.ar.can.join(" "), (fieldOf(c) || { en:[""] }).en[0], (fieldOf(c) || { ar:[""] }).ar[0]].join(" ")));
+  // Product and certificate names the catalogue writes in Latin letters, as people type them in Arabic
+  // (Excel, Power BI, Scrum, Azure, DevOps, Google, SEO, PRINCE2): the Arabic spelling finds the same courses.
+  const SPOKEN = { "\u0627\u0643\u0633\u0644":"excel", "\u0627\u0643\u0633\u064a\u0644":"excel", "\u0628\u0627\u0648\u0631":"power", "\u0633\u0643\u0631\u0645":"scrum", "\u0633\u0643\u0631\u0627\u0645":"scrum", "\u0627\u0632\u0648\u0631":"azure", "\u062f\u064a\u0641\u0648\u0628\u0633":"devops", "\u062c\u0648\u062c\u0644":"google", "\u0642\u0648\u0642\u0644":"google", "\u0633\u064a\u0648":"seo", "\u0628\u0631\u0646\u0633":"prince2" };
   function findCourses(q){
     const terms = fold(q).split(/\s+/).filter(Boolean);
-    return terms.length ? CAT.courses.filter(c => terms.every(x => hay(c).includes(x))) : CAT.courses.slice();
+    return terms.length ? CAT.courses.filter(c => terms.every(x => hay(c).includes(x) || (SPOKEN[x] && hay(c).includes(SPOKEN[x])))) : CAT.courses.slice();
   }
   // One catalogue row. The whole row is the link, so it is one large target on a phone.
   function row(c){
