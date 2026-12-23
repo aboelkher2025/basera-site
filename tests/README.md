@@ -63,3 +63,19 @@ Signed-in flows on the real backend are not covered by any of this. They were ch
 database dry-runs that roll back, with the harness, and with a fake session over a stubbed network.
 
 `check.mjs` also keeps the code tidy: it fails when a style class, a text entry or a helper is no longer named by any page or script, and when the database address or key is written anywhere but `js/config.js`.
+
+## Every kind of person
+
+`node tests/profiles.mjs` plays every kind of person who uses the site (it needs Playwright, so it is run by hand
+and is not part of the deploy checks). A visitor opens every public page in both languages on a desktop and a
+phone, searches, opens a course, sends the registration form empty, with a broken email and complete, checks a
+certificate, and uses the site with its database switched off. Then the learner portal is opened as a learner, a
+new account, a paid client, a company lead, a partner, a trainer, staff and signed out, and the control panel as
+each of its six roles, following every menu entry. No request reaches the real database; what a form would have
+sent is read from the request and compared with what the database accepts from a visitor.
+
+`tests/access-check.sql` asks the database itself who can reach what. It has three blocks, each read only: the
+rules as written (every table has row rules, a visitor can read and call only what is listed, a visitor can write
+only the six fields of the enquiry form), what a visitor really gets, and what a signed-in account with no
+enrolment really gets. Run each block in the SQL editor; a block that returns no rows passed. Add a table or a
+function a visitor should reach to the lists at the top of block 1, or the check reports it.
