@@ -927,6 +927,11 @@ a.crow:hover{background:var(--tint)}
 .form-ok,.form-err{scroll-margin:140px 0 24px}
 /* the bar fixed to the bottom of a phone must not cover the confirmation a form scrolls to */
 @media (max-width:1100px){.form-ok,.form-err{scroll-margin-bottom:84px}}
+/* On a touch screen the small breadcrumb links get a touch area 40px tall; nothing moves */
+@media (pointer:coarse){
+  .crumbs a{position:relative}
+  .crumbs a::after{content:"";position:absolute;inset-inline:0;top:50%;height:40px;transform:translateY(-50%)}
+}
 .form-ok.show,.form-err.show,.verify-result.ok,.verify-result.no{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;animation:pop-in .45s var(--ease-out) both}
 .form-ok.show::before,.form-err.show::before,.verify-result.ok::before,.verify-result.no::before{content:"\2713";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:600;font-size:15px;line-height:1;animation:tick-in .5s var(--ease-out) .15s both}
 .form-err.show::before,.verify-result.no::before{content:"!";background:var(--bad)}
