@@ -12,7 +12,10 @@ Live: https://aboelkher2025.github.io/basera-site/
 public/                 everything that is deployed (GitHub Pages serves this folder)
   index.html            home: opening photograph with the headline, the ten fields as photo cards, ways to train, value proposition, numbers, certifications, testimonials
   categories.html       the ten fields as tiles
-  courses.html          catalogue: 59 courses by field or by name (?field=HR, ?level=F, ?cert=1, ?q=, ?view=name)
+  courses.html          catalogue: 59 courses by field or by name (?field=HR, ?level=F, ?cert=1, ?q=, ?view=name, ?city=riyadh, ?when=30|90|999)
+  field.html           one page per field (?f=HR): certificates, course finder, ways to attend, questions
+  body.html            one page per awarding body (?b=pmi): its exams and the courses that prepare for them
+  city.html            one page per training location (?c=riyadh): dates there and the course finder
   course.html           one course (?code=HR-05): tabs for overview, outline, certification, schedule and fees
   find.html             course finder: field, level, topic
   register.html         registration: course, the person registering, participants (?course=, ?date=)
@@ -176,7 +179,7 @@ stamp. If a run fails, re-run it from the Actions tab or with
 **Cache stamps.** GitHub Pages caches every file for ten minutes. Every `<link>` and `<script>`
 tag in the pages carries `?v=<stamp>` so a page and its assets always change together. When you
 change any CSS or JS, bump the stamp in the pages that use it (one value, currently
-`20261223a`, used everywhere).
+`20261223b`, used everywhere).
 
 **Backend.** The project is connected to this repository through Supabase's GitHub integration,
 which runs `supabase db push` and deploys `supabase/functions/` on each push to `main`.
