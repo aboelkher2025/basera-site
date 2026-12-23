@@ -400,3 +400,8 @@ main.wrap{padding-block:40px 72px}
   .fgroup legend{font-size:.86rem;text-transform:none;letter-spacing:0}
   .toc h4,.toc h2{font-size:.9rem;text-transform:none;letter-spacing:0}
   .panel-list h4,.panel-list h2{font-size:.9rem;text-transform:none;letter-spacing:0}
+/* On a touch screen the small text links (forgot password, footer) get a touch area 40px tall; nothing moves */
+@media (pointer:coarse){
+  main p>a,footer a{position:relative}
+  main p>a::after,footer a::after{content:"";position:absolute;inset-inline:0;top:50%;height:40px;transform:translateY(-50%)}
+}
