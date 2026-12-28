@@ -9,8 +9,8 @@ window.BASERA_CONFIG = {
     key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJybGhpaGlzaG9pbHh5c2x3dWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzMDYyNzEsImV4cCI6MjEwNDg4MjI3MX0.xOcmd_ANs4wN7S5Cy7tTl5-St-iX73q_Ro5wRydaH4I"
   },
   contactEmail: "hello@basera.sa",        // TODO: replace with the real address before launch
-  contactPhone: "+966 50 000 0000",       // TODO: replace with the real number before launch
-  contactPhoneHref: "+966500000000",
+  contactPhone: "+966 567909801",         // the same number the database holds; shown only when the database cannot be reached
+  contactPhoneHref: "+966567909801",
   whatsapp: "",                           // digits only, with country code, e.g. "9665XXXXXXXX"
   adviser: { name:{ en:"", ar:"" }, role:{ en:"", ar:"" } },   // the person named on each course page as the course adviser
   address: { en: "", ar: "" },            // office address, shown in the footer and on the contact page

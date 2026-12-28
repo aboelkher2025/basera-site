@@ -914,6 +914,8 @@ a.crow:hover{background:var(--tint)}
 @media (pointer:coarse){
   .crumbs a{position:relative}
   .crumbs a::after{content:"";position:absolute;inset-inline:0;top:50%;height:40px;transform:translateY(-50%)}
+  /* links that stand in a column (the site map) or alone on a line (phone, email) grow by padding, so two touch areas never overlap */
+  #sitemapOut a,main a[href^="tel:"],main a[href^="mailto:"]{display:inline-block;padding-block:7px}
 }
 .form-ok.show,.form-err.show,.verify-result.ok,.verify-result.no{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;animation:pop-in .45s var(--ease-out) both}
 .form-ok.show::before,.form-err.show::before,.verify-result.ok::before,.verify-result.no::before{content:"\2713";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:600;font-size:15px;line-height:1;animation:tick-in .5s var(--ease-out) .15s both}
