@@ -1263,7 +1263,9 @@ main{padding-bottom:calc(40px + var(--lap))}
 .cal-grid th.wkend,.cal-grid td.wkend{background:rgba(var(--mute-rgb),.07)}
 .cal-grid td{height:118px;vertical-align:top;padding:6px;border:1px solid var(--line);border-top:0;border-inline-start:0;overflow:hidden}
 .cal-grid tr td:last-child{border-inline-end:0}
-.cal-grid td.out{opacity:.5}
+/* days of the neighbouring months are quieter but still readable: a fainter ground and a lighter number, not a faded cell */
+.cal-grid td.out{background:rgba(var(--mute-rgb),.05)}
+.cal-grid td.out .dn{color:var(--ink-3);font-weight:500}
 .cal-grid td .dn{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-bottom:3px;font-size:.85rem;font-weight:600;color:var(--ink-2);border-radius:50%}
 .cal-grid td.now .dn{background:var(--accent);color:var(--accent-ink)}
 .cev{display:block;width:100%;margin-top:3px;padding:2px 8px;border-radius:6px;border-inline-start:4px solid var(--c,var(--navy));background:var(--bg,var(--sky));color:var(--ink);font-size:.78rem;font-weight:600;line-height:1.5;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:filter var(--t-fast)}
